@@ -836,3 +836,46 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ## Riesgo
 `Risk: none` — cambios exclusivamente documentales sobre `main` tras el merge del PR #7 (`5c35a63`); no se modificó código fuente ni dependencias.
+
+---
+
+# Día 30 — 2026-11-30 — Emulador Oficial de AWS (`aws/aws-emulator`) en Local (`https://127.0.0.1:9297`)
+
+## Cambios realizados
+- **Instalación y arranque Docker del emulador oficial (`docker/aws-emulator/Dockerfile`, rama `feat/aws-emulator-local`):**
+  - Construida imagen local `aws-emulator` (`1.0.918`) desde `public.ecr.aws/amazonlinux/amazonlinux:2023-minimal` instalando `aws-emulator-x86_64.rpm`, con `USER 1000`, `HOME=/home/emulator`, `EMULATOR_BIND_ADDRESS=0.0.0.0`, `ENTRYPOINT ["aws-emulator"]`, contenedor ligado exclusivamente a `127.0.0.1:9297` (`--telemetry off`) e instalada la skill oficial `aws-emulator` vía `aws agent-toolkit`.
+  - Verificados artefactos generados en `~/.aws/emulator/9297/` (`ca.pem`, `truststore.p12`, `emulator_credentials`, `config`) y aislamiento `aws sts get-caller-identity` → `"Account": "000000000000"`.
+- **Integración Spring Boot / AWS SDK v2 aislada (`pom.xml`, `S3ClientConfig.java`, `application-aws-emulator.properties`, `.env.local.example`):**
+  - Añadido `software.amazon.awssdk:apache-client` en `pom.xml` y `maven-surefire-plugin` con `excludedEnvironmentVariables` para mantener `mvn test` (`53/53`) 100 % aislado incluso tras exportar `AWS_*` en la misma shell.
+  - Creado perfil dedicado `application-aws-emulator.properties` + `.env.local.example` / `.env.local` (ignorado en `.gitignore` junto con `.env.*.local` y `application-aws-emulator-local.properties`) sin alterar `application-prod.properties` ni el perfil por defecto (`aws.s3.enabled=false`).
+  - Ampliado `S3ClientConfig.java` con carga fail-fast de `truststore.p12` (`TlsTrustManagersProvider` vía `ApacheHttpClient`), `ProfileCredentialsProvider` prioritario desde `emulator_credentials` (con fallback intacto a `DefaultCredentialsProvider` para IAM Role), `forcePathStyle=true` y `SdkAdvancedClientOption.DISABLE_HOST_PREFIX_INJECTION`.
+  - Añadidos tests TDD en `PdfStorageServiceTest` (`53/53` verdes).
+- **Scripts idempotentes y documentación (`scripts/init-aws-local.sh`, `scripts/init-aws-local.ps1`, `README.md`):**
+  - Creados `scripts/init-aws-local.ps1` y `scripts/init-aws-local.sh` para arrancar el emulador si no escucha en `127.0.0.1:9297`, exportar variables `AWS_*` aisladas (sin activar `AWS_S3_ENABLED`), validar `Account == 000000000000` y crear de forma idempotente `s3://nutricional-coach-pdfs`.
+  - Verificada subida y recarga real de PDF (`GET /api/v1/revisiones/rev-demo-1/pdf`, `1092` bytes `application/pdf`, `ContentType: application/pdf`) contra `https://127.0.0.1:9297` con el perfil `local,aws-emulator` sin warnings ni errores TLS.
+  - Añadida sección `"Entorno AWS Local"` en `README.md`.
+
+## Dificultades encontradas y cómo se resolvieron
+
+### Dificultad 1 — `apache-client` transitivo en runtime y apertura de `truststore.p12` sin contraseña
+**Problema:** Al compilar `ApacheHttpClient` en `S3ClientConfig`, `javac` falló porque `software.amazon.awssdk:s3` trae `apache-client` con alcance `runtime`; además, `keytool` desde PowerShell rechazaba `-storepass ""` al omitir argumentos vacíos.  
+**Solución:** Se promovió `software.amazon.awssdk:apache-client` a dependencia explícita en `pom.xml` (sin añadir JARs nuevos ni cambiar versión BOM `2.31.78`) y se comprobó en Java 21 que `KeyStore.load(..., new char[0])` abre el PKCS12 sin MAC generado por `aws-emulator` mientras `trustStorePassword` queda parametrizable.  
+**Por qué:** Permite confiar en `truststore.p12` explícitamente con fail-fast si falta el fichero, sin desactivar verificación SSL ni tocar `JAVA_TOOL_OPTIONS` global.
+
+### Dificultad 2 — Contaminación de `mvn test` tras dot-sourcing de `init-aws-local.ps1` / `.sh`
+**Problema:** El verificador independiente (`odd-verifier`) detectó que ejecutar `mvn test` en la misma shell después de `. .\scripts\init-aws-local.ps1` fallaba 2 tests (`NutricionalCoachApplicationTest` leía `AWS_REGION=us-east-1` y `PdfStorageServiceTest` heredaba `AWS_ENDPOINT_URL=https://127.0.0.1:9297` desde el entorno del proceso).  
+**Solución:** Se configuró `maven-surefire-plugin` (`<excludedEnvironmentVariables>`) en `pom.xml` excluyendo todas las variables `AWS_*` de la JVM de pruebas, y en `init-aws-local.*` se evitó exportar `AWS_S3_ENABLED`.  
+**Por qué:** Garantiza que el desarrollador pueda activar el emulador en su terminal y ejecutar `mvn test` offline en cualquier momento con `53/53` verdes.
+
+### Dificultad 3 — `curl` SChannel en Windows frente a IP SAN (`127.0.0.1`)
+**Problema:** En Windows PowerShell y Git Bash (`/mingw64/bin/curl`), `curl --cacert ca.pem https://127.0.0.1:9297/...` falla con código `60` (`schannel: CertGetNameString()` no compara SAN IPv4 cuando usa SChannel), aunque OpenSSL y Java 21 sí validan correctamente el SAN `IPAddress: 127.0.0.1`.  
+**Solución:** En `init-aws-local.ps1` y en el bloque `MINGW*|MSYS*|CYGWIN*` de `init-aws-local.sh` (`cygpath -m` + `MSYS_NO_PATHCONV=1`), el healthcheck TLS obligatorio se realiza mediante `aws sts get-caller-identity` con `AWS_CA_BUNDLE=ca.pem` (OpenSSL), conservando `curl --cacert` en Linux/macOS.  
+**Por qué:** Nunca se recurre a `-k` / `--no-verify-ssl` y el script Bash funciona también en Windows Git Bash.
+
+## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
+1. **Perfil dedicado `aws-emulator` separado de `local` y `prod`:** Evita romper `DataInitializerTest` (`@ActiveProfiles("local")`) y mantiene intacto `application-prod.properties` (PostgreSQL RDS / IAM Role).
+2. **Prioridad de `credentialsFile` en `S3ClientConfig`:** Cuando `aws.s3.credentialsFile` está definido, `ProfileCredentialsProvider` prevalece sobre claves estáticas o de entorno para impedir fugas accidentales hacia cuentas AWS reales.
+3. **Verificación independiente completa:** `odd-verifier` validó specs `S1–S4` tras las correcciones con dictamen final **`PASS`** (`53/53` tests verdes tanto en shell limpia como tras `. .\scripts\init-aws-local.ps1` y `source scripts/init-aws-local.sh`).
+
+## Riesgo
+`Risk: item 2 y item 5` (configuración TLS/credenciales y scripts Docker/Surefire); validado por verificador independiente (`odd-verifier`: **PASS**).

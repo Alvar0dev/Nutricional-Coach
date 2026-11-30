@@ -10,15 +10,16 @@ Plataforma cloud de nutrición deportiva y biometría. Flujo: alta paciente → 
 - **API:** OpenAPI 3.0 (`docs/openapi.yaml` — fuente de verdad de contratos)
 - **Frontend:** Angular 18 (`frontend/`, `API_BASE_URL = '/api/v1'`, `proxy.conf.json` en dev y Nginx en prod)
 - **Almacenamiento PDF:** `PdfStorageService` (`LocalPdfStorageService` por defecto; `S3ClientConfig` + `S3PdfStorageService` condicional con `aws.s3.enabled=true` usando `S3Client`)
-- **Cloud / Emulador:** AWS Free Tier (EC2 + RDS + S3, Parte 2 de `aws Tutorial.md`) y emulador Docker local $0 (`C:\lab-aws-nutricional\`, Parte 1 de `aws Tutorial.md`)
+- **Cloud / Emulador:** Emulador oficial AWS (`aws/aws-emulator` en Docker `docker/aws-emulator/Dockerfile`, `https://127.0.0.1:9297`, perfil `aws-emulator` + `scripts/init-aws-local.*`) y laboratorio Docker Compose (`C:\lab-aws-nutricional\`, Parte 1 de `aws Tutorial.md`)
 - **Tests:** JUnit 5 + Mockito + `MockMvc` + `@SpringBootTest` (backend) y Jasmine/Karma en `ChromeHeadless` (frontend)
 
 ## Estructura de carpetas (responsabilidad)
 
 - `docs/` — Contratos y trazabilidad (`openapi.yaml`, `CHANGELOG.md`, `constitution.md`, `organizacion-documentacion.md`).
+- `docker/aws-emulator/` y `scripts/` — Imagen Docker oficial `aws/aws-emulator` (`Dockerfile`) y scripts idempotentes de arranque local (`init-aws-local.ps1`, `init-aws-local.sh`).
 - `odd/` — Estado base ODD (`odd/task/estado-actual-proyecto.md`) y tracking de features (`odd/tasks/`).
 - `src/main/java/com/nutricionalcoach/` — Backend Spring Boot (`config/`, `controller/`, `dto/`, `model/`, `repository/`, `service/`, `NutricionalCoachApplication.java`).
-- `src/main/resources/` — `application.properties` (H2/fallback + placeholders `.env`) y `application-prod.properties` (PostgreSQL RDS + `h2.console.enabled=false`).
+- `src/main/resources/` — `application.properties` (H2/fallback + placeholders `.env`), `application-aws-emulator.properties` (perfil aislado `https://127.0.0.1:9297` + `truststore.p12` + `emulator_credentials`) y `application-prod.properties` (PostgreSQL RDS + `h2.console.enabled=false`).
 - `src/test/java/com/nutricionalcoach/` — Tests unitarios, `MockMvc` e integración (`NutricionalCoachApplicationTest`, `DataInitializerTest`, `ProdProfileConfigTest`, `PdfStorageServiceTest`, controllers y services).
 - `frontend/` — Aplicación Angular 18 (`src/app/core/api.config.ts`, servicios, páginas, specs).
 - `spring-petclinic/` — Subproyecto independiente (gitlink, Java 17 + Gradle). **No modificar sin permiso.**
@@ -68,7 +69,7 @@ Client (Angular :4200 en dev / Nginx :80 en prod)
 - **Testing obligatorio:** ver `docs/constitution.md` §4 y `DEV_RUNBOOK.md`.
 
 ## Estado actual (2026-11-30)
-- **Rama activa:** `main` (PR #1–#7 mergeados; último merge `5c35a63`).
-- **MVP + Empaquetado:** `51/51` tests backend verdes (`mvn21.cmd clean package` en Día 28) y `15/15` tests frontend Angular 18 verdes (`tsc` y `ng build` en Día 23).
-- **Emulador AWS Local ($0 — entorno objetivo):** Validado E2E en `prod` (`PROD_JPA_DDL_AUTO=update` → `validate` sobre PostgreSQL 16 + Nginx `:80` + LocalStack S3 `4.14.0` en `14566:4566`) con subida y lectura real de PDFs (`ContentType: application/pdf`) mediante `software.amazon.awssdk:s3`. Despliegue en AWS Free Tier descartado por decisión del usuario.
-- **Próximos pasos:** ver `plan.md` y `TODO.md` (opcional: automatizar arranque único del emulador local o dockerizar el backend, y nuevas mejoras funcionales).
+- **Rama activa:** `feat/aws-emulator-local` (desde `main` `5c35a63`, PR #1–#7 mergeados).
+- **MVP + Empaquetado + AWS Emulator:** `53/53` tests backend verdes (`mvn21.cmd test` aislado de `AWS_*`, verificado en Día 30 + `odd-verifier` `PASS`) y `15/15` tests frontend Angular 18 verdes (`tsc` y `ng build` en Día 23).
+- **Emulador AWS Local (100 % aislado):** Integrado `aws/aws-emulator` (`1.0.918`) en `https://127.0.0.1:9297` (`Account 000000000000`, `scripts/init-aws-local.ps1`/`.sh`, `application-aws-emulator.properties`, `S3ClientConfig` con `truststore.p12` y `emulator_credentials`) con prueba viva S3 + OpenPDF; además se conserva el laboratorio Compose `C:\lab-aws-nutricional\` (PostgreSQL 16 + Nginx + LocalStack `4.14.0`). Despliegue en AWS Free Tier descartado por decisión del usuario.
+- **Próximos pasos:** ver `plan.md` y `TODO.md` (abrir/mergear PR de `feat/aws-emulator-local`, limpieza de ramas antiguas mergeadas y nuevas mejoras funcionales).
