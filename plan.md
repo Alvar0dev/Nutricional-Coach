@@ -5,17 +5,16 @@
 
 ---
 
-## 1. Estado base al finalizar TODO 1, TODO 2 (código) y TODO 3 (verificado 2026-11-28)
+## 1. Estado base tras PR #7 (verificado 2026-11-30)
 
-- **Rama actual:** `feat/s3-sdk-integration` (creada desde `main` `1340009`; pendiente de push + PR #7 a `main`).
+- **Rama actual:** `main` (sincronizada con `origin/main` tras merge de PR #7, commit `5c35a63`).
+- **Entorno objetivo definido:** **Emulador AWS local ($0 con Docker)** en `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
   - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `51/51` tests verificados en Día 28 con `mvn21.cmd clean package` + `odd-verifier` `PASS`).
   - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `15/15` tests verificados en Día 23).
-- **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO Y VERIFICADO.**
-- **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO EN RAMA `feat/s3-sdk-integration` (PENDIENTE PR #7).**
-  - `S3ClientConfig` (`@ConditionalOnProperty("aws.s3.enabled")`) soporta LocalStack (`AWS_S3_ENDPOINT=http://localhost:14566`, `AWS_S3_PATH_STYLE_ACCESS=true`, credenciales explícitas) y EC2 AWS real (IAM Role vía `DefaultCredentialsProvider` sin credenciales estáticas).
-  - Probado en vivo contra LocalStack S3 (`s3://nutricional-coach-pdfs/revisiones/revision-8694689a-03e2-4650-9882-4a5570495198.pdf`, `1079` bytes, `ContentType: application/pdf`, recarga idéntica en segunda petición).
-- **TODO 3 — Limpieza y alineación base ODD: COMPLETADO (2026-11-28).**
+- **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
+- **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO Y MERGEADO EN `main` (`PR #7`, `5c35a63`).**
+- **TODO 3 — Limpieza y alineación base ODD: COMPLETADO.**
 
 > **Nota operativa al iniciar cualquier nueva sesión:** si hubo reinicio de PC o del servidor de sesión, `//./pipe/docker_engine` puede quedar detenido y LocalStack Community reinicia buckets en memoria. Comprobar primero `docker compose ps` desde `C:\lab-aws-nutricional\`, abrir Docker Desktop si hace falta, ejecutar `docker compose up -d` y verificar/recrear el bucket (`docker exec localstack_s3 awslocal s3 mb s3://nutricional-coach-pdfs --region eu-west-1`).
 
@@ -23,27 +22,24 @@
 
 ## 2. Próximos TODOs (orden recomendado)
 
-### TODO 2 — Integrar SDK real de AWS S3 (`software.amazon.awssdk:s3`) `[IMPLEMENTADO EN feat/s3-sdk-integration — PENDIENTE PR #7]`
-- **Resultado verificado (`2026-11-28`):** `pom.xml` (`2.31.78`), `S3ClientConfig`, `S3PdfStorageService`, `PdfStorageServiceTest`, `51/51` tests verdes, subida/lectura real en LocalStack S3 y dictamen `PASS` de `odd-verifier` (`Risk: item 5`).
-- **Pendiente de entrega:** push de `feat/s3-sdk-integration` → abrir/mergear **PR #7** a `main` y sincronizar `main` localmente.
+### TODO 2 — Integrar SDK real de AWS S3 (`software.amazon.awssdk:s3`) `[COMPLETADO Y MERGEADO EN main — PR #7]`
+- **Resultado verificado:** `pom.xml` (`2.31.78`), `S3ClientConfig`, `S3PdfStorageService`, `PdfStorageServiceTest`, `51/51` tests verdes, subida/lectura real en LocalStack S3, `odd-verifier` `PASS` (`Risk: item 5`), PR #7 mergeado (`5c35a63`) y `main` sincronizada.
 
 ---
 
 ### TODO 3 — Limpieza y alineación base ODD (documentación) `[COMPLETADO 2026-11-28]`
-- **Objetivo:** Eliminar contradicciones históricas detectadas entre documentos tras completar el MVP y la preparación cloud.
-- **Resultado:** `PROJECT_INDEX.md` y `odd/task/estado-actual-proyecto.md` actualizados al estado post-MVP, `PLAN_PENDIENTE_MVP.md` congelado como histórico MVP y `plan.md` añadido al mapa en `docs/organizacion-documentacion.md`.
+- **Resultado:** `PROJECT_INDEX.md` y `odd/task/estado-actual-proyecto.md` actualizados, `PLAN_PENDIENTE_MVP.md` congelado como histórico MVP y `plan.md` añadido al mapa en `docs/organizacion-documentacion.md`.
 
 ---
 
-### TODO 4 — Despliegue real en AWS Free Tier
-- **Objetivo:** Pasar el stack validado del emulador local a una cuenta real de AWS (`eu-west-1`) siguiendo la **Parte 2** de `aws Tutorial.md`.
-- **Riesgo:** `Risk: item 2 y 5` (seguridad, red, credenciales y costes). Nunca commitear archivos `.pem`, contraseñas RDS ni access keys.
-- **Secuencia estricta:**
-  1. **Fase 0 — Presupuesto:** crear AWS Budget (`$1.00 USD`) y fijar región `eu-west-1`.
-  2. **Fase 1 — Security Groups:** `nutricional-coach-ec2-sg` (`22` solo `My IP`, `80` y `443` abiertos) y `nutricional-coach-rds-sg` (`5432` solo desde `nutricional-coach-ec2-sg`).
-  3. **Fase 2 — Amazon RDS PostgreSQL:** `db.t3.micro` / `db.t4g.micro`, `20 GiB`, *storage autoscaling* desactivado, **`Public access: No`**, base `nutricionaldb`.
-  4. **Fase 3 — Amazon S3 privado + IAM Role:** crear bucket privado (`Block all public access`) y asociar IAM Role acotado a la EC2 (si se completó TODO 2).
-  5. **Fase 4–6 — EC2 + Nginx + `systemd`:** Ubuntu 24.04 LTS, crear `2 GB` swap, instalar `openjdk-21-jre-headless` y `nginx`, transferir `target/nutricional-coach-1.0.0-SNAPSHOT.jar` y `frontend/dist/frontend/browser/`, arrancar `systemd` con `PROD_JPA_DDL_AUTO=update` → cambiar a `validate`, y ejecutar smoke test desde `http://<EC2_PUBLIC_IP>/`.
+### TODO 4 — Despliegue real en AWS Free Tier `[DESCARTADO POR EL USUARIO — 2026-11-30]`
+- El proyecto operará sobre el **emulador AWS local** en Docker (`C:\lab-aws-nutricional\`). La Parte 2 de `aws Tutorial.md` se conserva únicamente como referencia técnica opcional.
+
+---
+
+### Próximos pasos sugeridos (opcionales sobre emulador local / producto)
+1. **Automatización del arranque local (ergonomía):** script `start-local-aws.ps1` (o servicio `backend` en `docker-compose.yml`) que levante contenedores, cree `s3://nutricional-coach-pdfs` si falta, detecte puertos libres frente a WinNAT y arranque el perfil `prod` en un solo comando.
+2. **Higiene Git / Nuevas features:** limpiar ramas antiguas ya mergeadas o implementar nuevas funcionalidades sobre Nutricional Coach.
 
 ---
 

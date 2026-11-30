@@ -67,8 +67,8 @@ Client (Angular :4200 en dev / Nginx :80 en prod)
 - **Separación lógica-interfaz:** ver `docs/constitution.md` §2, `AGENTS.md`.
 - **Testing obligatorio:** ver `docs/constitution.md` §4 y `DEV_RUNBOOK.md`.
 
-## Estado actual (2026-11-28)
-- **Rama activa:** `feat/s3-sdk-integration` (desde `main` `1340009`; pendiente de PR #7).
+## Estado actual (2026-11-30)
+- **Rama activa:** `main` (PR #1–#7 mergeados; último merge `5c35a63`).
 - **MVP + Empaquetado:** `51/51` tests backend verdes (`mvn21.cmd clean package` en Día 28) y `15/15` tests frontend Angular 18 verdes (`tsc` y `ng build` en Día 23).
-- **Emulador AWS Local ($0):** Validado E2E en `prod` (`PROD_JPA_DDL_AUTO=update` → `validate` sobre PostgreSQL 16 + Nginx `:80` + LocalStack S3 `4.14.0` en `14566:4566`) con subida y lectura real de PDFs (`ContentType: application/pdf`) mediante `software.amazon.awssdk:s3`.
-- **Próximos pasos:** ver `plan.md` y `TODO.md` (PR #7 de `feat/s3-sdk-integration` → `main`, y `TODO 4` despliegue real en AWS Free Tier).
+- **Emulador AWS Local ($0 — entorno objetivo):** Validado E2E en `prod` (`PROD_JPA_DDL_AUTO=update` → `validate` sobre PostgreSQL 16 + Nginx `:80` + LocalStack S3 `4.14.0` en `14566:4566`) con subida y lectura real de PDFs (`ContentType: application/pdf`) mediante `software.amazon.awssdk:s3`. Despliegue en AWS Free Tier descartado por decisión del usuario.
+- **Próximos pasos:** ver `plan.md` y `TODO.md` (opcional: automatizar arranque único del emulador local o dockerizar el backend, y nuevas mejoras funcionales).

@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-11-28 (Día 28 — rama `feat/s3-sdk-integration`). Backend Spring Boot 3.4 (H2 local / RDS `prod` / SDK real AWS S3 v2 en `S3PdfStorageService`) y Frontend Angular 18 (`API_BASE_URL = '/api/v1'`) empaquetados (`51/51` backend, `15/15` frontend) y validados en vivo contra PostgreSQL `16.16`, Nginx `:80` y LocalStack S3 `4.14.0` (`14566:4566`).
+Estado: 2026-11-30 (Día 29 — `main` en `5c35a63`, PR #7 mergeado). Backend Spring Boot 3.4 (H2 local / PostgreSQL `prod` / SDK real AWS S3 v2 en `S3PdfStorageService`) y Frontend Angular 18 (`API_BASE_URL = '/api/v1'`) empaquetados (`51/51` backend, `15/15` frontend) y validados en vivo en el emulador AWS local (`C:\lab-aws-nutricional\`: PostgreSQL `16.16`, Nginx `:80` y LocalStack S3 `4.14.0` `14566:4566`). Entorno cloud objetivo fijado en emulador local (sin AWS Free Tier).
 
 ## Entorno requerido
 
@@ -76,7 +76,7 @@ npm test -- --watch=false --browsers=ChromeHeadless
 | Entorno | Propósito | Cómo entrar |
 |---------|-----------|-------------|
 | `local` | Desarrollo local | `mvn21.cmd spring-boot:run` (o `-Dspring-boot.run.profiles=local` para datos semilla) + `npm start` en `frontend/` |
-| `dev` / `prod` | AWS EC2 + RDS + S3 | Driver PostgreSQL + `application-prod.properties` + `PdfStorageService` + empaquetado JAR/`dist/` listos; guía en `aws Tutorial.md` |
+| `dev` / `prod` | Emulador AWS local (Docker) | Driver PostgreSQL + `application-prod.properties` + `S3PdfStorageService` (AWS SDK v2) contra `C:\lab-aws-nutricional\` (`aws Tutorial.md` Parte 1) |
 | `test` | Pruebas con datos mínimos | H2 / HSQLDB (`-Pdb=hsqldb` en subproyecto) |
 
 ## Gotchas / peculiaridades conocidas

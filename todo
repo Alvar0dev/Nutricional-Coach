@@ -46,14 +46,12 @@ Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.
 Estado: Rama feat/prod-packaging-aws-guide con PR #4 mergeado en main (197983d), API_BASE_URL='/api/v1' (15/15 Angular tests + tsc + ng build), JAR backend empaquetado (49/49 tests verdes), DEV_RUNBOOK.md actualizado y guía paso a paso en "aws Tutorial.md".
 Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.
 
-=== Cierre de sesión — 2026-11-28 (Día 28 — feat/s3-sdk-integration) ===
-Estado: Rama feat/s3-sdk-integration (desde main 1340009) con TODO 2 implementado y verificado: SDK AWS S3 v2 (2.31.78), S3ClientConfig, S3PdfStorageService real, 51/51 tests verdes (mvn21.cmd clean package), subida/lectura real en LocalStack S3 (1079 bytes, application/pdf) y odd-verifier PASS (Risk item 5).
+=== Cierre de sesión — 2026-11-30 (Día 29 — main 5c35a63) ===
+Estado: PR #7 mergeado en main (5c35a63) y main sincronizada localmente (1340009..5c35a63). El proyecto consolida el stack completo en el emulador AWS local (Docker Postgres 16 + LocalStack 4.14.0 + Nginx + SDK S3 v2 2.31.78, 51/51 backend + 15/15 frontend), descartando el despliegue en AWS Free Tier por decisión del usuario. docker_engine detenido tras reinicio de sesión.
 Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.
 
-=== Pendientes para mañana (PR #7 y AWS Free Tier) ===
-- [done] Día 27 - 1: Arrancar Docker Desktop 26.0.0, levantar stack en C:\lab-aws-nutricional\ y crear/verificar bucket s3://nutricional-coach-pdfs
-- [done] Día 27/28 - E2E TODO 1: Validar JAR prod (update -> validate) + flujo completo vía Nginx http://localhost/ + persistencia PostgreSQL/LocalStack
-- [done] Día 28 - Paso 0 / TODO 3: Crear plan.md, alinear PROJECT_INDEX.md + odd/task/estado-actual-proyecto.md + docs/organizacion-documentacion.md y congelar PLAN_PENDIENTE_MVP.md
-- [done] Día 28 - TODO 2: Integrar software.amazon.awssdk:s3 (2.31.78) + S3ClientConfig + S3PdfStorageService, 51/51 tests verdes, prueba en vivo LocalStack S3 (1079 bytes) y odd-verifier PASS
-- [pending] Mañana 1 (PR #7): Pushear feat/s3-sdk-integration, abrir y mergear PR #7 -> main y sincronizar main local
-- [pending] Mañana 2 (TODO 4): Desplegar en AWS Free Tier siguiendo Parte 2 de aws Tutorial.md (Budgets, Security Groups, RDS, S3 + IAM Role, EC2 Nginx + systemd)
+=== Pendientes para mañana (Emulador Local y Evolución) ===
+- [done] Día 29 - 1: Abrir y mergear PR #7 feat/s3-sdk-integration -> main (5c35a63) y sincronizar main local
+- [done] Día 29 - 2: Actualizar documentación descartando AWS Free Tier y consolidando emulador AWS local como entorno objetivo
+- [pending] Mañana 1 (Opcional - Ergonomía local): Crear script único de arranque en C:\lab-aws-nutricional\ (o contenerizar backend en Compose) para levantar Docker + bucket S3 + JAR prod evitando colisiones WinNAT
+- [pending] Mañana 2 (Opcional - Higiene/Features): Limpiar ramas antiguas ya mergeadas o iniciar nuevas funcionalidades sobre Nutricional Coach

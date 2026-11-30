@@ -3,10 +3,10 @@
 ## Objetivo
 Único archivo de definición de estado base ODD del proyecto y punto de partida para nuevas sesiones.
 
-Branch: `feat/s3-sdk-integration` (desde `main` `1340009`; PR #1–#6 mergeados, TODO 2 listo para PR #7)
+Branch: `main` (sincronizada con `origin/main`; PR #1–#7 mergeados, último merge `5c35a63`)
 Delivery strategy: `ask-on-risk` (default)
 Test runner:
-- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`51/51` verdes verificados hoy + verificador independiente `PASS`)
+- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`51/51` verdes verificados en Día 28 + `odd-verifier` `PASS`)
 - Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` en `frontend/` (`15/15` verdes verificados en Día 23)
 - Subproyecto independiente: `./gradlew test` en `spring-petclinic/` (no tocar sin permiso)
 
@@ -26,8 +26,9 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | `PdfStorageService` (Local / S3 condicional) | Puerto salida PDF en `RevisionServiceImpl` | done | PR #4 (`197983d`) |
 | Empaquetado prod + Guía AWS | `API_BASE_URL='/api/v1'`, JAR + `dist/`, `aws Tutorial.md` | done | PR #5 (`e982e88`), PR #6 (`9e4b203`) |
 | Validación E2E emulador local ($0) + `plan.md` | Docker Postgres/Nginx/LocalStack `4.14.0` + `prod` `validate` | done | Día 27/28 (`docs/CHANGELOG.md`, `1340009`) |
-| Integración SDK real AWS S3 (`software.amazon.awssdk:s3`) | `S3ClientConfig` + `S3PdfStorageService` + LocalStack S3 vivo + `odd-verifier` PASS | done (pendiente PR #7) | `feat/s3-sdk-integration` (`51/51`) |
-| Próximo paso (`TODO 4` AWS Free Tier) | Despliegue real en EC2 + RDS + S3 siguiendo Parte 2 de `aws Tutorial.md` | pending | `plan.md`, `TODO.md` |
+| Integración SDK real AWS S3 (`software.amazon.awssdk:s3`) | `S3ClientConfig` + `S3PdfStorageService` + LocalStack S3 vivo + `odd-verifier` PASS | done | PR #7 (`5c35a63`, `51/51`) |
+| Despliegue real en AWS Free Tier | Descartado por el usuario (se opera con emulador AWS local en Docker) | skipped | Decisión 2026-11-30 |
+| Próximos pasos (opcionales) | Script único de arranque / contenerización backend en emulador local o nuevas features | pending | `plan.md`, `TODO.md` |
 
 ## Log
 
@@ -35,3 +36,4 @@ L1: [usuario] "Aplicar estructura de documentación ODD simplificada en Nutricio
 L2: [asistente] Creado `docs/organizacion-documentacion.md`, `odd/task/estado-actual-proyecto.md` y `todo`.
 L3: [asistente] 2026-11-28 (Paso 0 / TODO 3): Alineado `odd/task/estado-actual-proyecto.md` y `PROJECT_INDEX.md` al estado `main` post-MVP tras validar E2E el emulador AWS local (`prod` `update` → `validate`) y crear `plan.md`.
 L4: [asistente] 2026-11-28 (TODO 2): Integrado AWS SDK v2 (`software.amazon.awssdk:s3` `2.31.78`) en rama `feat/s3-sdk-integration` con `S3ClientConfig`, `S3PdfStorageService` real, `51/51` tests verdes, subida/lectura real en LocalStack S3 (`1079` bytes) y verificación independiente `PASS` (`Risk: item 5`).
+L5: [asistente] 2026-11-30 (Día 29): Mergeado PR #7 (`5c35a63`) en `main`; el usuario confirma que usará únicamente el emulador AWS local y descarta AWS Free Tier. Documentación actualizada en `main`.

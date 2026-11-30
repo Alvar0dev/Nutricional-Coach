@@ -803,3 +803,36 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ## Riesgo
 `Risk: item 5` — incorpora dependencias nuevas (`software.amazon.awssdk:bom:2.31.78` + `s3`) en `pom.xml`; auditado por verificador independiente (`odd-verifier`: **PASS** con `51/51` tests verdes y `aws.s3.enabled=false` seguro por defecto).
+
+---
+
+# Día 29 — 2026-11-30 — Merge PR #7 a `main` y Consolidación en Emulador AWS Local (Sin AWS Free Tier)
+
+## Cambios realizados
+- **Merge PR #7 a `main` (TODO 1, commit `5c35a63`):**
+  - Creado y mergeado en GitHub el Pull Request #7 (`https://github.com/Alvar0dev/Nutricional-Coach/pull/7`, rama `feat/s3-sdk-integration` → `main`), integrando AWS SDK v2 S3 (`software.amazon.awssdk:s3` `2.31.78`, `S3ClientConfig`, `S3PdfStorageService`, `51/51` tests verdes y verificación en vivo contra LocalStack).
+  - Sincronizada la rama `main` local por fast-forward (`1340009..5c35a63`), manteniendo intactos `opencode.json` y `spring-petclinic/`.
+- **Decisión de alcance cloud (`2026-11-30`):**
+  - Por decisión explícita del usuario, el entorno de ejecución cloud queda fijado exclusivamente en el **emulador AWS local ($0 con Docker)** en `C:\lab-aws-nutricional\` (`postgres:16-alpine`, `localstack/localstack:4.14.0`, `nginx:alpine`), descartando el despliegue real en AWS Free Tier (`EC2`/`RDS`/`S3`) del backlog activo.
+- **Actualización documental de cierre (TODO 2):**
+  - Actualizados `docs/CHANGELOG.md`, `DEV_RUNBOOK.md`, `PROJECT_INDEX.md`, `odd/task/estado-actual-proyecto.md`, `TODO.md`, `plan.md` y `todo` reflejando `main` en `5c35a63`, la cancelación de AWS Free Tier y los próximos TODOs enfocados en el emulador local / evolución del producto.
+
+## Dificultades encontradas y cómo se resolvieron
+
+### Dificultad 1 — Sesión reiniciada con `docker_engine` detenido y extracción de `GH_TOKEN` en PowerShell 5.1
+**Problema:** Al iniciar la jornada tras el reinicio del servidor de sesión, `docker info` confirmó que el daemon Docker (`//./pipe/docker_engine`) volvía a estar detenido; además, `gh auth status` mantenía el token cacheado inválido y PowerShell 5.1 no admite `&&`.  
+**Solución:** Se verificó el estado real de Docker antes de reportarlo, se utilizó el pipeline sin comillas en Git Bash (`git credential fill`) inyectando `$env:GH_TOKEN` en memoria para crear y mergear PR #7 sin exponer credenciales, y se sincronizó `main` con comprobación explícita de `$LASTEXITCODE -eq 0`.  
+**Por qué:** Mantiene automatizable el flujo de PRs en Windows PowerShell 5.1 y evita afirmar que un servicio está levantado sin observarlo.
+
+### Dificultad 2 — Backlog documental aún apuntando a AWS Free Tier como siguiente paso obligatorio
+**Problema:** Tras el merge de PR #7, `plan.md`, `TODO.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md` y `odd/task/estado-actual-proyecto.md` seguían proyectando el despliegue real en AWS Free Tier (`TODO 4`) como tarea pendiente principal.  
+**Solución:** Se re-alinearon todos los documentos activos descartando el despliegue en AWS Free Tier (dejando la Parte 2 de `aws Tutorial.md` solo como referencia opcional) y orientando los siguientes pasos a automatizar el arranque diario del emulador local (o contenerizar el backend) y a nuevas mejoras funcionales.  
+**Por qué:** Evita confusión en futuras sesiones y mantiene el plan alineado con las decisiones reales del usuario.
+
+## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
+1. **Consolidación completa en `main` (`5c35a63`):** Unifica el SDK real de AWS S3 (`software.amazon.awssdk:s3`) y toda la documentación operativa en la rama principal tras validar `51/51` tests + `odd-verifier` `PASS`.
+2. **Conservar `aws Tutorial.md` Parte 2 como referencia pasiva:** En lugar de borrar la guía de AWS Free Tier ya documentada, se mantiene intacta como referencia opcional mientras los documentos de estado/backlog reflejan que el entorno elegido es el emulador AWS local.
+3. **Priorizar ergonomía en local como siguiente mejora:** Al operar sobre Docker en Windows (donde WinNAT reserva puertos dinámicos y LocalStack Community reinicia buckets en memoria), un script único de arranque o un contenedor para el backend elimina pasos repetitivos en cada sesión.
+
+## Riesgo
+`Risk: none` — cambios exclusivamente documentales sobre `main` tras el merge del PR #7 (`5c35a63`); no se modificó código fuente ni dependencias.
