@@ -893,10 +893,20 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Dificultades encontradas y cómo se resolvieron
 
 ### Dificultad 1 — `bash` en PowerShell apuntaba a WSL en lugar de Git Bash y stripping de comillas en `gh pr create --body`
-**Problema:** Al intentar obtener el token de Git Credential Manager con `bash -c ...` o pasar texto por `ProcessStartInfo` desde PowerShell 5.1, `bash` resolvió a WSL (`C:\Windows\System32\bash.exe`) sin credenciales Windows y `--body "$prBody"` perdió comillas internas al pasarse a `gh.exe`.  
+**Problema:** Al intentar obtener el token de Git Credential Manager con `bash -c ...` desde PowerShell 5.1, `bash` resolvió a WSL (`C:\Windows\System32\bash.exe`) sin credenciales Windows (`execvpe /bin/bash failed 2`); además, `--body "$prBody"` perdió comillas internas al pasarse a `gh.exe` (`unknown arguments ["AWS" "Local ..."]`).  
 **Solución:** Se invocó explícitamente `"C:\Program Files\Git\bin\bash.exe"` para `git credential fill` sin imprimir tokens (inyectado temporalmente en `$env:GH_TOKEN` dentro de un bloque `try/finally`) y se pasó el cuerpo del PR mediante `$prBody | gh pr create ... --body-file -`.  
 **Por qué:** Evita colisiones entre WSL y Git Bash en Windows y mantiene libre de escapes el contenido Markdown de los PRs.
 
+### Dificultad 2 — BOM UTF-8 / CRLF en `stdin` de PowerShell hacia `git credential fill`
+**Problema:** Enviar `@("protocol=https", "host=github.com", "")` por pipeline de PowerShell o `ProcessStartInfo` añadió preámbulo BOM / `\r\n`, provocando `fatal: refusing to work with credential missing protocol/host field` (`exit=128`).  
+**Solución:** Se usó `printf 'protocol=https\nhost=github.com\n\n'` directamente desde Git Bash (`LF` limpio), resolviendo `protocol/host/username/password` en memoria sin persistir secretos en disco ni stdout.  
+**Por qué:** `git credential fill` exige líneas terminadas en `LF` sin BOM; delegar el `printf` a Git Bash elimina errores de encoding en scripts Windows.
+
+## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
+1. **Merge explícito (`gh pr merge --merge`) y commit documental posterior en `main` (`0fae75e`):** Conserva trazabilidad completa de los work-unit commits de `feat/aws-emulator-local` (`2a3e0a5`, `2f40c29`, `b015cb5`) y registra el SHA real del merge (`3ea86f5`) en toda la documentación antes de volver a correr `mvn21.cmd test` (`53/53` verdes).
+2. **No borrar ramas automáticamente sin confirmación explícita:** Existen 10 ramas locales y 10 remotas ya mergeadas en `main`; las locales pueden limpiarse de forma segura con `git branch -d`, pero `git push origin --delete` es irreversible y queda sujeto a confirmación explícita del usuario en el TODO 2.
+3. **Separación limpia frente a cambios ajenos y entorno dual local:** Se preservaron sin modificar ni stagear `opencode.json` y `spring-petclinic/`, y conviven el emulador oficial AWS (`docker/aws-emulator/Dockerfile`, perfil `aws-emulator`, `127.0.0.1:9297`) y el laboratorio Compose (`C:\lab-aws-nutricional\`, perfil `prod`) sin depender de AWS Free Tier.
+
 ## Riesgo
-`Risk: none` — cambios exclusivamente documentales sobre `main` tras el merge verificado del PR #8 (`3ea86f5`); no se modificó código fuente ni dependencias.
+`Risk: none` — cambios exclusivamente documentales sobre `main` tras el merge verificado del PR #8 (`3ea86f5`); no se modificó código fuente ni dependencias (`mvn21.cmd test` re-verificado `53/53` verdes tras commit `0fae75e`).
 

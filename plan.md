@@ -39,9 +39,9 @@
 
 ---
 
-### Próximos pasos sugeridos (emulador local listo / producto)
-1. **Limpieza de ramas y archivo ODD (`odd/tasks/archive/`):** borrar ramas locales (`-d`) y remotas (con aprobación) ya integradas en `main`, y mover los documentos `odd/tasks/*.md` cerrados a `odd/tasks/archive/`.
-2. **Nuevas features funcionales:** continuar la evolución funcional de Nutricional Coach operando en local con `. .\scripts\init-aws-local.ps1` y `--spring.profiles.active=local,aws-emulator`.
+### Próximos pasos sugeridos para mañana (emulador local listo / producto)
+1. **TODO 2 — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`):** borrar las 10 ramas locales ya verificadas en `git branch --merged main` con `-d` (`docs/aws-local-emulator-tutorial`, `feat/aws-emulator-local`, `feat/aws-rds-prod-profile`, `feat/pdf-storage-service`, `feat/prod-packaging-aws-guide`, `feat/recordatorios`, `feat/s3-sdk-integration`, `feat/soft-delete-mediciones-biometricas`, `feat/springboot-entrypoint-h2`, `feature/TFG-1-initial-setup`), eliminar sus homólogas en `origin` previa confirmación explícita + `git fetch --prune`, y mover los 5 feature docs cerrados (`aws-emulator-local.md`, `delete-paciente.md`, `frontend-angular.md`, `handoff-frontend-potente.md`, `medicion-biometrica.md`) a `odd/tasks/archive/`.
+2. **TODO 3 — Nuevas features funcionales:** abrir nueva rama desde `main`, actualizar primero `docs/openapi.yaml` si hay endpoint nuevo, trabajar en TDD y validar en vivo con Docker Desktop + `. .\scripts\init-aws-local.ps1` + `--spring.profiles.active=local,aws-emulator`.
 
 ---
 
@@ -67,4 +67,4 @@
 - **Java 21 explícito:** usar siempre `C:\Users\alvar\bin\mvn21.cmd` para Maven y `C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\bin\java.exe` para ejecutar el JAR (el `java` del `PATH` apunta a JDK 17).
 - **Soft-delete obligatorio:** nunca eliminar físicamente registros en `pacientes` (`activo = false` + `fechaBaja`).
 - **LocalStack en Windows:** mantener `localstack/localstack:4.14.0` y mapeo `14566:4566` en `C:\lab-aws-nutricional\docker-compose.yml` para evitar `LOCALSTACK_AUTH_TOKEN` (`exit code 55`) y rangos TCP excluidos de WinNAT.
-- **PowerShell 5.1:** no usar `&&` (usar `$LASTEXITCODE -eq 0`), usar el pipeline sin comillas en Git Bash para `git credential fill` sin imprimir tokens, y validar salidas vacías explícitamente en lugar de `-notmatch` directo.
+- **PowerShell 5.1 y Git Bash:** no usar `&&` (usar `$LASTEXITCODE -eq 0`), invocar `"C:\Program Files\Git\bin\bash.exe"` explícitamente (en lugar de `bash`, que puede apuntar a WSL) con `printf` LF para `git credential fill` sin BOM ni imprimir tokens, usar `--body-file -` en `gh pr create`, y validar salidas vacías explícitamente en lugar de `-notmatch` directo.
