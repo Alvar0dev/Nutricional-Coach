@@ -5,18 +5,18 @@
 
 ---
 
-## 1. Estado base tras integración AWS Emulator (verificado 2026-11-30)
+## 1. Estado base tras PR #8 (verificado 2026-12-02)
 
-- **Rama actual:** `feat/aws-emulator-local` (desde `main` `5c35a63`, PR #1–#7 mergeados).
+- **Rama actual:** `main` (sincronizada con `origin/main` tras merge de **PR #8**, commit `3ea86f5`).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
-  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `53/53` tests verificados el 2026-11-30 tras `. .\scripts\init-aws-local.ps1` y en shell limpia + `odd-verifier` `PASS`).
+  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `53/53` tests verificados en PR #8 tanto en shell limpia como tras `. .\scripts\init-aws-local.ps1` + `odd-verifier` `PASS`).
   - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md` (`"Entorno AWS Local"`).
   - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `15/15` tests verificados en Día 23).
 - **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
 - **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO Y MERGEADO EN `main` (`PR #7`, `5c35a63`).**
 - **TODO 3 — Limpieza y alineación base ODD: COMPLETADO.**
-- **AWS Emulator Oficial (`aws/aws-emulator` + scripts idempotentes + TLS): COMPLETADO (`feat/aws-emulator-local`, `odd-verifier` `PASS`).**
+- **AWS Emulator Oficial (`aws/aws-emulator` + scripts idempotentes + TLS): COMPLETADO Y MERGEADO EN `main` (`PR #8`, `3ea86f5`, `odd-verifier` `PASS`).**
 
 > **Nota operativa al iniciar cualquier nueva sesión:** ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
@@ -40,7 +40,7 @@
 ---
 
 ### Próximos pasos sugeridos (emulador local listo / producto)
-1. **Merge de `feat/aws-emulator-local` a `main` y limpieza de ramas:** abrir PR #8 e integrar el emulador oficial AWS + scripts idempotentes en `main`, limpiando ramas locales/remotas antiguas ya mergeadas.
+1. **Limpieza de ramas y archivo ODD (`odd/tasks/archive/`):** borrar ramas locales (`-d`) y remotas (con aprobación) ya integradas en `main`, y mover los documentos `odd/tasks/*.md` cerrados a `odd/tasks/archive/`.
 2. **Nuevas features funcionales:** continuar la evolución funcional de Nutricional Coach operando en local con `. .\scripts\init-aws-local.ps1` y `--spring.profiles.active=local,aws-emulator`.
 
 ---

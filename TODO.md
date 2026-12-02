@@ -84,9 +84,9 @@
 - [x] **2. Consolidación de alcance cloud (solo Emulador AWS Local):** Registrada decisión del usuario de no usar AWS Free Tier real y cerrar documentación con `main` como fuente única de verdad.
 
 ### Pendientes para mañana (Emulador Local y Evolución del Proyecto)
-- [x] **1. Emulador oficial de AWS (`aws/aws-emulator`) y automatización local (`feat/aws-emulator-local`, 2026-11-30):** Instalado e integrado en Docker (`docker/aws-emulator/Dockerfile`, `127.0.0.1:9297`, cuenta `000000000000`), perfil aislado `application-aws-emulator.properties` + `.env.local.example`, `S3ClientConfig` PKCS12/`ProfileCredentialsProvider`/`DISABLE_HOST_PREFIX_INJECTION`, scripts idempotentes `scripts/init-aws-local.ps1`/`.sh`, sección `"Entorno AWS Local"` en `README.md`, aislamiento Surefire `AWS_*` (`53/53` verdes), prueba viva PDF/S3 y `odd-verifier` `PASS`.
-- [ ] **2. Pull Request / Merge a `main` y limpieza de ramas ya mergeadas:** Revisar PR de `feat/aws-emulator-local` hacia `main` y limpiar ramas locales/remotas antiguas ya integradas.
-- [ ] **3. Siguientes features funcionales de producto:** Definir e implementar el próximo incremento funcional sobre Nutricional Coach usando `scripts/init-aws-local` en local.
+- [x] **1. Emulador oficial de AWS (`aws/aws-emulator`) integrado en `main` (`PR #8`, `3ea86f5`, 2026-12-02):** Imagen Docker (`docker/aws-emulator/Dockerfile`, `127.0.0.1:9297`, cuenta `000000000000`), perfil aislado `application-aws-emulator.properties` + `.env.local.example`, `S3ClientConfig` PKCS12/`ProfileCredentialsProvider`/`DISABLE_HOST_PREFIX_INJECTION`, scripts idempotentes `scripts/init-aws-local.ps1`/`.sh`, sección `"Entorno AWS Local"` en `README.md`, aislamiento Surefire `AWS_*` (`53/53` verdes), prueba viva PDF/S3 y `odd-verifier` `PASS`, mergeado a `main` (`PR #8`, `3ea86f5`).
+- [ ] **2. Limpieza de ramas ya mergeadas y archivo en `odd/tasks/archive/`:** Borrar ramas locales/remotas antiguas ya integradas en `main` (incluida `feat/aws-emulator-local`) y mover los `odd/tasks/*.md` cerrados a `odd/tasks/archive/`.
+- [ ] **3. Siguientes features funcionales de producto:** Definir e implementar el próximo incremento funcional sobre Nutricional Coach operando con `scripts/init-aws-local` en local.
 - *(Descartado por decisión del usuario: despliegue real en AWS Free Tier — Parte 2 de `aws Tutorial.md` queda solo como referencia opcional).*
 
 ## Comandos clave (terminal integrada de VS Code)

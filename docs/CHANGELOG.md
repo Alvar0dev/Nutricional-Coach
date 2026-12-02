@@ -879,3 +879,24 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ## Riesgo
 `Risk: item 2 y item 5` (configuración TLS/credenciales y scripts Docker/Surefire); validado por verificador independiente (`odd-verifier`: **PASS**).
+
+---
+
+# Día 31 — 2026-12-02 — Merge PR #8 a `main` (`aws/aws-emulator`) y Cierre Documental
+
+## Cambios realizados
+- **Merge PR #8 a `main` (`https://github.com/Alvar0dev/Nutricional-Coach/pull/8`, commit `3ea86f5`):**
+  - Verificada suite backend completa (`mvn21.cmd test` → `53/53` verdes), subida `feat/aws-emulator-local` (`2a3e0a5`, `2f40c29`, `b015cb5`), creado y mergeado PR #8 hacia `main` (`3ea86f5`) y sincronizada `main` local por fast-forward (`b7cace8..3ea86f5`).
+- **Actualización documental de cierre (TODO 1):**
+  - Actualizados `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo` y `docs/CHANGELOG.md` reflejando `main` en `3ea86f5` y dejando `TODO 2` (limpieza de ramas + `odd/tasks/archive/`) y `TODO 3` (próxima feature) listos.
+
+## Dificultades encontradas y cómo se resolvieron
+
+### Dificultad 1 — `bash` en PowerShell apuntaba a WSL en lugar de Git Bash y stripping de comillas en `gh pr create --body`
+**Problema:** Al intentar obtener el token de Git Credential Manager con `bash -c ...` o pasar texto por `ProcessStartInfo` desde PowerShell 5.1, `bash` resolvió a WSL (`C:\Windows\System32\bash.exe`) sin credenciales Windows y `--body "$prBody"` perdió comillas internas al pasarse a `gh.exe`.  
+**Solución:** Se invocó explícitamente `"C:\Program Files\Git\bin\bash.exe"` para `git credential fill` sin imprimir tokens (inyectado temporalmente en `$env:GH_TOKEN` dentro de un bloque `try/finally`) y se pasó el cuerpo del PR mediante `$prBody | gh pr create ... --body-file -`.  
+**Por qué:** Evita colisiones entre WSL y Git Bash en Windows y mantiene libre de escapes el contenido Markdown de los PRs.
+
+## Riesgo
+`Risk: none` — cambios exclusivamente documentales sobre `main` tras el merge verificado del PR #8 (`3ea86f5`); no se modificó código fuente ni dependencias.
+

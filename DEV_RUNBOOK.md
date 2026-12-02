@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-11-30 (Día 30 — rama `feat/aws-emulator-local` sobre `main` `5c35a63`). Integrado el emulador oficial de AWS (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`, cuenta `000000000000`) con perfil dedicado `aws-emulator`, confianza TLS vía `truststore.p12`, scripts idempotentes `scripts/init-aws-local.ps1`/`.sh` y aislamiento `AWS_*` en Surefire (`53/53` backend verdes + prueba viva S3/OpenPDF + `odd-verifier PASS`).
+Estado: 2026-12-02 (`main` en `3ea86f5`, PR #8 mergeado). Integrado el emulador oficial de AWS (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`, cuenta `000000000000`) con perfil dedicado `aws-emulator`, confianza TLS vía `truststore.p12`, scripts idempotentes `scripts/init-aws-local.ps1`/`.sh` y aislamiento `AWS_*` en Surefire (`53/53` backend verdes + prueba viva S3/OpenPDF + `odd-verifier PASS`).
 
 ## Entorno requerido
 
