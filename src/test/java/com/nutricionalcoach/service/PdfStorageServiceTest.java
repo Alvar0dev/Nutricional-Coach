@@ -4,9 +4,11 @@ import com.nutricionalcoach.config.S3ClientConfig;
 import com.nutricionalcoach.model.Revision;
 import com.nutricionalcoach.repository.RevisionRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.core.client.config.SdkAdvancedClientOption;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
@@ -16,7 +18,11 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectResponse;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.KeyStore;
 import java.time.LocalDate;
 import java.util.Optional;
 
@@ -181,5 +187,67 @@ class PdfStorageServiceTest {
         byte[] secondCall = service.generarPdfRevision("rev-1");
         assertThat(secondCall).isEqualTo(cachedBytes);
         verify(pdfStorageService, times(1)).storePdf(eq("rev-1"), any(byte[].class));
+    }
+
+    @Test
+    void springWiresLocalEmulatorTrustStoreHostPrefixAndProfileCredentials(@TempDir Path tempDir) throws Exception {
+        Path trustStorePath = tempDir.resolve("truststore.p12");
+        KeyStore emptyStore = KeyStore.getInstance("PKCS12");
+        emptyStore.load(null, new char[0]);
+        try (OutputStream out = Files.newOutputStream(trustStorePath)) {
+            emptyStore.store(out, new char[0]);
+        }
+
+        Path credentialsFile = tempDir.resolve("emulator_credentials");
+        Files.writeString(credentialsFile, """
+                [default]
+                aws_access_key_id = EMUTESTKEY123
+                aws_secret_access_key = EMUTESTSECRET456
+                """, StandardCharsets.UTF_8);
+
+        contextRunner
+                .withPropertyValues(
+                        "aws.s3.enabled=true",
+                        "aws.s3.bucket=nutricional-coach-pdfs",
+                        "aws.region=us-east-1",
+                        "aws.s3.endpoint=https://127.0.0.1:9297",
+                        "aws.s3.pathStyleAccess=true",
+                        "aws.s3.disableHostPrefixInjection=true",
+                        "aws.s3.trustStorePath=" + trustStorePath.toAbsolutePath(),
+                        "aws.s3.trustStoreType=PKCS12",
+                        "aws.s3.credentialsFile=" + credentialsFile.toAbsolutePath(),
+                        "aws.s3.credentialsProfile=default",
+                        "aws.accessKeyId=ignored-static-key",
+                        "aws.secretAccessKey=ignored-static-secret"
+                )
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).hasSingleBean(S3Client.class);
+                    S3Client s3Client = context.getBean(S3Client.class);
+                    assertThat(s3Client.serviceClientConfiguration().endpointOverride())
+                            .hasValueSatisfying(uri -> assertThat(uri.toString()).isEqualTo("https://127.0.0.1:9297"));
+                    assertThat(s3Client.serviceClientConfiguration().region().id()).isEqualTo("us-east-1");
+                    assertThat(s3Client.serviceClientConfiguration().overrideConfiguration()
+                            .advancedOption(SdkAdvancedClientOption.DISABLE_HOST_PREFIX_INJECTION))
+                            .contains(Boolean.TRUE);
+                    assertThat(s3Client.serviceClientConfiguration().credentialsProvider()
+                            .resolveIdentity().join().accessKeyId())
+                            .isEqualTo("EMUTESTKEY123");
+                });
+    }
+
+    @Test
+    void springFailsFastWhenConfiguredTrustStoreDoesNotExist(@TempDir Path tempDir) {
+        Path missingTrustStore = tempDir.resolve("missing.p12");
+
+        contextRunner
+                .withPropertyValues(
+                        "aws.s3.enabled=true",
+                        "aws.s3.bucket=nutricional-coach-pdfs",
+                        "aws.region=us-east-1",
+                        "aws.s3.endpoint=https://127.0.0.1:9297",
+                        "aws.s3.trustStorePath=" + missingTrustStore.toAbsolutePath()
+                )
+                .run(context -> assertThat(context).hasFailed());
     }
 }

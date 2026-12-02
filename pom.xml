@@ -66,6 +66,10 @@
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
         </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>apache-client</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
@@ -73,6 +77,36 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Keep offline unit/integration tests isolated after sourcing init-aws-local scripts -->
+                    <excludedEnvironmentVariables>
+                        <excludedEnvironmentVariable>AWS_REGION</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_DEFAULT_REGION</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_ENDPOINT_URL</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_ENDPOINT_URL_S3</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_S3_ENDPOINT</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_S3_ENABLED</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_S3_BUCKET</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_S3_PATH_STYLE_ACCESS</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_DISABLE_HOST_PREFIX_INJECTION</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_EC2_METADATA_DISABLED</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_CA_BUNDLE</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_SHARED_CREDENTIALS_FILE</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_CONFIG_FILE</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_S3_TRUST_STORE_PATH</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_S3_TRUST_STORE_PASSWORD</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_S3_TRUST_STORE_TYPE</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_PROFILE</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_DEFAULT_PROFILE</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_ACCESS_KEY_ID</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_SECRET_ACCESS_KEY</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_SESSION_TOKEN</excludedEnvironmentVariable>
+                    </excludedEnvironmentVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>

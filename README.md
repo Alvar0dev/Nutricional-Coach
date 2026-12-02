@@ -32,5 +32,29 @@ Plataforma cloud de nutrición deportiva y biometría que integra alta de pacien
 
 - **Backend:** Spring Boot 3.4, Java 21, Maven, Hibernate JPA, OpenAPI 3.0 (contrato de API)
 - **Frontend:** Angular 18, Thymeleaf, OpenPDF para generación de documentos
-- **Cloud:** AWS Free Tier (EC2, RDS, S3)
+- **Cloud:** AWS Free Tier (EC2, RDS, S3) y soporte 100 % local sin facturación vía AWS Emulator (`https://127.0.0.1:9297`)
 - **Arquitectura:** Monorepo con módulos Java y Angular
+
+## Entorno AWS Local
+
+Para trabajar 100 % en local con S3 sin riesgo de facturación usando el emulador oficial de AWS (`aws/aws-emulator`, cuenta aislada `000000000000`, endpoint `https://127.0.0.1:9297` y TLS local):
+
+1. Inicializa el emulador (Docker local o binario nativo `--telemetry off`) y crea de forma idempotente el bucket `nutricional-coach-pdfs`:
+   - **Windows (PowerShell):**
+     ```powershell
+     . .\scripts\init-aws-local.ps1
+     ```
+   - **Linux / macOS / WSL:**
+     ```bash
+     source scripts/init-aws-local.sh
+     ```
+2. Verifica el aislamiento local antes de ejecutar operaciones CLI:
+   ```bash
+   aws sts get-caller-identity
+   # Debe devolver "Account": "000000000000"
+   ```
+3. Arranca el backend con el perfil `aws-emulator` (combinado con `local` si deseas datos semilla H2):
+   ```powershell
+   mvn spring-boot:run "-Dspring-boot.run.profiles=local,aws-emulator"
+   ```
+   El perfil `aws-emulator` carga [.env.local.example](.env.local.example) / `.env.local` (ignorado en Git) y configura `https://127.0.0.1:9297`, `us-east-1`, `forcePathStyle = true`, `disableHostPrefixInjection = true`, `truststore.p12` y `emulator_credentials` sin alterar el perfil de producción (`prod`). Los tests automáticos por defecto (`mvn test`) siguen ejecutándose offline sin requerir el emulador.
