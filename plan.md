@@ -5,21 +5,21 @@
 
 ---
 
-## 1. Estado base tras PR #8 (verificado 2026-12-02)
+## 1. Estado base tras PR #8 y TODO 2 (verificado 2026-12-03)
 
-- **Rama actual:** `main` (sincronizada con `origin/main` tras merge de **PR #8**, commit `3ea86f5`).
+- **Rama actual:** `main` (única rama local y remota en `origin`, tras merge de **PR #8** `3ea86f5` y cierre de **TODO 2** `7ba7088`/`2492447`).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
-  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `53/53` tests verificados en PR #8 tanto en shell limpia como tras `. .\scripts\init-aws-local.ps1` + `odd-verifier` `PASS`).
+  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `53/53` tests verificados en `main` + `odd-verifier` `PASS`).
   - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md` (`"Entorno AWS Local"`).
   - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `15/15` tests verificados en Día 23).
 - **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
 - **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO Y MERGEADO EN `main` (`PR #7`, `5c35a63`).**
 - **TODO 3 — Limpieza y alineación base ODD: COMPLETADO.**
 - **AWS Emulator Oficial (`aws/aws-emulator` + scripts idempotentes + TLS): COMPLETADO Y MERGEADO EN `main` (`PR #8`, `3ea86f5`, `odd-verifier` `PASS`).**
-- **TODO 2 — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`): COMPLETADO (2026-12-03).** Solo quedan `main` y `origin/main`, y los 5 feature docs históricos están en `odd/tasks/archive/`.
+- **TODO 2 (Post-PR #8) — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`): COMPLETADO (2026-12-03).** Solo quedan `main` y `origin/main`, y los 5 feature docs históricos están en `odd/tasks/archive/`.
 
-> **Nota operativa al iniciar cualquier nueva sesión:** ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
+> **Nota operativa al iniciar cualquier nueva sesión:** `docker_engine` queda detenido tras reinicios; abre Docker Desktop, ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
 ---
 

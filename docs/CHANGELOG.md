@@ -917,19 +917,25 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Cambios realizados
 - **Limpieza local y remota (`git branch -d` + `git push origin --delete` + `git fetch --prune`):**
   - Verificadas en `main` (`git branch --merged main`) y eliminadas las **10 ramas locales** ya integradas (`docs/aws-local-emulator-tutorial`, `feat/aws-emulator-local`, `feat/aws-rds-prod-profile`, `feat/pdf-storage-service`, `feat/prod-packaging-aws-guide`, `feat/recordatorios`, `feat/s3-sdk-integration`, `feat/soft-delete-mediciones-biometricas`, `feat/springboot-entrypoint-h2`, `feature/TFG-1-initial-setup`).
-  - Tras confirmación explícita del usuario, eliminadas en `origin` las **9 ramas remotas** restantes (`origin/feature/TFG-1-initial-setup` ya había sido podada por `git fetch --prune`), dejando únicamente `main` y `origin/main`.
+  - Tras confirmación explícita del usuario, eliminadas en `origin` las **9 ramas remotas** restantes (`origin/feature/TFG-1-initial-setup` ya había sido podada por `git fetch --prune`), dejando únicamente `* main` y `remotes/origin/main`.
 - **Archivo ODD (`odd/tasks/archive/`, commit `7ba7088`):**
   - Movidos con `git mv` los 5 documentos de features cerradas (`aws-emulator-local.md`, `delete-paciente.md`, `frontend-angular.md`, `handoff-frontend-potente.md`, `medicion-biometrica.md`) desde `odd/tasks/` a `odd/tasks/archive/` siguiendo `docs/organizacion-documentacion.md`.
-- **Actualización de enlaces y estado (`odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `TODO.md`, `plan.md`, `todo`, `docs/CHANGELOG.md`):**
-  - Actualizada la referencia a `odd/tasks/archive/delete-paciente.md` y cerrado el TODO 2 dejando el **TODO 3** como único paso siguiente.
+- **Actualización de enlaces y cierre documental (`odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `TODO.md`, `plan.md`, `todo`, `DEV_RUNBOOK.md`, `docs/CHANGELOG.md`, commits `2492447` y cierre):**
+  - Actualizada la referencia `S1` a `odd/tasks/archive/delete-paciente.md`, cerrado el TODO 2 y fijado el estado actual + **TODO 3** para continuar mañana.
 
-## Dificultades encontradas
-Ninguna; `git branch -r --merged origin/main` confirmó previamente que las 9 ramas remotas estaban 100 % contenidas en `origin/main` y todas se eliminaron sin errores.
+## Dificultades encontradas y cómo se resolvieron
+
+### Dificultad 1 — Discrepancia entre 10 ramas locales y 9 remotas y estado histórico de `medicion-biometrica.md`
+**Problema:** Aunque inicialmente se inventariaron 10 ramas locales y 10 remotas, al ejecutar `git fetch --prune origin` se observó que `origin/feature/TFG-1-initial-setup` ya había sido eliminada en GitHub; además, al auditar los 5 archivos antes de archivarlos, `medicion-biometrica.md` conservaba la fila `T2` (`GET /mediciones`) como pendiente de su redacción inicial aunque ese endpoint ya fue implementado y verificado en el Día 8/MVP.  
+**Solución:** Se verificó explícitamente con `git branch -r --merged origin/main` la contención completa de las 9 ramas remotas restantes antes de ejecutar `git push origin --delete`, y se archivaron los 5 documentos íntegros con `git mv` dejando trazada en el changelog la evidencia de cierre real sin alterar snapshots históricos.  
+**Por qué:** Evita comandos `push --delete` fallidos sobre refs ya inexistentes y preserva inmutable el historial original dentro de `odd/tasks/archive/`.
 
 ## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
-1. **Separar limpieza local reversible de `git push origin --delete`:** Se ejecutó primero la parte local reversible (`git branch -d` + `git mv` en `7ba7088`) y se esperó confirmación explícita antes del borrado irreversible en GitHub.
+1. **Separar limpieza local reversible de `git push origin --delete`:** Se ejecutó primero la parte local reversible (`git branch -d` + `git mv` en `7ba7088`) y se esperó confirmación explícita antes del borrado irreversible en GitHub (`2492447`).
+2. **Borrado seguro (`-d` nunca `-D`) y doble verificación `--merged`:** Garantiza matemáticamente que ningún commit sin fusionar en `main` quede huérfano antes de eliminar referencias locales o remotas.
+3. **Preservar intactos `opencode.json` y `spring-petclinic/`:** Todos los commits de limpieza (`7ba7088`, `2492447`) se hicieron con `git add -- <rutas>` explícitas manteniendo sin tocar ni stagear las modificaciones previas ajenas del workspace.
 
 ## Riesgo
-`Risk: none` — limpieza de refs ya integradas en `main` y reubicación documental ODD (`git mv`); sin cambios en código ni dependencias.
+`Risk: none` — limpieza de refs ya integradas en `main`, reubicación documental ODD (`git mv`) y cierre documental; sin cambios en código ni dependencias (`mvn21.cmd test` `53/53` verdes).
 
 
