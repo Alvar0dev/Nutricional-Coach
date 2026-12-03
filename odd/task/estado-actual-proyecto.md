@@ -12,7 +12,7 @@ Test runner:
 
 ## Specs (invariantes)
 
-S1: "Soft-delete obligatorio: nunca `deleteById` físico en pacientes" — ver `docs/constitution.md` §6, `PacienteController.java`, `odd/tasks/delete-paciente.md` S3.
+S1: "Soft-delete obligatorio: nunca `deleteById` físico en pacientes" — ver `docs/constitution.md` §6, `PacienteController.java`, `odd/tasks/archive/delete-paciente.md` S3.
 S2: "Spec primero: cualquier endpoint nuevo va antes en `docs/openapi.yaml`, luego en Java" — ver `docs/constitution.md` §3.
 S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `DEV_RUNBOOK.md`.
 
@@ -29,7 +29,7 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | Integración SDK real AWS S3 (`software.amazon.awssdk:s3`) | `S3ClientConfig` + `S3PdfStorageService` + LocalStack S3 vivo + `odd-verifier` PASS | done | PR #7 (`5c35a63`, `51/51`) |
 | Despliegue real en AWS Free Tier | Descartado por el usuario (se opera con emulador AWS local en Docker) | skipped | Decisión 2026-11-30 |
 | Emulador oficial AWS (`aws/aws-emulator` en local) | `docker/aws-emulator/Dockerfile`, `S3ClientConfig` PKCS12/`ProfileCredentialsProvider`, perfil `aws-emulator`, `scripts/init-aws-local.*`, `README.md`, `53/53` + prueba viva S3 | done | PR #8 (`3ea86f5`) |
-| Próximos pasos | **TODO 2:** limpiar 10 ramas ya mergeadas + mover 5 docs de `odd/tasks/` a `odd/tasks/archive/`; **TODO 3:** próxima feature funcional en local | pending | `plan.md`, `TODO.md`, `todo` |
+| Próximos pasos | **TODO 2 (parcial):** 10 ramas locales borradas y 5 docs archivados en `odd/tasks/archive/`; falta confirmar borrado de 9 ramas remotas en `origin`. **TODO 3:** próxima feature funcional | pending | `plan.md`, `TODO.md`, `todo` |
 
 ## Log
 
@@ -40,3 +40,4 @@ L4: [asistente] 2026-11-28 (TODO 2): Integrado AWS SDK v2 (`software.amazon.awss
 L5: [asistente] 2026-11-30 (Día 29): Mergeado PR #7 (`5c35a63`) en `main`; el usuario confirma que usará únicamente el emulador AWS local y descarta AWS Free Tier. Documentación actualizada en `main`.
 L6: [asistente] 2026-11-30 (Día 30): Instalado e integrado el emulador oficial de AWS (`aws/aws-emulator` `1.0.918`) en rama `feat/aws-emulator-local` (`https://127.0.0.1:9297`, `Account 000000000000`), `S3ClientConfig` PKCS12/`ProfileCredentialsProvider`/`DISABLE_HOST_PREFIX_INJECTION`, scripts idempotentes `scripts/init-aws-local.ps1`/`.sh`, aislamiento Surefire `AWS_*` (`53/53` verdes), prueba viva PDF/S3 y `odd-verifier` `PASS`.
 L7: [asistente] 2026-12-02: Mergeado PR #8 (`feat/aws-emulator-local` → `main`, `3ea86f5`), sincronizada `main` local (`53/53` verdes) y actualizada documentación base ODD.
+L8: [asistente] 2026-12-03 (TODO 2 parcial): Eliminadas con `git branch -d` las 10 ramas locales ya mergeadas en `main`, ejecutado `git fetch --prune` (poda automática de `origin/feature/TFG-1-initial-setup`) y archivados los 5 docs cerrados de `odd/tasks/` en `odd/tasks/archive/`. Pendiente confirmación explícita para borrar las 9 ramas remotas en `origin`.

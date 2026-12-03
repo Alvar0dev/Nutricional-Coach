@@ -72,4 +72,4 @@ Client (Angular :4200 en dev / Nginx :80 en prod)
 - **Rama activa:** `main` (PR #1–#8 mergeados; último merge `3ea86f5`).
 - **MVP + Empaquetado + AWS Emulator:** `53/53` tests backend verdes (`mvn21.cmd test` aislado de `AWS_*`, verificado en PR #8 + `odd-verifier` `PASS`) y `15/15` tests frontend Angular 18 verdes (`tsc` y `ng build` en Día 23).
 - **Emulador AWS Local (100 % aislado):** Integrado `aws/aws-emulator` (`1.0.918`) en `https://127.0.0.1:9297` (`Account 000000000000`, `scripts/init-aws-local.ps1`/`.sh`, `application-aws-emulator.properties`, `S3ClientConfig` con `truststore.p12` y `emulator_credentials`) con prueba viva S3 + OpenPDF; además se conserva el laboratorio Compose `C:\lab-aws-nutricional\` (PostgreSQL 16 + Nginx + LocalStack `4.14.0`). Despliegue en AWS Free Tier descartado por decisión del usuario.
-- **Próximos pasos:** ver `plan.md` y `TODO.md` (limpieza de ramas ya mergeadas, archivo en `odd/tasks/archive/` y nuevas mejoras funcionales).
+- **Próximos pasos:** ver `plan.md` y `TODO.md` (confirmar borrado de 9 ramas remotas en `origin` y nuevas mejoras funcionales).

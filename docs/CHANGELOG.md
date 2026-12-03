@@ -910,3 +910,25 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: none` — cambios exclusivamente documentales sobre `main` tras el merge verificado del PR #8 (`3ea86f5`); no se modificó código fuente ni dependencias (`mvn21.cmd test` re-verificado `53/53` verdes tras commit `0fae75e`).
 
+---
+
+# Día 32 — 2026-12-03 — TODO 2 (Limpieza Local de Ramas y Archivo ODD en `odd/tasks/archive/`)
+
+## Cambios realizados
+- **Limpieza local segura (`git branch -d` + `git fetch --prune`):**
+  - Verificadas en `main` (`git branch --merged main`) y eliminadas las **10 ramas locales** ya integradas (`docs/aws-local-emulator-tutorial`, `feat/aws-emulator-local`, `feat/aws-rds-prod-profile`, `feat/pdf-storage-service`, `feat/prod-packaging-aws-guide`, `feat/recordatorios`, `feat/s3-sdk-integration`, `feat/soft-delete-mediciones-biometricas`, `feat/springboot-entrypoint-h2`, `feature/TFG-1-initial-setup`), dejando únicamente `* main` en local; `git fetch --prune origin` podó automáticamente `origin/feature/TFG-1-initial-setup`.
+- **Archivo ODD (`odd/tasks/archive/`):**
+  - Movidos con `git mv` los 5 documentos de features cerradas (`aws-emulator-local.md`, `delete-paciente.md`, `frontend-angular.md`, `handoff-frontend-potente.md`, `medicion-biometrica.md`) desde `odd/tasks/` a `odd/tasks/archive/` siguiendo `docs/organizacion-documentacion.md`.
+- **Actualización de enlaces y estado (`odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `TODO.md`, `plan.md`, `todo`, `docs/CHANGELOG.md`):**
+  - Actualizada la referencia a `odd/tasks/archive/delete-paciente.md` y dejado pendiente únicamente el borrado irreversible en `origin` de las 9 ramas remotas ya mergeadas previa confirmación explícita del usuario.
+
+## Dificultades encontradas
+Ninguna en local; `git branch -r --merged origin/main` confirmó que las 9 ramas remotas restantes en `origin` están totalmente contenidas en `origin/main`.
+
+## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
+1. **Separar limpieza local reversible de `git push origin --delete`:** Borrar ramas locales con `-d` y mover docs con `git mv` no destruye commits ni historial remoto; en cambio, eliminar las 9 ramas de `origin` en GitHub es irreversible en remoto y se mantiene bloqueado hasta recibir confirmación explícita.
+
+## Riesgo
+`Risk: none` — solo reubicación de documentos ODD cerrados (`git mv`) y limpieza de referencias locales ya mergeadas en `main`; sin cambios en código ni dependencias.
+
+

@@ -40,7 +40,7 @@
 ---
 
 ### Próximos pasos sugeridos para mañana (emulador local listo / producto)
-1. **TODO 2 — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`):** borrar las 10 ramas locales ya verificadas en `git branch --merged main` con `-d` (`docs/aws-local-emulator-tutorial`, `feat/aws-emulator-local`, `feat/aws-rds-prod-profile`, `feat/pdf-storage-service`, `feat/prod-packaging-aws-guide`, `feat/recordatorios`, `feat/s3-sdk-integration`, `feat/soft-delete-mediciones-biometricas`, `feat/springboot-entrypoint-h2`, `feature/TFG-1-initial-setup`), eliminar sus homólogas en `origin` previa confirmación explícita + `git fetch --prune`, y mover los 5 feature docs cerrados (`aws-emulator-local.md`, `delete-paciente.md`, `frontend-angular.md`, `handoff-frontend-potente.md`, `medicion-biometrica.md`) a `odd/tasks/archive/`.
+1. **TODO 2 — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`):** *(Completado en local el 2026-12-03: borradas las 10 ramas locales con `-d`, podada `origin/feature/TFG-1-initial-setup` y archivados los 5 docs en `odd/tasks/archive/`.)* Pendiente confirmación explícita para eliminar en `origin` las 9 ramas remotas ya mergeadas (`docs/aws-local-emulator-tutorial`, `feat/aws-emulator-local`, `feat/aws-rds-prod-profile`, `feat/pdf-storage-service`, `feat/prod-packaging-aws-guide`, `feat/recordatorios`, `feat/s3-sdk-integration`, `feat/soft-delete-mediciones-biometricas`, `feat/springboot-entrypoint-h2`) + `git fetch --prune`.
 2. **TODO 3 — Nuevas features funcionales:** abrir nueva rama desde `main`, actualizar primero `docs/openapi.yaml` si hay endpoint nuevo, trabajar en TDD y validar en vivo con Docker Desktop + `. .\scripts\init-aws-local.ps1` + `--spring.profiles.active=local,aws-emulator`.
 
 ---
