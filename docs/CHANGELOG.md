@@ -912,23 +912,24 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
-# Día 32 — 2026-12-03 — TODO 2 (Limpieza Local de Ramas y Archivo ODD en `odd/tasks/archive/`)
+# Día 32 — 2026-12-03 — TODO 2 Completo (Limpieza Local/Remota de Ramas y Archivo ODD en `odd/tasks/archive/`)
 
 ## Cambios realizados
-- **Limpieza local segura (`git branch -d` + `git fetch --prune`):**
-  - Verificadas en `main` (`git branch --merged main`) y eliminadas las **10 ramas locales** ya integradas (`docs/aws-local-emulator-tutorial`, `feat/aws-emulator-local`, `feat/aws-rds-prod-profile`, `feat/pdf-storage-service`, `feat/prod-packaging-aws-guide`, `feat/recordatorios`, `feat/s3-sdk-integration`, `feat/soft-delete-mediciones-biometricas`, `feat/springboot-entrypoint-h2`, `feature/TFG-1-initial-setup`), dejando únicamente `* main` en local; `git fetch --prune origin` podó automáticamente `origin/feature/TFG-1-initial-setup`.
-- **Archivo ODD (`odd/tasks/archive/`):**
+- **Limpieza local y remota (`git branch -d` + `git push origin --delete` + `git fetch --prune`):**
+  - Verificadas en `main` (`git branch --merged main`) y eliminadas las **10 ramas locales** ya integradas (`docs/aws-local-emulator-tutorial`, `feat/aws-emulator-local`, `feat/aws-rds-prod-profile`, `feat/pdf-storage-service`, `feat/prod-packaging-aws-guide`, `feat/recordatorios`, `feat/s3-sdk-integration`, `feat/soft-delete-mediciones-biometricas`, `feat/springboot-entrypoint-h2`, `feature/TFG-1-initial-setup`).
+  - Tras confirmación explícita del usuario, eliminadas en `origin` las **9 ramas remotas** restantes (`origin/feature/TFG-1-initial-setup` ya había sido podada por `git fetch --prune`), dejando únicamente `main` y `origin/main`.
+- **Archivo ODD (`odd/tasks/archive/`, commit `7ba7088`):**
   - Movidos con `git mv` los 5 documentos de features cerradas (`aws-emulator-local.md`, `delete-paciente.md`, `frontend-angular.md`, `handoff-frontend-potente.md`, `medicion-biometrica.md`) desde `odd/tasks/` a `odd/tasks/archive/` siguiendo `docs/organizacion-documentacion.md`.
 - **Actualización de enlaces y estado (`odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `TODO.md`, `plan.md`, `todo`, `docs/CHANGELOG.md`):**
-  - Actualizada la referencia a `odd/tasks/archive/delete-paciente.md` y dejado pendiente únicamente el borrado irreversible en `origin` de las 9 ramas remotas ya mergeadas previa confirmación explícita del usuario.
+  - Actualizada la referencia a `odd/tasks/archive/delete-paciente.md` y cerrado el TODO 2 dejando el **TODO 3** como único paso siguiente.
 
 ## Dificultades encontradas
-Ninguna en local; `git branch -r --merged origin/main` confirmó que las 9 ramas remotas restantes en `origin` están totalmente contenidas en `origin/main`.
+Ninguna; `git branch -r --merged origin/main` confirmó previamente que las 9 ramas remotas estaban 100 % contenidas en `origin/main` y todas se eliminaron sin errores.
 
 ## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
-1. **Separar limpieza local reversible de `git push origin --delete`:** Borrar ramas locales con `-d` y mover docs con `git mv` no destruye commits ni historial remoto; en cambio, eliminar las 9 ramas de `origin` en GitHub es irreversible en remoto y se mantiene bloqueado hasta recibir confirmación explícita.
+1. **Separar limpieza local reversible de `git push origin --delete`:** Se ejecutó primero la parte local reversible (`git branch -d` + `git mv` en `7ba7088`) y se esperó confirmación explícita antes del borrado irreversible en GitHub.
 
 ## Riesgo
-`Risk: none` — solo reubicación de documentos ODD cerrados (`git mv`) y limpieza de referencias locales ya mergeadas en `main`; sin cambios en código ni dependencias.
+`Risk: none` — limpieza de refs ya integradas en `main` y reubicación documental ODD (`git mv`); sin cambios en código ni dependencias.
 
 

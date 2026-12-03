@@ -17,6 +17,7 @@
 - **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO Y MERGEADO EN `main` (`PR #7`, `5c35a63`).**
 - **TODO 3 — Limpieza y alineación base ODD: COMPLETADO.**
 - **AWS Emulator Oficial (`aws/aws-emulator` + scripts idempotentes + TLS): COMPLETADO Y MERGEADO EN `main` (`PR #8`, `3ea86f5`, `odd-verifier` `PASS`).**
+- **TODO 2 — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`): COMPLETADO (2026-12-03).** Solo quedan `main` y `origin/main`, y los 5 feature docs históricos están en `odd/tasks/archive/`.
 
 > **Nota operativa al iniciar cualquier nueva sesión:** ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
@@ -39,9 +40,8 @@
 
 ---
 
-### Próximos pasos sugeridos para mañana (emulador local listo / producto)
-1. **TODO 2 — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`):** *(Completado en local el 2026-12-03: borradas las 10 ramas locales con `-d`, podada `origin/feature/TFG-1-initial-setup` y archivados los 5 docs en `odd/tasks/archive/`.)* Pendiente confirmación explícita para eliminar en `origin` las 9 ramas remotas ya mergeadas (`docs/aws-local-emulator-tutorial`, `feat/aws-emulator-local`, `feat/aws-rds-prod-profile`, `feat/pdf-storage-service`, `feat/prod-packaging-aws-guide`, `feat/recordatorios`, `feat/s3-sdk-integration`, `feat/soft-delete-mediciones-biometricas`, `feat/springboot-entrypoint-h2`) + `git fetch --prune`.
-2. **TODO 3 — Nuevas features funcionales:** abrir nueva rama desde `main`, actualizar primero `docs/openapi.yaml` si hay endpoint nuevo, trabajar en TDD y validar en vivo con Docker Desktop + `. .\scripts\init-aws-local.ps1` + `--spring.profiles.active=local,aws-emulator`.
+### Próximos pasos sugeridos para continuar (emulador local listo / producto)
+1. **TODO 3 — Nuevas features funcionales:** abrir nueva rama desde `main`, actualizar primero `docs/openapi.yaml` si hay endpoint nuevo, trabajar en TDD y validar en vivo con Docker Desktop + `. .\scripts\init-aws-local.ps1` + `--spring.profiles.active=local,aws-emulator`.
 
 ---
 
