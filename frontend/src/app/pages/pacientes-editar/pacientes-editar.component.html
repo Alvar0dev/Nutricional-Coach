@@ -1,0 +1,18 @@
+<h2>Editar paciente</h2>
+
+<div *ngIf="cargando">Cargando datos del paciente...</div>
+
+<div *ngIf="!cargando && !cargado && error" class="error">
+  {{ error }}
+  <button type="button" (click)="cancelar()">Volver</button>
+</div>
+
+<app-paciente-form
+  *ngIf="!cargando && cargado"
+  [paciente]="paciente"
+  [cargando]="guardando"
+  [error]="error"
+  [submitLabel]="guardando ? 'Guardando...' : 'Guardar cambios'"
+  (submitted)="guardar()"
+  (cancelled)="cancelar()"
+></app-paciente-form>

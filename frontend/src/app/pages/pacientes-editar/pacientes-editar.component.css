@@ -1,0 +1,9 @@
+.error {
+  color: #b00;
+  margin: 0.5rem 0;
+}
+
+button {
+  cursor: pointer;
+  margin-left: 0.5rem;
+}
