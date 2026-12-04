@@ -3,7 +3,7 @@
 ## Objetivo
 Único archivo de definición de estado base ODD del proyecto y punto de partida para nuevas sesiones.
 
-Branch: `feat/update-paciente` (desde `main` `6a0d4ac`; PR #1–#8 mergeados)
+Branch: `feat/update-paciente` (publicada en `origin/feat/update-paciente`, desde `main` `6a0d4ac`; PR #1–#8 mergeados)
 Delivery strategy: `ask-on-risk` (default)
 Test runner:
 - Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`61/61` verdes verificados en Día 33 + `odd-verifier` `PASS`)
@@ -30,8 +30,8 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | Despliegue real en AWS Free Tier | Descartado por el usuario (se opera con emulador AWS local en Docker) | skipped | Decisión 2026-11-30 |
 | Emulador oficial AWS (`aws/aws-emulator` en local) | `docker/aws-emulator/Dockerfile`, `S3ClientConfig` PKCS12/`ProfileCredentialsProvider`, perfil `aws-emulator`, `scripts/init-aws-local.*`, `README.md`, `53/53` + prueba viva S3 | done | PR #8 (`3ea86f5`) |
 | Higiene Git y archivo ODD (TODO 2) | Borradas 10 ramas locales (`-d`) y 9 remotas en `origin` + poda `origin/feature/TFG-1-initial-setup` (solo queda `main`); 5 docs archivados en `odd/tasks/archive/` | done | `7ba7088`, `2492447`, `6a0d4ac` |
-| Edición de paciente (`PUT /api/v1/pacientes/{id}`, TODO 3a) | OpenAPI + Spring Boot (`61/61` + E2E vivo) + Angular (`PacienteFormComponent`, `PacientesEditarComponent`, `20/20`) + `odd-verifier` `PASS` | done | rama `feat/update-paciente` |
-| Próximos pasos | **TODO 3b:** PR `feat/update-paciente` → `main` y siguiente feature funcional (`deltas/recordatorios`, `PDF Thymeleaf`, u `openapi.yaml`) | pending | `plan.md`, `TODO.md`, `todo` |
+| Edición de paciente (`PUT /api/v1/pacientes/{id}`, TODO 3a) | OpenAPI + Spring Boot (`61/61` + E2E vivo) + Angular (`PacienteFormComponent`, `PacientesEditarComponent`, `20/20`) + `odd-verifier` `PASS` | done | `12892de`, `316d481`, `6a5d239` |
+| Próximos pasos | **TODO 3b (mañana):** PR #9 `feat/update-paciente` → `main` y siguiente feature funcional (`deltas/recordatorios`, `PDF Thymeleaf`, u `openapi.yaml`) | pending | `plan.md`, `TODO.md`, `todo` |
 
 ## Log
 

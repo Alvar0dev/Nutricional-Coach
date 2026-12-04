@@ -955,15 +955,17 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
   - Verificación completa: `tsc --noEmit` (`tsconfig.app.json` y `tsconfig.spec.json`), **`20/20` tests en Karma `ChromeHeadless`** y `npm run build` limpio.
 
 ## Dificultades encontradas y cómo se resolvieron
-1. **Validación duplicada y riesgo de reactivar bajas lógicas:** Al reutilizar la validación de campos obligatorios entre `POST` y `PUT` (`Risk: item 3`), había que asegurar que un `PUT` nunca sobrescribiera `id`, `fechaAlta` ni reactivara pacientes con soft-delete (`activo = false`). Se encapsuló la validación en helpers compartidos y se comprobó `!Boolean.TRUE.equals(existente.get().getActivo())` antes de modificar ningún campo, pasando además auditoría independiente (`odd-verifier`: **`PASS`**).
-2. **Navegación tras `404` al entrar directo a `/pacientes/:id/editar`:** `odd-verifier` detectó que `cancelar()` en `PacientesEditarComponent` volvía a `/pacientes/:id` incluso si la carga inicial fallaba con `404`. Se ajustó la guarda (`this.pacienteId && this.cargado`) para regresar al listado `/pacientes` cuando no se cargó ningún registro, verificándolo con un test nuevo (`20/20` verdes).
+1. **Validación duplicada y riesgo de reactivar bajas lógicas:** Al reutilizar la validación de campos obligatorios entre `POST` y `PUT` (`Risk: item 3`), había que asegurar que un `PUT` nunca sobrescribiera `id`, `fechaAlta` ni reactivara pacientes con soft-delete (`activo = false`). Se encapsuló la validación en helpers compartidos (`isMissingRequiredFields` y `validateRequiredFields`) y se comprobó `!Boolean.TRUE.equals(existente.get().getActivo())` antes de modificar ningún campo, pasando además auditoría independiente (`odd-verifier`: **`PASS`**).
+2. **Navegación tras `404` al entrar directo a `/pacientes/:id/editar` y separación de estados de carga:** `odd-verifier` detectó que `cancelar()` en `PacientesEditarComponent` volvía a `/pacientes/:id` incluso si la carga inicial fallaba con `404`; se ajustó la guarda (`this.pacienteId && this.cargado`) para regresar al listado `/pacientes` (verificado con nuevo test hasta `20/20` Karma) y se separó `cargando` (GET) de `guardando` (PUT), además de ubicar `pacientes/:id/editar` antes de `pacientes/:id` en `app.routes.ts`.
+3. **Encoding UTF-8 en prueba E2E desde PowerShell 5.1:** `Invoke-RestMethod` en Windows PowerShell 5.1 envía cuerpos con encoding legacy si se pasan como string directo; enviar `UTF8.GetBytes(...)` con `application/json; charset=utf-8` permitió verificar en vivo el ciclo completo `GET 200 → PUT 200 → 400 → DELETE 204 → PUT 404` contra Tomcat/H2.
 
 ## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
-1. **Spec primero (`docs/openapi.yaml`) y reutilización presentacional (`PacienteFormComponent`):** Se cerró el único endpoint definido en OpenAPI que faltaba por implementar, evitando duplicar HTML/CSS del formulario de 5 campos entre alta y edición mediante patrón Container/Presentational.
+1. **Spec primero (`docs/openapi.yaml`) y reutilización presentacional (`PacienteFormComponent`):** Se priorizó cerrar `PUT /api/v1/pacientes/{id}` por ser el único endpoint ya definido en `docs/openapi.yaml` sin implementación, evitando duplicar HTML/CSS del formulario de 5 campos entre alta y edición mediante patrón Container/Presentational.
 2. **Preservar soft-delete por encima de la edición:** Un paciente dado de baja lógica no es editable (`404`), protegiendo la integridad histórica de mediciones y revisiones.
+3. **Work-unit commits independientes en `feat/update-paciente` (`12892de`, `316d481`, `6a5d239`):** Separa contrato/backend, UI Angular y documentación ODD en slices revisables sin tocar `opencode.json` ni `spring-petclinic/`.
 
 ## Riesgo
-`Risk: item 3` (helpers de validación compartidos con `crearPaciente` y formulario `PacienteFormComponent` compartido con `PacientesNuevoComponent`); verificado mediante suite completa (`61/61` backend, `20/20` frontend), prueba viva E2E en H2 y dictamen `PASS` de `odd-verifier`.
+`Risk: item 3` (helpers de validación compartidos con `crearPaciente` y formulario `PacienteFormComponent` compartido con `PacientesNuevoComponent`); verificado mediante suite completa (`61/61` backend, `20/20` frontend, `tsc`, `npm run build`), prueba viva E2E en H2 y dictamen `PASS` de `odd-verifier`.
 
 
 

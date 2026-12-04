@@ -40,9 +40,9 @@
 
 ---
 
-### Próximos pasos sugeridos para continuar (emulador local listo / producto)
-1. **Integrar `feat/update-paciente` a `main`:** hacer `push`, abrir y mergear PR #9 tras el ok del usuario.
-2. **Siguiente feature de TODO 3:** elegir entre cálculo automático de deltas + recordatorio mensual, PDF enriquecido con Thymeleaf/S3 o saneamiento de claves YAML duplicadas en `docs/openapi.yaml` + historial de recordatorios.
+### Próximos pasos sugeridos para mañana (emulador local listo / producto)
+1. **TODO 3b — Integrar `feat/update-paciente` en `main`:** abrir y mergear el PR #9 desde `origin/feat/update-paciente` hacia `main` y sincronizar `main` local (`git pull --ff-only`).
+2. **TODO 3c — Siguiente feature funcional:** elegir e implementar el próximo incremento (cálculo automático de deltas en `RevisionServiceImpl` + recordatorio mensual automático, PDF enriquecido con Thymeleaf/S3 validado contra `aws-emulator`, o limpieza de claves YAML duplicadas en `docs/openapi.yaml` + historial de recordatorios), arrancando antes Docker Desktop + `. .\scripts\init-aws-local.ps1` para pruebas vivas con `--spring.profiles.active=local,aws-emulator`.
 
 ---
 
