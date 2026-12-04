@@ -38,15 +38,7 @@ public class PacienteServiceImpl implements PacienteService {
     @Override
     @Transactional
     public PacienteDTO crearPaciente(PacienteDTO pacienteDTO) {
-        if (pacienteDTO == null) {
-            throw new IllegalArgumentException("El paciente no puede ser nulo");
-        }
-        if (pacienteDTO.getNombre() == null || pacienteDTO.getNombre().isBlank()) {
-            throw new IllegalArgumentException("El nombre es obligatorio");
-        }
-        if (pacienteDTO.getEmail() == null || pacienteDTO.getEmail().isBlank()) {
-            throw new IllegalArgumentException("El email es obligatorio");
-        }
+        validateRequiredFields(pacienteDTO);
         Paciente paciente = new Paciente(
                 null,
                 pacienteDTO.getNombre(),
@@ -57,6 +49,39 @@ public class PacienteServiceImpl implements PacienteService {
                 pacienteDTO.getFechaAlta());
         Paciente guardado = pacienteRepository.save(paciente);
         return toDto(guardado);
+    }
+
+    @Override
+    @Transactional
+    public Optional<PacienteDTO> actualizarPaciente(String id, PacienteDTO pacienteDTO) {
+        validateRequiredFields(pacienteDTO);
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
+        Optional<Paciente> existente = pacienteRepository.findById(id);
+        // Never allow updating or reactivating a soft-deleted patient.
+        if (existente.isEmpty() || !Boolean.TRUE.equals(existente.get().getActivo())) {
+            return Optional.empty();
+        }
+        Paciente paciente = existente.get();
+        paciente.setNombre(pacienteDTO.getNombre());
+        paciente.setApellidos(pacienteDTO.getApellidos());
+        paciente.setEmail(pacienteDTO.getEmail());
+        paciente.setTelefono(pacienteDTO.getTelefono());
+        paciente.setObjetivo(pacienteDTO.getObjetivo());
+        return Optional.of(toDto(pacienteRepository.save(paciente)));
+    }
+
+    private void validateRequiredFields(PacienteDTO pacienteDTO) {
+        if (pacienteDTO == null) {
+            throw new IllegalArgumentException("El paciente no puede ser nulo");
+        }
+        if (pacienteDTO.getNombre() == null || pacienteDTO.getNombre().isBlank()) {
+            throw new IllegalArgumentException("El nombre es obligatorio");
+        }
+        if (pacienteDTO.getEmail() == null || pacienteDTO.getEmail().isBlank()) {
+            throw new IllegalArgumentException("El email es obligatorio");
+        }
     }
 
     @Override

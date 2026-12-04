@@ -48,4 +48,14 @@ public interface PacienteService {
      * @return lista de DTO de pacientes activos, nunca vacía si hay datos
      */
     List<PacienteDTO> listarPacientesActivos(int page, int size);
+
+    /**
+     * Actualiza los datos editables de un paciente activo existente, preservando
+     * id, fechaAlta y estado de baja lógica.
+     *
+     * @param id UUID del paciente
+     * @param pacienteDTO nuevos datos del paciente (nombre y email obligatorios)
+     * @return Optional con el PacienteDTO actualizado, o vacío si no existe o está dado de baja
+     */
+    Optional<PacienteDTO> actualizarPaciente(String id, PacienteDTO pacienteDTO);
 }

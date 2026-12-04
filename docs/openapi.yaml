@@ -89,6 +89,14 @@ paths:
       responses:
         "200":
           description: Paciente actualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PacienteDTO"
+        "400":
+          description: Datos inválidos (nombre o email obligatorios)
+        "404":
+          description: Paciente no encontrado
     delete:
       summary: Eliminar paciente
       operationId: deletePatient
