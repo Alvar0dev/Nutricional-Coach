@@ -5,14 +5,14 @@
 
 ---
 
-## 1. Estado base tras PR #8 y TODO 2 (verificado 2026-12-03)
+## 1. Estado base (verificado 2026-12-04 en `feat/update-paciente`)
 
-- **Rama actual:** `main` (única rama local y remota en `origin`, tras merge de **PR #8** `3ea86f5` y cierre de **TODO 2** `7ba7088`/`2492447`).
+- **Rama actual:** `feat/update-paciente` (creada desde `main` `6a0d4ac`, tras PR #8 `3ea86f5` y cierre TODO 2 `7ba7088`/`2492447`/`6a0d4ac`).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
-  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `53/53` tests verificados en `main` + `odd-verifier` `PASS`).
+  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `61/61` tests verificados hoy + prueba viva E2E `PUT` en H2 + `odd-verifier` `PASS`).
   - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md` (`"Entorno AWS Local"`).
-  - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `15/15` tests verificados en Día 23).
+  - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `20/20` tests Karma verdes + `tsc` + `npm run build` verificados hoy).
 - **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
 - **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO Y MERGEADO EN `main` (`PR #7`, `5c35a63`).**
 - **TODO 3 — Limpieza y alineación base ODD: COMPLETADO.**
@@ -41,7 +41,8 @@
 ---
 
 ### Próximos pasos sugeridos para continuar (emulador local listo / producto)
-1. **TODO 3 — Nuevas features funcionales:** abrir nueva rama desde `main`, actualizar primero `docs/openapi.yaml` si hay endpoint nuevo, trabajar en TDD y validar en vivo con Docker Desktop + `. .\scripts\init-aws-local.ps1` + `--spring.profiles.active=local,aws-emulator`.
+1. **Integrar `feat/update-paciente` a `main`:** hacer `push`, abrir y mergear PR #9 tras el ok del usuario.
+2. **Siguiente feature de TODO 3:** elegir entre cálculo automático de deltas + recordatorio mensual, PDF enriquecido con Thymeleaf/S3 o saneamiento de claves YAML duplicadas en `docs/openapi.yaml` + historial de recordatorios.
 
 ---
 

@@ -56,9 +56,10 @@ Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.
 - [done] Día 30 - 1..4: Instalar e integrar emulador oficial AWS (aws/aws-emulator 1.0.918 en Docker 127.0.0.1:9297), perfil aislado aws-emulator (.env.local/.env.local.example), S3ClientConfig PKCS12/ProfileCredentialsProvider/DISABLE_HOST_PREFIX_INJECTION, scripts idempotentes init-aws-local.ps1/.sh, aislamiento Surefire AWS_* (53/53 verdes), prueba viva PDF/S3, README.md y odd-verifier PASS
 - [done] Día 31 (2026-12-02) - TODO 1: Push feat/aws-emulator-local, crear y mergear PR #8 -> main (3ea86f5), sincronizar main local y cerrar documentación base
 - [done] Día 32 (2026-12-03) - TODO 2 (local + archive): Borrar 10 ramas locales mergeadas (-d), podar origin/feature/TFG-1-initial-setup y mover 5 docs de odd/tasks/ a odd/tasks/archive/ (`7ba7088`)
-- [done] Día 32 (2026-12-03) - TODO 2 (remoto): Borrar las 9 ramas remotas ya mergeadas en origin (`git push origin --delete` + `git fetch --prune`) y cerrar docs (`2492447`); solo quedan `main` y `origin/main`
-- [pending] TODO 3 (mañana): Definir próxima feature funcional, abrir rama `feat/<nombre>` desde `main`, actualizar `docs/openapi.yaml` primero si aplica, trabajar en TDD y validar con Docker Desktop + `. .\scripts\init-aws-local.ps1` + `--spring.profiles.active=local,aws-emulator`
+- [done] Día 32 (2026-12-03) - TODO 2 (remoto): Borrar las 9 ramas remotas ya mergeadas en origin (`git push origin --delete` + `git fetch --prune`) y cerrar docs (`2492447`, `6a0d4ac`); solo quedan `main` y `origin/main`
+- [done] Día 33 (2026-12-04) - TODO 3a (`feat/update-paciente`): Implementar `PUT /api/v1/pacientes/{id}` en OpenAPI, backend (`61/61` + E2E vivo) y Angular (`PacienteFormComponent` + `PacientesEditarComponent`, `20/20` + build) con `odd-verifier` `PASS`
+- [pending] TODO 3b: Abrir/mergear PR de `feat/update-paciente` → `main` y elegir el siguiente incremento de TODO 3
 
-=== Cierre de sesión — 2026-12-03 (main — TODO 2 completado) ===
-Estado: Repositorio limpio con una sola rama local (`* main`) y una sola remota (`origin/main`), `odd/tasks/archive/` con los 5 docs históricos cerrados y Docker Desktop actualmente detenido; suite backend `53/53` lista para iniciar TODO 3 mañana.
+=== Cierre de sesión — 2026-12-04 (feat/update-paciente — TODO 3a completado) ===
+Estado: Rama `feat/update-paciente` lista con `PUT /api/v1/pacientes/{id}` completo (OpenAPI + backend `61/61` + E2E H2 + Angular `20/20` + build + `odd-verifier` `PASS`). Docker Desktop detenido.
 Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.
