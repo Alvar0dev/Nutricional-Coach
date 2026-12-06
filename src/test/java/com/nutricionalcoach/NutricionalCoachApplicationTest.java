@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -131,14 +132,11 @@ class NutricionalCoachApplicationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
 
-        // 5. Crear revisión mensual, consultarla y descargar PDF (POST /pacientes/{id}/revisiones, GET /revisiones/{id}/pdf)
+        // 5. Crear revisión mensual con cálculo automático de deltas en servidor y descargar PDF
         String revisionPayload = String.format("""
                 {
                   "medicionAnteriorId": "%s",
                   "medicionActualId": "%s",
-                  "deltaPeso": -2.0,
-                  "deltaGrasa": -2.0,
-                  "deltaMusculo": 1.2,
                   "comentariosAjuste": "Excelente evolución en el primer mes",
                   "ajustesDieta": "Mantener 2100 kcal y subir proteína a 140g",
                   "ajustesEntreno": "Añadir cuarta sesión de fuerza torso/pierna"
@@ -153,6 +151,9 @@ class NutricionalCoachApplicationTest {
                 .andExpect(header().string("Access-Control-Allow-Origin", FRONTEND_ORIGIN))
                 .andExpect(jsonPath("$.id").isNotEmpty())
                 .andExpect(jsonPath("$.pacienteId").value(pacienteId))
+                .andExpect(jsonPath("$.deltaPeso").value(-2.0))
+                .andExpect(jsonPath("$.deltaGrasa").value(-2.0))
+                .andExpect(jsonPath("$.deltaMusculo").value(1.2))
                 .andReturn();
         String revisionId = objectMapper.readTree(revResult.getResponse().getContentAsString()).get("id").asText();
 
@@ -167,32 +168,42 @@ class NutricionalCoachApplicationTest {
         assertThat(pdfBytes).isNotEmpty();
         assertThat(new String(pdfBytes, 0, 4)).isEqualTo("%PDF");
 
-        // 6. Recordatorios pendientes y actualización de feedback (GET y PATCH /api/v1/recordatorios)
-        Recordatorio recordatorio = new Recordatorio(
-                null,
-                pacienteId,
-                LocalDate.of(2026, 12, 1),
-                "REVISION_MENSUAL",
-                "PENDIENTE",
-                null
-        );
-        recordatorio.setId("rec-e2e-1");
-        recordatorioRepository.save(recordatorio);
-
-        mockMvc.perform(get("/api/v1/recordatorios")
+        // 6. Verificar recordatorio mensual automático + actualización de feedback (GET y PATCH /api/v1/recordatorios)
+        MvcResult autoRecResult = mockMvc.perform(get("/api/v1/recordatorios")
                         .header("Origin", FRONTEND_ORIGIN))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", FRONTEND_ORIGIN))
-                .andExpect(jsonPath("$[0].id").value("rec-e2e-1"))
-                .andExpect(jsonPath("$[0].estado").value("PENDIENTE"));
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].pacienteId").value(pacienteId))
+                .andExpect(jsonPath("$[0].tipo").value("REVISION_MENSUAL"))
+                .andExpect(jsonPath("$[0].estado").value("PENDIENTE"))
+                .andExpect(jsonPath("$[0].fechaProgramada").value(LocalDate.now().plusMonths(1).toString()))
+                .andReturn();
+        String autoRecId = objectMapper.readTree(autoRecResult.getResponse().getContentAsString()).get(0).get("id").asText();
 
-        mockMvc.perform(patch("/api/v1/recordatorios/rec-e2e-1")
+        mockMvc.perform(patch("/api/v1/recordatorios/" + autoRecId)
                         .header("Origin", FRONTEND_ORIGIN)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"feedbackPaciente\": \"Me siento con más energía en los entrenos\"}"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", FRONTEND_ORIGIN))
                 .andExpect(jsonPath("$.feedbackPaciente").value("Me siento con más energía en los entrenos"));
+
+        Recordatorio extraRecordatorio = new Recordatorio(
+                null,
+                pacienteId,
+                LocalDate.of(2026, 12, 1),
+                "CONTROL",
+                "PENDIENTE",
+                null
+        );
+        extraRecordatorio.setId("rec-e2e-1");
+        recordatorioRepository.save(extraRecordatorio);
+
+        mockMvc.perform(get("/api/v1/recordatorios")
+                        .header("Origin", FRONTEND_ORIGIN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(hasItem("rec-e2e-1")));
 
         // 7. Soft-delete del paciente (DELETE /api/v1/pacientes/{id})
         mockMvc.perform(delete("/api/v1/pacientes/" + pacienteId)

@@ -120,6 +120,19 @@ class RevisionControllerTest {
     }
 
     @Test
+    void crearRevisionConDatosInvalidos_retorna400() {
+        RevisionService service = mock(RevisionService.class);
+        when(service.crearRevision(any(RevisionDTO.class)))
+                .thenThrow(new IllegalArgumentException("Las mediciones no pertenecen al paciente"));
+
+        RevisionController controller = new RevisionController(service);
+
+        ResponseEntity<RevisionDTO> respuesta = controller.crearRevision("paciente-1", new RevisionDTO());
+
+        assertThat(respuesta.getStatusCode().value()).isEqualTo(400);
+    }
+
+    @Test
     void descargarPdfExistente_retorna200ConPdf() {
         RevisionService service = mock(RevisionService.class);
         when(service.generarPdfRevision("rev-1")).thenReturn(new byte[]{1, 2, 3, 4});

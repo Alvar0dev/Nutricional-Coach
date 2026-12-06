@@ -4,7 +4,9 @@ import com.lowagie.text.Document;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.pdf.PdfWriter;
 import com.nutricionalcoach.dto.RevisionDTO;
+import com.nutricionalcoach.model.MedicionBiometrica;
 import com.nutricionalcoach.model.Revision;
+import com.nutricionalcoach.repository.MedicionBiometricaRepository;
 import com.nutricionalcoach.repository.RevisionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,23 +21,35 @@ import java.io.ByteArrayOutputStream;
 
 /**
  * Implementación del servicio de revisiones mensuales.
- * Calcula deltas entre mediciones anteriores y actuales y registra ajustes
- * de dieta y entreno.
+ * Calcula deltas entre mediciones anteriores y actuales, programa el seguimiento
+ * mensual automático y registra ajustes de dieta y entreno.
  */
 @Service
 public class RevisionServiceImpl implements RevisionService {
 
     private final RevisionRepository revisionRepository;
     private final PdfStorageService pdfStorageService;
+    private final MedicionBiometricaRepository medicionBiometricaRepository;
+    private final RecordatorioService recordatorioService;
 
     public RevisionServiceImpl(RevisionRepository revisionRepository) {
-        this(revisionRepository, new LocalPdfStorageService());
+        this(revisionRepository, new LocalPdfStorageService(), null, null);
+    }
+
+    public RevisionServiceImpl(RevisionRepository revisionRepository, PdfStorageService pdfStorageService) {
+        this(revisionRepository, pdfStorageService, null, null);
     }
 
     @Autowired
-    public RevisionServiceImpl(RevisionRepository revisionRepository, PdfStorageService pdfStorageService) {
+    public RevisionServiceImpl(
+            RevisionRepository revisionRepository,
+            PdfStorageService pdfStorageService,
+            MedicionBiometricaRepository medicionBiometricaRepository,
+            RecordatorioService recordatorioService) {
         this.revisionRepository = revisionRepository;
         this.pdfStorageService = (pdfStorageService != null) ? pdfStorageService : new LocalPdfStorageService();
+        this.medicionBiometricaRepository = medicionBiometricaRepository;
+        this.recordatorioService = recordatorioService;
     }
 
     @Override
@@ -52,9 +66,7 @@ public class RevisionServiceImpl implements RevisionService {
         revision.setPacienteId(dto.getPacienteId());
         revision.setMedicionAnteriorId(dto.getMedicionAnteriorId());
         revision.setMedicionActualId(dto.getMedicionActualId());
-        revision.setDeltaPeso(dto.getDeltaPeso());
-        revision.setDeltaGrasa(dto.getDeltaGrasa());
-        revision.setDeltaMusculo(dto.getDeltaMusculo());
+        resolveAndPopulateDeltas(dto, revision);
         revision.setComentariosAjuste(dto.getComentariosAjuste());
         revision.setAjustesDieta(dto.getAjustesDieta());
         revision.setAjustesEntreno(dto.getAjustesEntreno());
@@ -62,7 +74,56 @@ public class RevisionServiceImpl implements RevisionService {
         revision.setFechaRevision(dto.getFechaRevision() != null ? dto.getFechaRevision() : LocalDate.now());
 
         Revision guardada = revisionRepository.save(revision);
+        if (recordatorioService != null) {
+            recordatorioService.programarSeguimientoMensual(guardada.getPacienteId(), guardada.getFechaRevision());
+        }
         return toDto(guardada);
+    }
+
+    private void resolveAndPopulateDeltas(RevisionDTO dto, Revision revision) {
+        boolean hasAnterior = dto.getMedicionAnteriorId() != null && !dto.getMedicionAnteriorId().isBlank();
+        boolean hasActual = dto.getMedicionActualId() != null && !dto.getMedicionActualId().isBlank();
+
+        if (hasAnterior != hasActual) {
+            throw new IllegalArgumentException("Debe indicar tanto la medición anterior como la actual");
+        }
+
+        if (hasAnterior && medicionBiometricaRepository != null) {
+            MedicionBiometrica anterior = medicionBiometricaRepository.findById(dto.getMedicionAnteriorId())
+                    .orElseThrow(() -> new IllegalArgumentException("La medición anterior no existe"));
+            MedicionBiometrica actual = medicionBiometricaRepository.findById(dto.getMedicionActualId())
+                    .orElseThrow(() -> new IllegalArgumentException("La medición actual no existe"));
+
+            if (!dto.getPacienteId().equals(anterior.getPacienteId())
+                    || !dto.getPacienteId().equals(actual.getPacienteId())) {
+                throw new IllegalArgumentException("Las mediciones no pertenecen al paciente indicado");
+            }
+
+            revision.setDeltaPeso(computeDelta(anterior.getPesoKg(), actual.getPesoKg(), dto.getDeltaPeso(), false));
+            revision.setDeltaGrasa(computeDelta(anterior.getGrasaPct(), actual.getGrasaPct(), dto.getDeltaGrasa(), false));
+            revision.setDeltaMusculo(computeDelta(anterior.getMasaMuscularKg(), actual.getMasaMuscularKg(), dto.getDeltaMusculo(), true));
+            return;
+        }
+
+        revision.setDeltaPeso(dto.getDeltaPeso());
+        revision.setDeltaGrasa(dto.getDeltaGrasa());
+        revision.setDeltaMusculo(dto.getDeltaMusculo());
+    }
+
+    private Double computeDelta(Double anteriorVal, Double actualVal, Double fallback, boolean allowSingleNullAsZero) {
+        if (anteriorVal != null && actualVal != null) {
+            return roundTwoDecimals(actualVal - anteriorVal);
+        }
+        if (allowSingleNullAsZero && (anteriorVal != null || actualVal != null)) {
+            double ant = (anteriorVal != null) ? anteriorVal : 0.0;
+            double act = (actualVal != null) ? actualVal : 0.0;
+            return roundTwoDecimals(act - ant);
+        }
+        return fallback;
+    }
+
+    private Double roundTwoDecimals(double value) {
+        return Math.round(value * 100.0) / 100.0;
     }
 
     @Override

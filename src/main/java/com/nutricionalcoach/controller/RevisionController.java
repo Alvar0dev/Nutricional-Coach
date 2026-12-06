@@ -73,10 +73,14 @@ public class RevisionController {
         if (dto != null && (dto.getPacienteId() == null || dto.getPacienteId().isBlank())) {
             dto.setPacienteId(id);
         }
-        RevisionDTO creada = revisionService.crearRevision(dto);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{revisionId}").buildAndExpand(creada.getId()).toUri();
-        return ResponseEntity.created(location).body(creada);
+        try {
+            RevisionDTO creada = revisionService.crearRevision(dto);
+            URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                    .path("/{revisionId}").buildAndExpand(creada.getId()).toUri();
+            return ResponseEntity.created(location).body(creada);
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     /**
