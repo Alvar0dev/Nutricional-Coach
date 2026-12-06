@@ -3,15 +3,24 @@ package com.nutricionalcoach.controller;
 import com.nutricionalcoach.dto.PacienteDTO;
 import com.nutricionalcoach.service.PacienteService;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Test para validar la protección de soft-delete en DELETE /api/v1/pacientes/{id}.
@@ -158,5 +167,83 @@ class PacienteControllerTest {
 
         assertThat(respuesta.getStatusCode().value()).isEqualTo(404);
         verify(service, times(1)).obtenerPacientePorId("no-existe");
+    }
+
+    @Test
+    void actualizarPacienteExistente_retorna200ConDto() {
+        PacienteService service = mock(PacienteService.class);
+        PacienteDTO entrada = new PacienteDTO(null, "Juan Carlos", "Pérez Gómez",
+                "jc@test.com", "600111222", "ganar masa", null);
+        PacienteDTO actualizado = new PacienteDTO("1", "Juan Carlos", "Pérez Gómez",
+                "jc@test.com", "600111222", "ganar masa", LocalDate.of(2024, 1, 1));
+        when(service.actualizarPaciente(eq("1"), any(PacienteDTO.class))).thenReturn(Optional.of(actualizado));
+
+        PacienteController controller = new PacienteController(service);
+
+        ResponseEntity<PacienteDTO> respuesta = controller.actualizarPaciente("1", entrada);
+
+        assertThat(respuesta.getStatusCode().value()).isEqualTo(200);
+        assertThat(respuesta.getBody()).isNotNull();
+        assertThat(respuesta.getBody().getId()).isEqualTo("1");
+        assertThat(respuesta.getBody().getNombre()).isEqualTo("Juan Carlos");
+        verify(service, times(1)).actualizarPaciente("1", entrada);
+    }
+
+    @Test
+    void actualizarPacienteInexistente_retorna404() {
+        PacienteService service = mock(PacienteService.class);
+        PacienteDTO entrada = new PacienteDTO(null, "Juan", "Pérez", "juan@test.com", null, null, null);
+        when(service.actualizarPaciente(eq("no-existe"), any(PacienteDTO.class))).thenReturn(Optional.empty());
+
+        PacienteController controller = new PacienteController(service);
+
+        ResponseEntity<PacienteDTO> respuesta = controller.actualizarPaciente("no-existe", entrada);
+
+        assertThat(respuesta.getStatusCode().value()).isEqualTo(404);
+        verify(service, times(1)).actualizarPaciente("no-existe", entrada);
+    }
+
+    @Test
+    void actualizarPacienteSinNombreOEmail_retorna400yNoLlamaAlServicio() {
+        PacienteService service = mock(PacienteService.class);
+        PacienteController controller = new PacienteController(service);
+
+        ResponseEntity<PacienteDTO> sinNombre = controller.actualizarPaciente("1",
+                new PacienteDTO(null, " ", "Pérez", "juan@test.com", null, null, null));
+        ResponseEntity<PacienteDTO> sinEmail = controller.actualizarPaciente("1",
+                new PacienteDTO(null, "Juan", "Pérez", null, null, null, null));
+
+        assertThat(sinNombre.getStatusCode().value()).isEqualTo(400);
+        assertThat(sinEmail.getStatusCode().value()).isEqualTo(400);
+        verify(service, never()).actualizarPaciente(anyString(), any());
+    }
+
+    @Test
+    void rutaHttpPutYCors_alineadasConOpenApi() throws Exception {
+        PacienteService service = mock(PacienteService.class);
+        PacienteDTO actualizado = new PacienteDTO("1", "Juan Carlos", "Pérez",
+                "jc@test.com", "600111222", "mantener", LocalDate.of(2024, 1, 1));
+        when(service.actualizarPaciente(eq("1"), any(PacienteDTO.class))).thenReturn(Optional.of(actualizado));
+        when(service.actualizarPaciente(eq("missing"), any(PacienteDTO.class))).thenReturn(Optional.empty());
+
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new PacienteController(service)).build();
+
+        String body = """
+                {"nombre":"Juan Carlos","apellidos":"Pérez","email":"jc@test.com","telefono":"600111222","objetivo":"mantener"}
+                """;
+
+        mockMvc.perform(put("/api/v1/pacientes/1")
+                        .header("Origin", "http://localhost:4200")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"))
+                .andExpect(jsonPath("$.id").value("1"))
+                .andExpect(jsonPath("$.nombre").value("Juan Carlos"));
+
+        mockMvc.perform(put("/api/v1/pacientes/missing")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isNotFound());
     }
 }

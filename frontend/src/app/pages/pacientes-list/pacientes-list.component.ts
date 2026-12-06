@@ -56,6 +56,10 @@ export class PacientesListComponent implements OnInit {
     this.router.navigate(['/pacientes', id]);
   }
 
+  editar(id: string): void {
+    this.router.navigate(['/pacientes', id, 'editar']);
+  }
+
   eliminar(paciente: PacienteDTO): void {
     if (!paciente.id) {
       return;

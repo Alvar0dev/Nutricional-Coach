@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -64,10 +65,7 @@ public class PacienteController {
      */
     @PostMapping
     public ResponseEntity<PacienteDTO> crearPaciente(@RequestBody PacienteDTO pacienteDTO) {
-        if (pacienteDTO.getNombre() == null || pacienteDTO.getNombre().isBlank()) {
-            return ResponseEntity.badRequest().build();
-        }
-        if (pacienteDTO.getEmail() == null || pacienteDTO.getEmail().isBlank()) {
+        if (isMissingRequiredFields(pacienteDTO)) {
             return ResponseEntity.badRequest().build();
         }
         PacienteDTO creado = pacienteService.crearPaciente(pacienteDTO);
@@ -87,6 +85,31 @@ public class PacienteController {
         return pacienteService.obtenerPacientePorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    /**
+     * Actualiza un paciente activo existente (PUT /api/v1/pacientes/{id}).
+     *
+     * @param id          UUID del paciente
+     * @param pacienteDTO datos actualizados del paciente (nombre y email obligatorios)
+     * @return 200 OK con el paciente actualizado, 400 si faltan datos obligatorios o 404 si no existe
+     */
+    @PutMapping("/{id}")
+    public ResponseEntity<PacienteDTO> actualizarPaciente(
+            @PathVariable String id,
+            @RequestBody(required = false) PacienteDTO pacienteDTO) {
+        if (isMissingRequiredFields(pacienteDTO)) {
+            return ResponseEntity.badRequest().build();
+        }
+        return pacienteService.actualizarPaciente(id, pacienteDTO)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    private boolean isMissingRequiredFields(PacienteDTO pacienteDTO) {
+        return pacienteDTO == null
+                || pacienteDTO.getNombre() == null || pacienteDTO.getNombre().isBlank()
+                || pacienteDTO.getEmail() == null || pacienteDTO.getEmail().isBlank();
     }
 
     @DeleteMapping("/{id}")

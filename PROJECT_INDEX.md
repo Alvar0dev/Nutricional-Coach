@@ -41,6 +41,7 @@ Plataforma cloud de nutrición deportiva y biometría. Flujo: alta paciente → 
 - `DELETE /api/v1/pacientes/{id}` → `PacienteController.deletePaciente` → `PacienteService.softDeletePaciente` → `204` / `404`
 - `GET /api/v1/pacientes` → `PacienteController.listarPacientes` → `PacienteService.listarPacientesActivos` → `200` (paginado)
 - `GET /api/v1/pacientes/{id}` → `PacienteController.obtenerPacientePorId` → `200` (`PacienteDTO`) / `404`
+- `PUT /api/v1/pacientes/{id}` → `PacienteController.actualizarPaciente` → `200` (`PacienteDTO`) / `400` / `404` (preserva soft-delete e inmutables)
 - `POST /api/v1/pacientes` → `PacienteController.crearPaciente` → `201 Created` + `Location` / `400` sin nombre o email
 - `POST /api/v1/pacientes/{id}/mediciones` → `MedicionBiometricaController.registrarMedicion` → `201 Created` + `Location`
 - `GET /api/v1/pacientes/{id}/mediciones` → `MedicionBiometricaController.listarMediciones` → `200`
@@ -68,8 +69,8 @@ Client (Angular :4200 en dev / Nginx :80 en prod)
 - **Separación lógica-interfaz:** ver `docs/constitution.md` §2, `AGENTS.md`.
 - **Testing obligatorio:** ver `docs/constitution.md` §4 y `DEV_RUNBOOK.md`.
 
-## Estado actual (2026-12-02)
-- **Rama activa:** `main` (PR #1–#8 mergeados; último merge `3ea86f5`).
-- **MVP + Empaquetado + AWS Emulator:** `53/53` tests backend verdes (`mvn21.cmd test` aislado de `AWS_*`, verificado en PR #8 + `odd-verifier` `PASS`) y `15/15` tests frontend Angular 18 verdes (`tsc` y `ng build` en Día 23).
+## Estado actual (2026-12-04)
+- **Rama activa:** `feat/update-paciente` (sobre `main`, PR #1–#8 mergeados).
+- **MVP + AWS Emulator + Update Paciente:** `61/61` tests backend verdes (`mvn21.cmd test`) y `20/20` tests frontend Angular 18 verdes (`tsc`, Karma `ChromeHeadless` y `npm run build`), con `odd-verifier` `PASS`.
 - **Emulador AWS Local (100 % aislado):** Integrado `aws/aws-emulator` (`1.0.918`) en `https://127.0.0.1:9297` (`Account 000000000000`, `scripts/init-aws-local.ps1`/`.sh`, `application-aws-emulator.properties`, `S3ClientConfig` con `truststore.p12` y `emulator_credentials`) con prueba viva S3 + OpenPDF; además se conserva el laboratorio Compose `C:\lab-aws-nutricional\` (PostgreSQL 16 + Nginx + LocalStack `4.14.0`). Despliegue en AWS Free Tier descartado por decisión del usuario.
-- **Próximos pasos:** ver `plan.md` y `TODO.md` (**TODO 2 cerrado**; solo queda `main`/`origin/main` y `odd/tasks/archive/` listo; **TODO 3:** nuevas mejoras funcionales).
+- **Próximos pasos:** ver `plan.md` y `TODO.md` (abrir/mergear PR de `feat/update-paciente` → `main` y continuar con el siguiente incremento de TODO 3).

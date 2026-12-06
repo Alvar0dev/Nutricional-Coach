@@ -54,6 +54,12 @@ export class PacientesDetalleComponent implements OnInit {
     });
   }
 
+  irEditar(): void {
+    if (this.paciente?.id) {
+      this.router.navigate(['/pacientes', this.paciente.id, 'editar']);
+    }
+  }
+
   irMediciones(): void {
     if (this.paciente?.id) {
       this.router.navigate(['/pacientes', this.paciente.id, 'mediciones']);

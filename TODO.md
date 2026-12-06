@@ -86,14 +86,15 @@
 ### Pendientes para mañana (Emulador Local y Evolución del Proyecto)
 - [x] **1. Emulador oficial de AWS (`aws/aws-emulator`) integrado en `main` (`PR #8`, `3ea86f5`, 2026-12-02):** Imagen Docker (`docker/aws-emulator/Dockerfile`, `127.0.0.1:9297`, cuenta `000000000000`), perfil aislado `application-aws-emulator.properties` + `.env.local.example`, `S3ClientConfig` PKCS12/`ProfileCredentialsProvider`/`DISABLE_HOST_PREFIX_INJECTION`, scripts idempotentes `scripts/init-aws-local.ps1`/`.sh`, sección `"Entorno AWS Local"` en `README.md`, aislamiento Surefire `AWS_*` (`53/53` verdes), prueba viva PDF/S3 y `odd-verifier` `PASS`, mergeado a `main` (`PR #8`, `3ea86f5`).
 - [x] **2. Limpieza de ramas ya mergeadas y archivo ODD (`odd/tasks/archive/`, 2026-12-03):** Borradas con `git branch -d` las 10 ramas locales ya mergeadas, eliminadas con confirmación explícita las 9 ramas remotas en `origin` + `git fetch --prune` (solo quedan `main` y `origin/main`), y movidos los 5 docs cerrados (`aws-emulator-local.md`, `delete-paciente.md`, `frontend-angular.md`, `handoff-frontend-potente.md`, `medicion-biometrica.md`) a `odd/tasks/archive/`.
-- [ ] **3. Siguientes features funcionales de producto:** Definir e implementar el próximo incremento funcional sobre Nutricional Coach (spec-first en `docs/openapi.yaml` si añade API, TDD, Docker Desktop + `. .\scripts\init-aws-local.ps1` + `--spring.profiles.active=local,aws-emulator`).
+- [x] **3a. Edición de paciente `PUT /api/v1/pacientes/{id}` (`feat/update-paciente`, 2026-12-04):** Alineado `docs/openapi.yaml`, implementado en backend (`PacienteController` + `PacienteServiceImpl` preservando `id`/`fechaAlta`/soft-delete, `61/61` verdes + E2E vivo en H2) y frontend Angular (`PacienteService.actualizar`, `PacienteFormComponent` compartido y `PacientesEditarComponent`, `20/20` verdes + `npm run build`), con `odd-verifier` `PASS`.
+- [ ] **3b. Pull Request `feat/update-paciente` → `main` y siguientes features funcionales (mañana):** Crear y mergear PR #9 desde `origin/feat/update-paciente` hacia `main` y priorizar el siguiente incremento (cálculo automático de deltas + recordatorios mensuales, PDF enriquecido con Thymeleaf/S3 en `aws-emulator` o limpieza YAML de claves duplicadas en `docs/openapi.yaml` + historial de recordatorios).
 - *(Descartado por decisión del usuario: despliegue real en AWS Free Tier — Parte 2 de `aws Tutorial.md` queda solo como referencia opcional).*
 
 ## Comandos clave (terminal integrada de VS Code)
 ```
 # Backend
 mvn21.cmd clean compile   # compilar
-mvn21.cmd test            # tests (53/53 verdes, aislados de AWS_*)
+mvn21.cmd test            # tests (61/61 verdes, aislados de AWS_*)
 mvn21.cmd spring-boot:run # ejecutar backend en http://localhost:8080
 mvn21.cmd spring-boot:run -Dspring-boot.run.profiles=local # ejecutar backend con datos semilla de demo
 mvn21.cmd spring-boot:run "-Dspring-boot.run.profiles=local,aws-emulator" # con S3 local en https://127.0.0.1:9297

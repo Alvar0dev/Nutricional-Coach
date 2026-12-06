@@ -6,7 +6,7 @@ import { API_BASE_URL } from '../api.config';
 import { PacienteDTO } from '../models/paciente.dto';
 import { PacienteService } from './paciente.service';
 
-describe('PacienteService (S1, S2, S3, S4)', () => {
+describe('PacienteService (S1, S2, S3, S4, updatePatient)', () => {
   let service: PacienteService;
   let httpMock: HttpTestingController;
   const baseUrl = `${API_BASE_URL}/pacientes`;
@@ -102,5 +102,46 @@ describe('PacienteService (S1, S2, S3, S4)', () => {
     const req404 = httpMock.expectOne(`${baseUrl}/p-404`);
     req404.flush('Not found', { status: 404, statusText: 'Not Found' });
     expect(statusError).toBe(404);
+  });
+
+  it('updatePatient: actualizar() envía PUT /pacientes/{id} y maneja 200, 400 y 404', () => {
+    const cambios: Omit<PacienteDTO, 'id' | 'fechaAlta'> = {
+      nombre: 'Ana María',
+      apellidos: 'García López',
+      email: 'anamaria@example.com',
+      telefono: '600111222',
+      objetivo: 'Ganar masa'
+    };
+    const actualizado: PacienteDTO = { ...cambios, id: 'p-1', fechaAlta: '2026-11-10' };
+
+    service.actualizar('p-1', cambios).subscribe((res) => {
+      expect(res).toEqual(actualizado);
+    });
+    const req200 = httpMock.expectOne(`${baseUrl}/p-1`);
+    expect(req200.request.method).toBe('PUT');
+    expect(req200.request.body).toEqual(cambios);
+    req200.flush(actualizado, { status: 200, statusText: 'OK' });
+
+    let errorStatus = 0;
+    service.actualizar('p-404', cambios).subscribe({
+      next: () => fail('Debería fallar con 404'),
+      error: (err: HttpErrorResponse) => {
+        errorStatus = err.status;
+      }
+    });
+    const req404 = httpMock.expectOne(`${baseUrl}/p-404`);
+    req404.flush('Not found', { status: 404, statusText: 'Not Found' });
+    expect(errorStatus).toBe(404);
+
+    let badRequestStatus = 0;
+    service.actualizar('p-1', { ...cambios, nombre: '' }).subscribe({
+      next: () => fail('Debería fallar con 400'),
+      error: (err: HttpErrorResponse) => {
+        badRequestStatus = err.status;
+      }
+    });
+    const req400 = httpMock.expectOne(`${baseUrl}/p-1`);
+    req400.flush('Bad request', { status: 400, statusText: 'Bad Request' });
+    expect(badRequestStatus).toBe(400);
   });
 });

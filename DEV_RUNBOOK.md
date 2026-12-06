@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-03 (`main` limpia tras PR #8 `3ea86f5` y TODO 2 `7ba7088`/`2492447`). Integrado el emulador oficial de AWS (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`, cuenta `000000000000`) con perfil dedicado `aws-emulator`, confianza TLS vía `truststore.p12`, scripts idempotentes `scripts/init-aws-local.ps1`/`.sh` y aislamiento `AWS_*` en Surefire (`53/53` backend verdes + prueba viva S3/OpenPDF + `odd-verifier PASS`).
+Estado: 2026-12-04 (rama `feat/update-paciente` sobre `main` limpia tras TODO 2 `7ba7088`/`2492447`/`6a0d4ac`). Implementado `PUT /api/v1/pacientes/{id}` en OpenAPI, Spring Boot (`61/61` backend verdes) y Angular 18 (`20/20` Karma + `tsc` + build, `odd-verifier PASS`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
 
 ## Entorno requerido
 
@@ -57,10 +57,10 @@ npm start
 ### Suite de tests
 
 ```bash
-# Backend — suite completa (53/53 verdes; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
+# Backend — suite completa (61/61 verdes; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
-# Frontend — suite completa en ChromeHeadless (15/15 verdes)
+# Frontend — suite completa en ChromeHeadless (20/20 verdes)
 cd frontend
 npm test -- --watch=false --browsers=ChromeHeadless
 ```

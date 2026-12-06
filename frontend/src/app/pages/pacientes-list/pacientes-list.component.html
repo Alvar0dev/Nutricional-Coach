@@ -28,6 +28,7 @@
       <td>{{ paciente.fechaAlta || '-' }}</td>
       <td>
         <button type="button" (click)="verDetalle(paciente.id!)">Ver detalle</button>
+        <button type="button" (click)="editar(paciente.id!)">Editar</button>
         <button
           type="button"
           (click)="eliminar(paciente)"

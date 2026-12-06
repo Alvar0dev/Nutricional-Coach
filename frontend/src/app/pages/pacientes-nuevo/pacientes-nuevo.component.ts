@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { PacienteDTO } from '../../core/models/paciente.dto';
 import { PacienteService } from '../../core/services/paciente.service';
+import { PacienteFormComponent } from '../paciente-form/paciente-form.component';
 
 /**
  * Página de alta de paciente (S1).
@@ -13,7 +13,7 @@ import { PacienteService } from '../../core/services/paciente.service';
 @Component({
   selector: 'app-pacientes-nuevo',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, PacienteFormComponent],
   templateUrl: './pacientes-nuevo.component.html',
   styleUrl: './pacientes-nuevo.component.css'
 })
