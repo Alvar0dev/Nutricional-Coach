@@ -967,5 +967,18 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: item 3` (helpers de validación compartidos con `crearPaciente` y formulario `PacienteFormComponent` compartido con `PacientesNuevoComponent`); verificado mediante suite completa (`61/61` backend, `20/20` frontend, `tsc`, `npm run build`), prueba viva E2E en H2 y dictamen `PASS` de `odd-verifier`.
 
+---
+
+# Día 34 — 2026-12-06 — TODO 3b: Merge PR #9 (`PUT /api/v1/pacientes/{id}`) en `main`
+
+## Cambios realizados
+- **Merge PR #9 (`https://github.com/Alvar0dev/Nutricional-Coach/pull/9`, commit `cb5f796`):**
+  - Creado y mergeado PR #9 desde `feat/update-paciente` hacia `main` y sincronizada `main` local (`6a0d4ac..cb5f796`).
+- **Actualización de estado base y auditoría de TODO 3c:**
+  - Actualizados `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo` y `docs/CHANGELOG.md` con `main` en `cb5f796`.
+
+## Riesgo
+`Risk: none` — cierre documental tras el merge verificado del PR #9 (`cb5f796`).
+
 
 

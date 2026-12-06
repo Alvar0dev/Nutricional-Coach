@@ -5,19 +5,20 @@
 
 ---
 
-## 1. Estado base (verificado 2026-12-04 en `feat/update-paciente`)
+## 1. Estado base (verificado 2026-12-06 en `main`)
 
-- **Rama actual:** `feat/update-paciente` (creada desde `main` `6a0d4ac`, tras PR #8 `3ea86f5` y cierre TODO 2 `7ba7088`/`2492447`/`6a0d4ac`).
+- **Rama actual:** `main` (sincronizada con `origin/main` tras merge de **PR #9**, commit `cb5f796`).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
-  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `61/61` tests verificados hoy + prueba viva E2E `PUT` en H2 + `odd-verifier` `PASS`).
+  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `61/61` tests verificados en PR #9 + prueba viva E2E `PUT` en H2 + `odd-verifier` `PASS`).
   - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md` (`"Entorno AWS Local"`).
-  - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `20/20` tests Karma verdes + `tsc` + `npm run build` verificados hoy).
+  - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `20/20` tests Karma verdes + `tsc` + `npm run build`).
 - **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
 - **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO Y MERGEADO EN `main` (`PR #7`, `5c35a63`).**
 - **TODO 3 — Limpieza y alineación base ODD: COMPLETADO.**
 - **AWS Emulator Oficial (`aws/aws-emulator` + scripts idempotentes + TLS): COMPLETADO Y MERGEADO EN `main` (`PR #8`, `3ea86f5`, `odd-verifier` `PASS`).**
 - **TODO 2 (Post-PR #8) — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`): COMPLETADO (2026-12-03).** Solo quedan `main` y `origin/main`, y los 5 feature docs históricos están en `odd/tasks/archive/`.
+- **TODO 3a/3b — Edición de paciente (`PUT /api/v1/pacientes/{id}`): COMPLETADO Y MERGEADO EN `main` (`PR #9`, `cb5f796`, `odd-verifier` `PASS`).**
 
 > **Nota operativa al iniciar cualquier nueva sesión:** `docker_engine` queda detenido tras reinicios; abre Docker Desktop, ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
@@ -40,9 +41,8 @@
 
 ---
 
-### Próximos pasos sugeridos para mañana (emulador local listo / producto)
-1. **TODO 3b — Integrar `feat/update-paciente` en `main`:** abrir y mergear el PR #9 desde `origin/feat/update-paciente` hacia `main` y sincronizar `main` local (`git pull --ff-only`).
-2. **TODO 3c — Siguiente feature funcional:** elegir e implementar el próximo incremento (cálculo automático de deltas en `RevisionServiceImpl` + recordatorio mensual automático, PDF enriquecido con Thymeleaf/S3 validado contra `aws-emulator`, o limpieza de claves YAML duplicadas en `docs/openapi.yaml` + historial de recordatorios), arrancando antes Docker Desktop + `. .\scripts\init-aws-local.ps1` para pruebas vivas con `--spring.profiles.active=local,aws-emulator`.
+### Próximos pasos sugeridos para continuar (emulador local listo / producto)
+1. **TODO 3c — Siguiente feature funcional:** elegir e implementar en nueva rama desde `main` (`cb5f796`) el próximo incremento (cálculo automático de deltas en `RevisionServiceImpl` + recordatorio mensual automático, PDF enriquecido con Thymeleaf/S3 validado contra `aws-emulator`, o limpieza de claves YAML duplicadas en `docs/openapi.yaml` + historial de recordatorios), arrancando antes Docker Desktop + `. .\scripts\init-aws-local.ps1` para pruebas vivas con `--spring.profiles.active=local,aws-emulator`.
 
 ---
 

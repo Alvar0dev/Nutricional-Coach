@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-04 (rama `feat/update-paciente` sobre `main` limpia tras TODO 2 `7ba7088`/`2492447`/`6a0d4ac`). Implementado `PUT /api/v1/pacientes/{id}` en OpenAPI, Spring Boot (`61/61` backend verdes) y Angular 18 (`20/20` Karma + `tsc` + build, `odd-verifier PASS`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
+Estado: 2026-12-06 (`main` en `cb5f796`, PR #9 mergeado). Implementado `PUT /api/v1/pacientes/{id}` en OpenAPI, Spring Boot (`61/61` backend verdes) y Angular 18 (`20/20` Karma + `tsc` + build, `odd-verifier PASS`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
 
 ## Entorno requerido
 

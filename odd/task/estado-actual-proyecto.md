@@ -3,7 +3,7 @@
 ## Objetivo
 Único archivo de definición de estado base ODD del proyecto y punto de partida para nuevas sesiones.
 
-Branch: `feat/update-paciente` (publicada en `origin/feat/update-paciente`, desde `main` `6a0d4ac`; PR #1–#8 mergeados)
+Branch: `main` (sincronizada con `origin/main`; PR #1–#9 mergeados, último merge `cb5f796`)
 Delivery strategy: `ask-on-risk` (default)
 Test runner:
 - Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`61/61` verdes verificados en Día 33 + `odd-verifier` `PASS`)
@@ -30,8 +30,8 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | Despliegue real en AWS Free Tier | Descartado por el usuario (se opera con emulador AWS local en Docker) | skipped | Decisión 2026-11-30 |
 | Emulador oficial AWS (`aws/aws-emulator` en local) | `docker/aws-emulator/Dockerfile`, `S3ClientConfig` PKCS12/`ProfileCredentialsProvider`, perfil `aws-emulator`, `scripts/init-aws-local.*`, `README.md`, `53/53` + prueba viva S3 | done | PR #8 (`3ea86f5`) |
 | Higiene Git y archivo ODD (TODO 2) | Borradas 10 ramas locales (`-d`) y 9 remotas en `origin` + poda `origin/feature/TFG-1-initial-setup` (solo queda `main`); 5 docs archivados en `odd/tasks/archive/` | done | `7ba7088`, `2492447`, `6a0d4ac` |
-| Edición de paciente (`PUT /api/v1/pacientes/{id}`, TODO 3a) | OpenAPI + Spring Boot (`61/61` + E2E vivo) + Angular (`PacienteFormComponent`, `PacientesEditarComponent`, `20/20`) + `odd-verifier` `PASS` | done | `12892de`, `316d481`, `6a5d239` |
-| Próximos pasos | **TODO 3b (mañana):** PR #9 `feat/update-paciente` → `main` y siguiente feature funcional (`deltas/recordatorios`, `PDF Thymeleaf`, u `openapi.yaml`) | pending | `plan.md`, `TODO.md`, `todo` |
+| Edición de paciente (`PUT /api/v1/pacientes/{id}`, TODO 3a/3b) | OpenAPI + Spring Boot (`61/61` + E2E vivo) + Angular (`PacienteFormComponent`, `PacientesEditarComponent`, `20/20`) + `odd-verifier` `PASS` | done | PR #9 (`cb5f796`) |
+| Próximos pasos | **TODO 3c:** elegir e implementar siguiente feature (`deltas/recordatorios`, `PDF Thymeleaf`, u `openapi.yaml`) | pending | `plan.md`, `TODO.md`, `todo` |
 
 ## Log
 
@@ -45,3 +45,4 @@ L7: [asistente] 2026-12-02: Mergeado PR #8 (`feat/aws-emulator-local` → `main`
 L8: [asistente] 2026-12-03 (TODO 2 parcial): Eliminadas con `git branch -d` las 10 ramas locales ya mergeadas en `main`, ejecutado `git fetch --prune` (poda automática de `origin/feature/TFG-1-initial-setup`) y archivados los 5 docs cerrados de `odd/tasks/` en `odd/tasks/archive/`. Pendiente confirmación explícita para borrar las 9 ramas remotas en `origin`.
 L9: [asistente] 2026-12-03 (TODO 2 cerrado): Con confirmación explícita del usuario, eliminadas las 9 ramas remotas ya mergeadas en `origin` (`git push origin --delete` + `git fetch --prune`), dejando únicamente `main` / `origin/main`, y cerrado documentalmente (`2492447`, `6a0d4ac`).
 L10: [asistente] 2026-12-04 (TODO 3a — `feat/update-paciente`): Implementado `PUT /api/v1/pacientes/{id}` end-to-end en `docs/openapi.yaml`, backend (`61/61` verdes + prueba viva H2 preservando `id`/`fechaAlta`/soft-delete) y Angular (`PacienteService.actualizar`, `PacienteFormComponent` compartido, `PacientesEditarComponent`, `20/20` verdes + `npm run build`), verificado por `odd-verifier` con dictamen `PASS`.
+L11: [asistente] 2026-12-06 (TODO 3b): Creado y mergeado PR #9 (`feat/update-paciente` → `main`, `cb5f796`), sincronizada `main` local (`61/61` verdes) y auditados los frentes de `TODO 3c`.
