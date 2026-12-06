@@ -980,5 +980,37 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: none` — cierre documental tras el merge verificado del PR #9 (`cb5f796`).
 
+---
+
+# Día 34 — 2026-12-06 — TODO 3c (`feat/revision-deltas-recordatorio`): Cálculo automático de deltas en servidor + recordatorio mensual automático
+
+## Cambios realizados
+- **Contrato OpenAPI (`docs/openapi.yaml`):**
+  - Añadida respuesta `"400": Datos de revisión o mediciones biométricas inválidos` en `POST /api/v1/pacientes/{id}/revisiones`.
+- **Cálculo de deltas biométricos en servidor (`RevisionServiceImpl`, `RevisionController`):**
+  - Preservados los constructores legados (`1-arg` y `2-arg`) en `RevisionServiceImpl` y añadido constructor `@Autowired` de 4 parámetros con `MedicionBiometricaRepository` y `RecordatorioService`.
+  - Cuando se reciben `medicionAnteriorId` y `medicionActualId`, `resolveAndPopulateDeltas` recupera ambas mediciones desde `MedicionBiometricaRepository`, valida que existan y pertenezcan al `pacienteId` de la revisión y calcula `deltaPeso`, `deltaGrasa` y `deltaMusculo` redondeados a 2 decimales (si falta solo una de las dos referencias, si alguna no existe o si pertenece a otro paciente, lanza `IllegalArgumentException`, mapeada a `400 Bad Request` en `RevisionController.crearRevision`).
+  - Mantenido el fallback a deltas manuales cuando no se proporcionan IDs de medición, evitando regresiones con clientes o tests existentes.
+- **Recordatorio mensual automático e idempotente (`RecordatorioRepository`, `RecordatorioService`, `RecordatorioServiceImpl`, `PacienteServiceImpl`, `RevisionServiceImpl`):**
+  - Añadida consulta `findByPacienteIdAndTipoAndEstado` en `RecordatorioRepository`.
+  - Implementado helper compartido `RecordatorioService.programarSeguimientoMensual(String pacienteId, LocalDate fechaBase)`: programa una alerta `REVISION_MENSUAL` en estado `PENDIENTE` para `fechaBase.plusMonths(1)` (o `LocalDate.now().plusMonths(1)` si `fechaBase` es nula), cierra como `COMPLETADO` los recordatorios `REVISION_MENSUAL` pendientes previos con otra fecha y evita duplicados si ya existe uno pendiente para la misma fecha objetivo.
+  - Invocado tanto al dar de alta un paciente (`PacienteServiceImpl.crearPaciente` con `fechaAlta`, manteniendo constructor `1-arg` legado + constructor `2-arg` `@Autowired`) como al registrar una revisión (`RevisionServiceImpl.crearRevision` con `fechaRevision`).
+- **Tests TDD (`RED -> GREEN`):**
+  - Creado `src/test/java/com/nutricionalcoach/service/RecordatorioServiceImplTest.java` (3 tests: creación, cierre de previos pendientes sin duplicar en misma fecha, validación `pacienteId`).
+  - Actualizados `RevisionServiceImplTest` (11 tests), `PacienteServiceImplTest` (8 tests), `RevisionControllerTest` (8 tests, incluyendo `400 Bad Request`) y `NutricionalCoachApplicationTest` (2 tests E2E verificando cálculo automático de deltas `-2.0`/`-2.0`/`1.2` y reemplazo sin duplicados de `REVISION_MENSUAL`).
+
+## Dificultades encontradas y decisiones de diseño
+1. **Compatibilidad con tests sin Spring (`PdfStorageServiceTest` y mocks existentes):** añadir nuevas dependencias requeridas en constructores únicos habría roto instanciaciones directas existentes (`new RevisionServiceImpl(repo, storage)`). Se resolvieron constructores sobrecargados con `@Autowired` en el constructor completo y guardas nulas defensivas.
+2. **Duplicación de alertas al crear paciente y revisión el mismo día:** en el flujo E2E completo se crea paciente y primera revisión en la misma fecha (`LocalDate.now()`). Si `programarSeguimientoMensual` creara un nuevo registro incondicionalmente, se duplicarían alertas pendientes. Se centralizó la regla idempotente en `RecordatorioServiceImpl` (cerrar pendientes anteriores de otra fecha y reutilizar coincidencia exacta de fecha), manteniendo además `DataInitializer` desacoplado al trabajar directo con repositorios.
+3. **Diferencias de unrolling en PowerShell 5.1 durante prueba viva E2E:** `Invoke-RestMethod` sobre arrays JSON en `Where-Object` requiere considerar la enumeración de colecciones; verificados en vivo los registros antes (`rec-demo-1` + alta `6d7f3967-...`, `2027-01-06`) y después de la revisión (`rec-demo-1` + nueva `f63d5071-...`, `2027-01-20`) junto a rechazos `400` para IDs parciales o de otro paciente (`med-demo-1`).
+
+## Verificación
+- **Suite backend:** `C:\Users\alvar\bin\mvn21.cmd test` → **`69/69` verdes** (`0` fallos, `0` errores, `0` omitidos).
+- **Prueba viva JAR (`--spring.profiles.active=local --server.port=18092`):** verificados `POST /pacientes` (alta automática de `REVISION_MENSUAL` `PENDIENTE`), `POST /mediciones` x2 (`82.5→79.8`, `21.0→18.6`, `35.4→36.7`), `POST /revisiones` sin deltas manuales (`deltaPeso=-2.7`, `deltaGrasa=-2.4`, `deltaMusculo=1.3`), actualización sin duplicados en `GET /recordatorios` (`fechaProgramada=2027-01-20`) y respuestas `400 Bad Request` en IDs parciales y ajenos al paciente (`med-demo-1`).
+- **Verificador independiente (`odd-verifier`):** **`PASS`**, confirmando invariantes, retrocompatibilidad, `69/69` tests y alcance limpio sin tocar `opencode.json` ni `spring-petclinic/`.
+
+## Riesgo
+`Risk: item 3` (cambios compartidos en `PacienteServiceImpl.crearPaciente`, `RevisionController.crearRevision` y regla compartida en `RecordatorioService.programarSeguimientoMensual`); mitigado con suite `69/69`, prueba viva H2 y verificación independiente `odd-verifier` (`PASS`).
+
 
 

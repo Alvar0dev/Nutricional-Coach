@@ -88,14 +88,15 @@
 - [x] **2. Limpieza de ramas ya mergeadas y archivo ODD (`odd/tasks/archive/`, 2026-12-03):** Borradas con `git branch -d` las 10 ramas locales ya mergeadas, eliminadas con confirmación explícita las 9 ramas remotas en `origin` + `git fetch --prune` (solo quedan `main` y `origin/main`), y movidos los 5 docs cerrados (`aws-emulator-local.md`, `delete-paciente.md`, `frontend-angular.md`, `handoff-frontend-potente.md`, `medicion-biometrica.md`) a `odd/tasks/archive/`.
 - [x] **3a. Edición de paciente `PUT /api/v1/pacientes/{id}` (`feat/update-paciente`, 2026-12-04):** Alineado `docs/openapi.yaml`, implementado en backend (`PacienteController` + `PacienteServiceImpl` preservando `id`/`fechaAlta`/soft-delete, `61/61` verdes + E2E vivo en H2) y frontend Angular (`PacienteService.actualizar`, `PacienteFormComponent` compartido y `PacientesEditarComponent`, `20/20` verdes + `npm run build`), con `odd-verifier` `PASS`.
 - [x] **3b. Pull Request #9 y Merge a `main` (`feat/update-paciente` → `main`, `cb5f796`, 2026-12-06):** Creado y mergeado PR #9 y sincronizada `main` local (`61/61` backend + `20/20` frontend).
-- [ ] **3c. Siguientes features funcionales de producto:** Priorizar e implementar el siguiente incremento (cálculo automático de deltas + recordatorios mensuales, PDF enriquecido con Thymeleaf/S3 en `aws-emulator` o limpieza YAML de claves duplicadas en `docs/openapi.yaml` + historial de recordatorios).
+- [x] **3c. Cálculo automático de deltas + recordatorio mensual automático (`feat/revision-deltas-recordatorio`, 2026-12-06):** Alineado `docs/openapi.yaml` (`400 Bad Request`), implementado cálculo server-side de `deltaPeso`/`deltaGrasa`/`deltaMusculo` en `RevisionServiceImpl` con validación de propiedad de mediciones y helper compartido idempotente `RecordatorioService.programarSeguimientoMensual` al crear paciente o revisión (`69/69` verdes + prueba viva H2 + `odd-verifier` `PASS`).
+- [ ] **3d. Publicación PR #10 y siguientes features funcionales:** Publicar y mergear PR #10 (`feat/revision-deltas-recordatorio` → `main`) cuando se autorice, o abordar el siguiente incremento (PDF enriquecido con Thymeleaf/S3 validado en `aws-emulator`, o saneamiento YAML de claves duplicadas en `docs/openapi.yaml` + historial de recordatorios).
 - *(Descartado por decisión del usuario: despliegue real en AWS Free Tier — Parte 2 de `aws Tutorial.md` queda solo como referencia opcional).*
 
 ## Comandos clave (terminal integrada de VS Code)
 ```
 # Backend
 mvn21.cmd clean compile   # compilar
-mvn21.cmd test            # tests (61/61 verdes, aislados de AWS_*)
+mvn21.cmd test            # tests (69/69 verdes, aislados de AWS_*)
 mvn21.cmd spring-boot:run # ejecutar backend en http://localhost:8080
 mvn21.cmd spring-boot:run -Dspring-boot.run.profiles=local # ejecutar backend con datos semilla de demo
 mvn21.cmd spring-boot:run "-Dspring-boot.run.profiles=local,aws-emulator" # con S3 local en https://127.0.0.1:9297

@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-06 (`main` en `cb5f796`, PR #9 mergeado). Implementado `PUT /api/v1/pacientes/{id}` en OpenAPI, Spring Boot (`61/61` backend verdes) y Angular 18 (`20/20` Karma + `tsc` + build, `odd-verifier PASS`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
+Estado: 2026-12-06 (`feat/revision-deltas-recordatorio`, sobre `main` en `cb5f796`, PR #9 mergeado). Implementado TODO 3c: cálculo automático de deltas biométricos en `RevisionServiceImpl` + recordatorios mensuales automáticos idempotentes en `RecordatorioService` (`69/69` backend verdes + E2E vivo H2 + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`).
 
 ## Entorno requerido
 
@@ -57,7 +57,7 @@ npm start
 ### Suite de tests
 
 ```bash
-# Backend — suite completa (61/61 verdes; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
+# Backend — suite completa (69/69 verdes; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
 # Frontend — suite completa en ChromeHeadless (20/20 verdes)
