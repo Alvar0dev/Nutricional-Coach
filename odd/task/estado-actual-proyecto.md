@@ -3,7 +3,7 @@
 ## Objetivo
 Único archivo de definición de estado base ODD del proyecto y punto de partida para nuevas sesiones.
 
-Branch: `feat/revision-deltas-recordatorio` (sobre `main` en `cb5f796`, PR #9 mergeado)
+Branch: `feat/revision-deltas-recordatorio` (pusheada a `origin`, sobre `main` en `cb5f796`, PR #9 mergeado)
 Delivery strategy: `ask-on-risk` (default)
 Test runner:
 - Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`69/69` verdes verificados en Día 34 + E2E vivo H2 + `odd-verifier` `PASS`)
@@ -31,8 +31,8 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | Emulador oficial AWS (`aws/aws-emulator` en local) | `docker/aws-emulator/Dockerfile`, `S3ClientConfig` PKCS12/`ProfileCredentialsProvider`, perfil `aws-emulator`, `scripts/init-aws-local.*`, `README.md`, `53/53` + prueba viva S3 | done | PR #8 (`3ea86f5`) |
 | Higiene Git y archivo ODD (TODO 2) | Borradas 10 ramas locales (`-d`) y 9 remotas en `origin` + poda `origin/feature/TFG-1-initial-setup` (solo queda `main`); 5 docs archivados en `odd/tasks/archive/` | done | `7ba7088`, `2492447`, `6a0d4ac` |
 | Edición de paciente (`PUT /api/v1/pacientes/{id}`, TODO 3a/3b) | OpenAPI + Spring Boot (`61/61` + E2E vivo) + Angular (`PacienteFormComponent`, `PacientesEditarComponent`, `20/20`) + `odd-verifier` `PASS` | done | PR #9 (`cb5f796`) |
-| Deltas automáticos + recordatorio mensual (`TODO 3c`) | `RevisionServiceImpl` (deltas en servidor + `400`), `RecordatorioService.programarSeguimientoMensual` compartido e idempotente (`69/69` + E2E vivo H2) + `odd-verifier` `PASS` | done | `feat/revision-deltas-recordatorio` |
-| Próximos pasos | **TODO 3d:** publicar PR #10 (`feat/revision-deltas-recordatorio` → `main`) o continuar con `PDF Thymeleaf/S3` u `openapi.yaml` | pending | `plan.md`, `TODO.md`, `todo` |
+| Deltas automáticos + recordatorio mensual (`TODO 3c`) | `RevisionServiceImpl` (deltas en servidor + `400`), `RecordatorioService.programarSeguimientoMensual` compartido e idempotente (`69/69` + E2E vivo H2) + `odd-verifier` `PASS` | done | `feat/revision-deltas-recordatorio` (`2e66355`, `150e93e`) |
+| Próximos pasos | **TODO 3d (mañana):** abrir/mergear PR #10 (`feat/revision-deltas-recordatorio` → `main`) y elegir siguiente feature (`PDF Thymeleaf/S3`, `openapi.yaml` + historial recordatorios, o 3 edge cases menores de `odd-verifier`) | pending | `plan.md`, `TODO.md`, `todo` |
 
 ## Log
 
@@ -48,3 +48,4 @@ L9: [asistente] 2026-12-03 (TODO 2 cerrado): Con confirmación explícita del us
 L10: [asistente] 2026-12-04 (TODO 3a — `feat/update-paciente`): Implementado `PUT /api/v1/pacientes/{id}` end-to-end en `docs/openapi.yaml`, backend (`61/61` verdes + prueba viva H2 preservando `id`/`fechaAlta`/soft-delete) y Angular (`PacienteService.actualizar`, `PacienteFormComponent` compartido, `PacientesEditarComponent`, `20/20` verdes + `npm run build`), verificado por `odd-verifier` con dictamen `PASS`.
 L11: [asistente] 2026-12-06 (TODO 3b): Creado y mergeado PR #9 (`feat/update-paciente` → `main`, `cb5f796`), sincronizada `main` local (`61/61` verdes) y auditados los frentes de `TODO 3c`.
 L12: [asistente] 2026-12-06 (TODO 3c — `feat/revision-deltas-recordatorio`): Implementado cálculo automático de deltas en `RevisionServiceImpl` (con validación `400 Bad Request` en `RevisionController` y `docs/openapi.yaml`) y programación mensual automática e idempotente (`RecordatorioService.programarSeguimientoMensual`) al crear paciente o revisión, verificado con `69/69` tests backend, prueba viva Spring Boot H2 y dictamen `PASS` de `odd-verifier`.
+L13: [asistente] 2026-12-07 (cierre TODO 3c): Documentadas en `docs/CHANGELOG.md` todas las dificultades técnicas, decisiones de diseño y plan para mañana (`TODO 3d`); rama `feat/revision-deltas-recordatorio` commiteada y pusheada a `origin`.

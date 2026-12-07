@@ -5,9 +5,9 @@
 
 ---
 
-## 1. Estado base (verificado 2026-12-06 en `main`)
+## 1. Estado base (verificado 2026-12-07 en `feat/revision-deltas-recordatorio`)
 
-- **Rama actual:** `feat/revision-deltas-recordatorio` (creada desde `main` tras **PR #9**, commit `cb5f796`).
+- **Rama actual:** `feat/revision-deltas-recordatorio` (pusheada a `origin`, creada desde `main` tras **PR #9**, commit `cb5f796`).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
   - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `69/69` tests verificados en `TODO 3c` + prueba viva H2 + `odd-verifier` `PASS`).
@@ -43,7 +43,7 @@
 ---
 
 ### Próximos pasos sugeridos para continuar (emulador local listo / producto)
-1. **TODO 3d — PR #10 y siguiente feature funcional:** publicar y mergear PR #10 (`feat/revision-deltas-recordatorio` → `main`) cuando se decida y elegir el próximo incremento (PDF enriquecido con Thymeleaf/S3 validado contra `aws-emulator`, o limpieza de claves YAML duplicadas en `docs/openapi.yaml` + historial de recordatorios), arrancando antes Docker Desktop + `. .\scripts\init-aws-local.ps1` para pruebas vivas con `--spring.profiles.active=local,aws-emulator`.
+1. **TODO 3d — PR #10 y siguiente feature funcional (mañana):** abrir y mergear PR #10 (`feat/revision-deltas-recordatorio` → `main`) y sincronizar `main` local; luego elegir el próximo incremento entre: (a) PDF enriquecido con Thymeleaf/S3 validado contra `aws-emulator` (arrancando Docker Desktop + `. .\scripts\init-aws-local.ps1` y `--spring.profiles.active=local,aws-emulator`), (b) limpieza de claves YAML duplicadas en `docs/openapi.yaml` + historial/filtros de recordatorios, o (c) endurecimiento menor de los 3 edge cases detectados por `odd-verifier` en `RevisionServiceImpl`/`RevisionController`.
 
 ---
 

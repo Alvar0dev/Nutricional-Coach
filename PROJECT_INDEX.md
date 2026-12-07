@@ -69,8 +69,8 @@ Client (Angular :4200 en dev / Nginx :80 en prod)
 - **Separación lógica-interfaz:** ver `docs/constitution.md` §2, `AGENTS.md`.
 - **Testing obligatorio:** ver `docs/constitution.md` §4 y `DEV_RUNBOOK.md`.
 
-## Estado actual (2026-12-06)
-- **Rama activa:** `feat/revision-deltas-recordatorio` (sobre `main` en `cb5f796`, PR #1–#9 mergeados).
+## Estado actual (2026-12-07)
+- **Rama activa:** `feat/revision-deltas-recordatorio` (pusheada a `origin`, sobre `main` en `cb5f796`, PR #1–#9 mergeados).
 - **MVP + AWS Emulator + Update Paciente + Auto-Deltas/Recordatorios:** `69/69` tests backend verdes (`mvn21.cmd test`) + prueba viva H2 (`POST /pacientes`, `/mediciones`, `/revisiones` y `400`) + `odd-verifier` `PASS`, junto a `20/20` tests frontend Angular 18 verdes (`tsc`, Karma `ChromeHeadless` y `npm run build`).
 - **Emulador AWS Local (100 % aislado):** Integrado `aws/aws-emulator` (`1.0.918`) en `https://127.0.0.1:9297` (`Account 000000000000`, `scripts/init-aws-local.ps1`/`.sh`, `application-aws-emulator.properties`, `S3ClientConfig` con `truststore.p12` y `emulator_credentials`) con prueba viva S3 + OpenPDF; además se conserva el laboratorio Compose `C:\lab-aws-nutricional\` (PostgreSQL 16 + Nginx + LocalStack `4.14.0`). Despliegue en AWS Free Tier descartado por decisión del usuario.
-- **Próximos pasos:** ver `plan.md` y `TODO.md` (**TODO 3d**: publicar PR #10 `feat/revision-deltas-recordatorio` → `main` o continuar con `PDF Thymeleaf/S3` y saneamiento de `docs/openapi.yaml`).
+- **Próximos pasos:** ver `plan.md` y `TODO.md` (**TODO 3d para mañana**: abrir/mergear PR #10 `feat/revision-deltas-recordatorio` → `main` y elegir entre `PDF Thymeleaf/S3`, saneamiento de `docs/openapi.yaml` + historial de recordatorios o los 3 edge cases menores de `odd-verifier`).

@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-06 (`feat/revision-deltas-recordatorio`, sobre `main` en `cb5f796`, PR #9 mergeado). Implementado TODO 3c: cálculo automático de deltas biométricos en `RevisionServiceImpl` + recordatorios mensuales automáticos idempotentes en `RecordatorioService` (`69/69` backend verdes + E2E vivo H2 + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`).
+Estado: 2026-12-07 (`feat/revision-deltas-recordatorio` pusheada a `origin`, sobre `main` en `cb5f796`, PR #9 mergeado). Implementado TODO 3c: cálculo automático de deltas biométricos en `RevisionServiceImpl` + recordatorios mensuales automáticos idempotentes en `RecordatorioService` (`69/69` backend verdes + E2E vivo H2 + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`).
 
 ## Entorno requerido
 
