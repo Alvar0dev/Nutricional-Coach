@@ -60,8 +60,12 @@ Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.
 - [done] Día 33 (2026-12-04) - TODO 3a (`feat/update-paciente`): Implementar `PUT /api/v1/pacientes/{id}` en OpenAPI, backend (`61/61` + E2E vivo) y Angular (`PacienteFormComponent` + `PacientesEditarComponent`, `20/20` + build) con `odd-verifier` `PASS` (`12892de`, `316d481`, `6a5d239`)
 - [done] Día 34 (2026-12-06) - TODO 3b: Crear y mergear PR #9 (`feat/update-paciente` → `main`, `cb5f796`) y sincronizar `main` local
 - [done] Día 34 (2026-12-06) - TODO 3c (`feat/revision-deltas-recordatorio`): Cálculo automático de deltas biométricos en servidor (`RevisionServiceImpl` + `400` en `RevisionController` + `docs/openapi.yaml`) y recordatorio mensual automático e idempotente (`RecordatorioService.programarSeguimientoMensual` al crear paciente o revisión), verificado con `69/69` backend, prueba viva H2 y `odd-verifier` `PASS`
-- [pending] TODO 3d (mañana): Abrir y mergear PR #10 (`feat/revision-deltas-recordatorio` → `main`) + sincronizar `main` local; luego elegir siguiente incremento (`PDF Thymeleaf/S3` con `aws-emulator`, saneamiento YAML de claves duplicadas en `docs/openapi.yaml` + historial de recordatorios, o endurecimiento menor de los 3 casos de borde en `RevisionServiceImpl`/`RevisionController` detectados por `odd-verifier`)
+- [done] Día 35 (2026-12-10) - TODO 1: Login `gh` (`Alvar0dev`), merge PR #10 (`feat/revision-deltas-recordatorio` → `main`, `b41fadc`), sync `main` (`69/69` verdes) y borrado local `-d` de `feat/update-paciente` y `feat/revision-deltas-recordatorio`
+- [pending] TODO 2: Endurecer los 3 edge cases menores en `RecordatorioServiceImpl` / `RevisionController` + unit tests (`Optional.empty()`, `masaMuscularKg == null`)
+- [pending] TODO 3: Sanear claves `get:` duplicadas en `docs/openapi.yaml` (`/api/v1/revisiones/{id}`) + filtro `?estado=PENDIENTE|COMPLETADO|TODOS` en backend y Angular
+- [pending] TODO 4: PDF enriquecido (`OpenPDF` `PdfPTable` o Thymeleaf) + persistir `pdfUrl` sin `readOnly` + validación viva S3 en `aws-emulator` (`127.0.0.1:9297`)
+- [pending] Limpieza remota opcional: confirmar antes si borrar `origin/feat/update-paciente` y `origin/feat/revision-deltas-recordatorio`
 
-=== Cierre de jornada — 2026-12-07 (`feat/revision-deltas-recordatorio`) ===
-Estado: `TODO 3b` mergeado en `main` (`cb5f796`), `TODO 3c` completo (`2e66355`, `150e93e`), documentado con dificultades/decisiones en `docs/CHANGELOG.md` y pusheado a `origin/feat/revision-deltas-recordatorio` (`69/69` backend + prueba viva H2 + `odd-verifier PASS`; frontend `20/20` Karma + `tsc` + build vigentes en `main`).
+=== Cierre parcial — 2026-12-10 (`main`) ===
+Estado: `main` sincronizada en `b41fadc` (PR #10 mergeado), `69/69` backend verdes (`20/20` frontend vigentes en `main`) y ramas locales ya fusionadas limpiadas.
 Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.

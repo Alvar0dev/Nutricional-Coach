@@ -1032,5 +1032,29 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: item 3` (cambios compartidos en `PacienteServiceImpl.crearPaciente`, `RevisionController.crearRevision` y regla compartida en `RecordatorioService.programarSeguimientoMensual`); mitigado con suite `69/69`, prueba viva H2 y verificación independiente `odd-verifier` (`PASS`).
 
+---
+
+# Día 35 — 2026-12-10 — TODO 1: Merge PR #10 en `main`, sync e higiene de ramas locales
+
+## Cambios realizados
+- **Merge PR #10 (`https://github.com/Alvar0dev/Nutricional-Coach/pull/10`, commit `b41fadc`):**
+  - Autenticado `gh` CLI como `Alvar0dev`, ejecutado `gh pr merge 10 --merge` y sincronizada `main` local en fast-forward (`a35e9bc..b41fadc`).
+- **Higiene Git local (`git branch -d`):**
+  - Verificadas con `git branch --merged main` y eliminadas localmente con `-d` las 2 ramas ya integradas: `feat/update-paciente` (`476563d`) y `feat/revision-deltas-recordatorio` (`b771252`). Permanecen solo `* main` en local y las ramas remotas `origin/feat/*` pendientes de confirmación si se desea limpiarlas.
+- **Actualización de estado base y plan ODD:**
+  - Actualizados `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo` y `docs/CHANGELOG.md` con el plan priorizado (`TODO 2` edge cases, `TODO 3` saneamiento `openapi.yaml` + filtros de recordatorios, `TODO 4` PDF enriquecido + `pdfUrl` S3).
+
+## Dificultades encontradas y cómo se resolvieron
+- **Token inválido de `gh` en Windows al intentar mergear PR #10 (`HTTP 401`):**
+  - **Problema:** `gh auth status` fallaba con `The token in default is invalid`, bloqueando `gh pr list` y `gh pr merge`.
+  - **Solución:** se lanzó `gh auth login --hostname github.com --git-protocol https --web` y el usuario completó el flujo device OAuth en `github.com/login/device`, tras lo cual se ejecutó `gh pr merge 10 --merge`.
+  - **Por qué:** evita saltarse el merge trazado de GitHub PR con merges locales `--no-ff` directos sobre `main` y deja restaurada la CLI oficial para próximos PRs.
+
+## Verificación
+- **Suite backend sobre `main` (`b41fadc`):** `C:\Users\alvar\bin\mvn21.cmd test` → **`69/69` verdes** (`0` fallos, `0` errores, `0` omitidos).
+
+## Riesgo
+`Risk: none` — cierre de PR #10, limpieza segura `-d` de ramas locales ya mergeadas y actualización documental en `main`.
+
 
 
