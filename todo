@@ -59,8 +59,9 @@ Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.
 - [done] Día 32 (2026-12-03) - TODO 2 (remoto): Borrar las 9 ramas remotas ya mergeadas en origin (`git push origin --delete` + `git fetch --prune`) y cerrar docs (`2492447`, `6a0d4ac`); solo quedan `main` y `origin/main`
 - [done] Día 33 (2026-12-04) - TODO 3a (`feat/update-paciente`): Implementar `PUT /api/v1/pacientes/{id}` en OpenAPI, backend (`61/61` + E2E vivo) y Angular (`PacienteFormComponent` + `PacientesEditarComponent`, `20/20` + build) con `odd-verifier` `PASS` (`12892de`, `316d481`, `6a5d239`)
 - [done] Día 34 (2026-12-06) - TODO 3b: Crear y mergear PR #9 (`feat/update-paciente` → `main`, `cb5f796`) y sincronizar `main` local
-- [pending] TODO 3c: Elegir e implementar la siguiente feature (deltas automáticos + recordatorios, PDF enriquecido Thymeleaf/S3 con Docker Desktop + `. .\scripts\init-aws-local.ps1`, o saneamiento YAML de `docs/openapi.yaml` + historial de recordatorios)
+- [done] Día 34 (2026-12-06) - TODO 3c (`feat/revision-deltas-recordatorio`): Cálculo automático de deltas biométricos en servidor (`RevisionServiceImpl` + `400` en `RevisionController` + `docs/openapi.yaml`) y recordatorio mensual automático e idempotente (`RecordatorioService.programarSeguimientoMensual` al crear paciente o revisión), verificado con `69/69` backend, prueba viva H2 y `odd-verifier` `PASS`
+- [pending] TODO 3d (mañana): Abrir y mergear PR #10 (`feat/revision-deltas-recordatorio` → `main`) + sincronizar `main` local; luego elegir siguiente incremento (`PDF Thymeleaf/S3` con `aws-emulator`, saneamiento YAML de claves duplicadas en `docs/openapi.yaml` + historial de recordatorios, o endurecimiento menor de los 3 casos de borde en `RevisionServiceImpl`/`RevisionController` detectados por `odd-verifier`)
 
-=== Cierre parcial — 2026-12-06 (main — PR #9 mergeado) ===
-Estado: `main` sincronizada con `origin/main` en `cb5f796` (`61/61` backend + `20/20` frontend verificados en PR #9); pendiente selección/ejecución de TODO 3c.
+=== Cierre de jornada — 2026-12-07 (`feat/revision-deltas-recordatorio`) ===
+Estado: `TODO 3b` mergeado en `main` (`cb5f796`), `TODO 3c` completo (`2e66355`, `150e93e`), documentado con dificultades/decisiones en `docs/CHANGELOG.md` y pusheado a `origin/feat/revision-deltas-recordatorio` (`69/69` backend + prueba viva H2 + `odd-verifier PASS`; frontend `20/20` Karma + `tsc` + build vigentes en `main`).
 Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.

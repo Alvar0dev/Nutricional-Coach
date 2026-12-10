@@ -3,13 +3,14 @@ package com.nutricionalcoach.service;
 import com.nutricionalcoach.dto.RecordatorioDTO;
 import com.nutricionalcoach.dto.RecordatorioFeedbackDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Servicio de recordatorios de alerta para pacientes.
- * Permite listar los recordatorios pendientes (estado PENDIENTE) y actualizar
- * el feedback del paciente de un recordatorio existente.
+ * Permite listar los recordatorios pendientes (estado PENDIENTE), actualizar
+ * el feedback del paciente y programar recordatorios mensuales automáticos.
  */
 public interface RecordatorioService {
 
@@ -28,4 +29,14 @@ public interface RecordatorioService {
      * @return Optional con el RecordatorioDTO actualizado, o vacío si no existe el recordatorio
      */
     Optional<RecordatorioDTO> actualizarFeedback(String id, RecordatorioFeedbackDTO feedback);
+
+    /**
+     * Programa (de forma idempotente) el seguimiento mensual para un mes después
+     * de {@code fechaBase}, cerrando recordatorios mensuales pendientes de ciclos previos.
+     *
+     * @param pacienteId UUID del paciente
+     * @param fechaBase fecha de alta o de la última revisión (si es nula usa hoy)
+     * @return RecordatorioDTO pendiente para la próxima revisión mensual
+     */
+    RecordatorioDTO programarSeguimientoMensual(String pacienteId, LocalDate fechaBase);
 }

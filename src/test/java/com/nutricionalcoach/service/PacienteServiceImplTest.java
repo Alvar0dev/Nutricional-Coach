@@ -23,6 +23,9 @@ class PacienteServiceImplTest {
     @Mock
     private PacienteRepository pacienteRepository;
 
+    @Mock
+    private RecordatorioService recordatorioService;
+
     @InjectMocks
     private PacienteServiceImpl servicio;
 
@@ -133,5 +136,22 @@ class PacienteServiceImplTest {
                 .isInstanceOf(IllegalArgumentException.class);
         verify(pacienteRepository, never()).findById(any());
         verify(pacienteRepository, never()).save(any());
+    }
+
+    @Test
+    void crearPacienteValido_programaPrimerSeguimientoMensual() {
+        LocalDate alta = LocalDate.of(2026, 12, 1);
+        when(pacienteRepository.save(any(Paciente.class))).thenAnswer(inv -> {
+            Paciente p = inv.getArgument(0);
+            p.setId("pac-nuevo");
+            return p;
+        });
+
+        PacienteDTO entrada = new PacienteDTO(null, "Lucía", "Gómez", "lucia@test.com", "611000111", "Fuerza", alta);
+
+        PacienteDTO creado = servicio.crearPaciente(entrada);
+
+        assertThat(creado.getId()).isEqualTo("pac-nuevo");
+        verify(recordatorioService, times(1)).programarSeguimientoMensual("pac-nuevo", alta);
     }
 }

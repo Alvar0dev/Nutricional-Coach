@@ -1,7 +1,9 @@
 package com.nutricionalcoach.service;
 
 import com.nutricionalcoach.dto.RevisionDTO;
+import com.nutricionalcoach.model.MedicionBiometrica;
 import com.nutricionalcoach.model.Revision;
+import com.nutricionalcoach.repository.MedicionBiometricaRepository;
 import com.nutricionalcoach.repository.RevisionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,11 +25,22 @@ class RevisionServiceImplTest {
     @Mock
     private RevisionRepository revisionRepository;
 
+    @Mock
+    private MedicionBiometricaRepository medicionBiometricaRepository;
+
+    @Mock
+    private RecordatorioService recordatorioService;
+
     @InjectMocks
     private RevisionServiceImpl servicio;
 
     @Test
     void crearRevisionValida_guardaYRetornaDto() {
+        when(medicionBiometricaRepository.findById("med-1")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-1", "paciente-1", LocalDate.of(2024, 6, 1), 78.0, 19.5, 58.0, 82.0)));
+        when(medicionBiometricaRepository.findById("med-2")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-2", "paciente-1", LocalDate.of(2024, 7, 1), 76.5, 19.0, 58.5, 80.5)));
+
         RevisionDTO dto = new RevisionDTO(
                 null, "paciente-1", "med-1", "med-2",
                 -1.5, -0.5, 0.5,
@@ -46,6 +59,7 @@ class RevisionServiceImplTest {
         assertThat(resultado.getDeltaPeso()).isEqualTo(-1.5);
         assertThat(resultado.getFechaRevision()).isEqualTo(LocalDate.of(2024, 7, 1));
         verify(revisionRepository, times(1)).save(any(Revision.class));
+        verify(recordatorioService, times(1)).programarSeguimientoMensual("paciente-1", LocalDate.of(2024, 7, 1));
     }
 
     @Test
@@ -130,5 +144,78 @@ class RevisionServiceImplTest {
         when(revisionRepository.findById("rev-999")).thenReturn(Optional.empty());
         byte[] pdf = servicio.generarPdfRevision("rev-999");
         assertThat(pdf).isNull();
+    }
+
+    @Test
+    void crearRevisionConMediciones_calculaDeltasAutomaticamenteYProgramaRecordatorio() {
+        when(medicionBiometricaRepository.findById("med-ant")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-ant", "paciente-1", LocalDate.of(2026, 10, 1), 74.1, 20.5, 55.0, 81.0)));
+        when(medicionBiometricaRepository.findById("med-act")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-act", "paciente-1", LocalDate.of(2026, 11, 1), 72.3, 19.2, 56.4, 79.0)));
+        when(revisionRepository.save(any(Revision.class))).thenAnswer(inv -> {
+            Revision r = inv.getArgument(0);
+            r.setId("rev-auto");
+            return r;
+        });
+
+        RevisionDTO entrada = new RevisionDTO(
+                null, "paciente-1", "med-ant", "med-act",
+                null, null, null,
+                "buena evolución", "2200 kcal", "4 días fuerza",
+                null, LocalDate.of(2026, 11, 2));
+
+        RevisionDTO resultado = servicio.crearRevision(entrada);
+
+        assertThat(resultado.getDeltaPeso()).isEqualTo(-1.8);
+        assertThat(resultado.getDeltaGrasa()).isEqualTo(-1.3);
+        assertThat(resultado.getDeltaMusculo()).isEqualTo(1.4);
+        verify(recordatorioService, times(1)).programarSeguimientoMensual("paciente-1", LocalDate.of(2026, 11, 2));
+    }
+
+    @Test
+    void crearRevisionConMedicionInvalidaOOtroPaciente_lanzaExcepcion() {
+        RevisionDTO soloUna = new RevisionDTO(
+                null, "paciente-1", "med-ant", null,
+                null, null, null, null, null, null, null, LocalDate.of(2026, 11, 2));
+
+        assertThatThrownBy(() -> servicio.crearRevision(soloUna))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        when(medicionBiometricaRepository.findById("med-ant")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-ant", "otro-paciente", LocalDate.of(2026, 10, 1), 74.1, 20.5, 55.0, 81.0)));
+        when(medicionBiometricaRepository.findById("med-act")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-act", "paciente-1", LocalDate.of(2026, 11, 1), 72.3, 19.2, 56.4, 79.0)));
+
+        RevisionDTO otroPaciente = new RevisionDTO(
+                null, "paciente-1", "med-ant", "med-act",
+                null, null, null, null, null, null, null, LocalDate.of(2026, 11, 2));
+
+        assertThatThrownBy(() -> servicio.crearRevision(otroPaciente))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(revisionRepository, never()).save(any());
+        verify(recordatorioService, never()).programarSeguimientoMensual(anyString(), any());
+    }
+
+    @Test
+    void crearRevisionSinMediciones_conservaDeltasManualesYProgramaRecordatorio() {
+        when(revisionRepository.save(any(Revision.class))).thenAnswer(inv -> {
+            Revision r = inv.getArgument(0);
+            r.setId("rev-manual");
+            return r;
+        });
+
+        RevisionDTO entrada = new RevisionDTO(
+                null, "paciente-1", null, null,
+                -0.8, -0.4, 0.3,
+                "ajuste manual", "dieta", "entreno",
+                null, LocalDate.of(2026, 11, 5));
+
+        RevisionDTO resultado = servicio.crearRevision(entrada);
+
+        assertThat(resultado.getDeltaPeso()).isEqualTo(-0.8);
+        assertThat(resultado.getDeltaGrasa()).isEqualTo(-0.4);
+        assertThat(resultado.getDeltaMusculo()).isEqualTo(0.3);
+        verifyNoInteractions(medicionBiometricaRepository);
+        verify(recordatorioService, times(1)).programarSeguimientoMensual("paciente-1", LocalDate.of(2026, 11, 5));
     }
 }

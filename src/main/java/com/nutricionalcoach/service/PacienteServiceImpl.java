@@ -3,6 +3,7 @@ package com.nutricionalcoach.service;
 import com.nutricionalcoach.dto.PacienteDTO;
 import com.nutricionalcoach.model.Paciente;
 import com.nutricionalcoach.repository.PacienteRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,9 +18,16 @@ import java.util.Optional;
 public class PacienteServiceImpl implements PacienteService {
 
     private final PacienteRepository pacienteRepository;
+    private final RecordatorioService recordatorioService;
 
     public PacienteServiceImpl(PacienteRepository pacienteRepository) {
+        this(pacienteRepository, null);
+    }
+
+    @Autowired
+    public PacienteServiceImpl(PacienteRepository pacienteRepository, RecordatorioService recordatorioService) {
         this.pacienteRepository = pacienteRepository;
+        this.recordatorioService = recordatorioService;
     }
 
     @Override
@@ -48,6 +56,9 @@ public class PacienteServiceImpl implements PacienteService {
                 pacienteDTO.getObjetivo(),
                 pacienteDTO.getFechaAlta());
         Paciente guardado = pacienteRepository.save(paciente);
+        if (recordatorioService != null) {
+            recordatorioService.programarSeguimientoMensual(guardado.getId(), guardado.getFechaAlta());
+        }
         return toDto(guardado);
     }
 
