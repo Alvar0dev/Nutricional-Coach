@@ -7,7 +7,7 @@
 
 ## 1. Estado base (verificado 2026-12-10 en `main`)
 
-- **Rama actual:** `main` (sincronizada con `origin/main` tras merge de **PR #10**, commit `b41fadc`; ramas locales ya integradas limpiadas con `-d`).
+- **Rama actual:** `main` (sincronizada con `origin/main` tras merge de **PR #10**, commit `b41fadc`; ramas integradas eliminadas en local y remoto, solo quedan `main` y `origin/main`).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
   - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `69/69` tests verificados en `TODO 3c` + prueba viva H2 + `odd-verifier` `PASS`).
@@ -42,10 +42,10 @@
 
 ---
 
-### Próximos pasos sugeridos para continuar (emulador local listo / producto)
-1. **TODO 2 — Endurecimiento rápido de Revisiones/Recordatorios (`Small`):** evitar cierre de recordatorios futuros ante revisiones retroactivas, alinear `pacienteId` en `RevisionController.crearRevision` y sumar tests de `Optional.empty()` / `masaMuscularKg` nulo.
-2. **TODO 3 — Saneamiento `docs/openapi.yaml` + Historial de Recordatorios (`Small`/`Large`):** corregir claves `get:` duplicadas, mover `getReviewById` a `/api/v1/revisiones/{id}` e implementar `?estado=PENDIENTE|COMPLETADO|TODOS` en backend + Angular.
-3. **TODO 4 — PDF enriquecido + persistencia `pdfUrl` + S3 (`Large`):** usar `OpenPDF` (`PdfPTable`) o Thymeleaf opcional, quitar `readOnly = true` para persistir `pdfUrl` en `RevisionServiceImpl.generarPdfRevision` y validar en `aws-emulator` (Docker Desktop + `. .\scripts\init-aws-local.ps1` + perfil `local,aws-emulator`).
+### Próximos pasos sugeridos para continuar mañana (emulador local listo / producto)
+1. **TODO 2 — Endurecimiento rápido de Revisiones/Recordatorios (`Small`, `Risk: item 3`):** evitar cierre de recordatorios mensuales futuros ante revisiones retroactivas en `RecordatorioServiceImpl`, alinear `pacienteId` path/body en `RevisionController.crearRevision` y sumar tests de `Optional.empty()` / `masaMuscularKg == null`.
+2. **TODO 3 — Saneamiento `docs/openapi.yaml` + Historial de Recordatorios (`Small`/`Large`, `Risk: item 3`):** corregir claves `get:` duplicadas, mover `getReviewById` a `/api/v1/revisiones/{id}` e implementar `?estado=PENDIENTE|COMPLETADO|TODOS` (default `PENDIENTE`) en backend + Angular (`RecordatoriosListComponent`).
+3. **TODO 4 — PDF enriquecido + persistencia `pdfUrl` + S3 (`Large`):** usar `OpenPDF` (`PdfPTable`, recomendado) o Thymeleaf opcional, quitar `readOnly = true` para persistir `pdfUrl` en `RevisionServiceImpl.generarPdfRevision` y validar en `aws-emulator` (Docker Desktop + `. .\scripts\init-aws-local.ps1` + perfil `local,aws-emulator`).
 
 ---
 

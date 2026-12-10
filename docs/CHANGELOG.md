@@ -1034,27 +1034,37 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
-# Día 35 — 2026-12-10 — TODO 1: Merge PR #10 en `main`, sync e higiene de ramas locales
+# Día 35 — 2026-12-10 — TODO 1: Merge PR #10 en `main`, sync e higiene completa local/remota
 
 ## Cambios realizados
 - **Merge PR #10 (`https://github.com/Alvar0dev/Nutricional-Coach/pull/10`, commit `b41fadc`):**
   - Autenticado `gh` CLI como `Alvar0dev`, ejecutado `gh pr merge 10 --merge` y sincronizada `main` local en fast-forward (`a35e9bc..b41fadc`).
-- **Higiene Git local (`git branch -d`):**
-  - Verificadas con `git branch --merged main` y eliminadas localmente con `-d` las 2 ramas ya integradas: `feat/update-paciente` (`476563d`) y `feat/revision-deltas-recordatorio` (`b771252`). Permanecen solo `* main` en local y las ramas remotas `origin/feat/*` pendientes de confirmación si se desea limpiarlas.
-- **Actualización de estado base y plan ODD:**
-  - Actualizados `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo` y `docs/CHANGELOG.md` con el plan priorizado (`TODO 2` edge cases, `TODO 3` saneamiento `openapi.yaml` + filtros de recordatorios, `TODO 4` PDF enriquecido + `pdfUrl` S3).
+- **Higiene Git completa (`git branch -d` + `git push origin --delete` + `git fetch --prune`):**
+  - Verificadas con `git branch --merged main` / `git branch -r --merged origin/main` y eliminadas tanto en local como en `origin` las 2 ramas ya integradas: `feat/update-paciente` (`476563d`) y `feat/revision-deltas-recordatorio` (`b771252`). Quedan únicamente `* main` y `remotes/origin/main`.
+- **Actualización de estado base y plan ODD para mañana (`TODO 2–4`):**
+  - Actualizados `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo` y `docs/CHANGELOG.md` con las dificultades, decisiones de diseño y el plan priorizado para continuar mañana (`TODO 2` edge cases en Revisiones/Recordatorios, `TODO 3` saneamiento `openapi.yaml` + filtros/historial de recordatorios, `TODO 4` PDF enriquecido + persistencia de `pdfUrl` + validación S3 en `aws-emulator`).
 
 ## Dificultades encontradas y cómo se resolvieron
-- **Token inválido de `gh` en Windows al intentar mergear PR #10 (`HTTP 401`):**
-  - **Problema:** `gh auth status` fallaba con `The token in default is invalid`, bloqueando `gh pr list` y `gh pr merge`.
-  - **Solución:** se lanzó `gh auth login --hostname github.com --git-protocol https --web` y el usuario completó el flujo device OAuth en `github.com/login/device`, tras lo cual se ejecutó `gh pr merge 10 --merge`.
-  - **Por qué:** evita saltarse el merge trazado de GitHub PR con merges locales `--no-ff` directos sobre `main` y deja restaurada la CLI oficial para próximos PRs.
+1. **Token inválido de `gh` en Windows (`HTTP 401`) y desincronización web/CLI al intentar mergear PR #10:**
+   - **Problema:** `gh auth status` fallaba con `The token in default is invalid` (con `hosts.yml` de noviembre), mientras el PR #10 creado en web quedaba `open` (`mergeable_state=clean`) pendiente de confirmación.
+   - **Solución:** se inició `gh auth login --hostname github.com --git-protocol https --web` con flujo device OAuth en `github.com/login/device`, el usuario completó la autorización en navegador y enseguida se ejecutó `gh pr merge 10 --merge`.
+   - **Por qué:** evita hacer bypass del PR trazado mediante un merge local `--no-ff` directo sobre `main` y deja operativa la CLI oficial `gh` para futuros PRs.
+2. **Protección frente a borrados remotos irreversibles sin confirmación:**
+   - **Problema:** tras mergear PR #10, las ramas `origin/feat/update-paciente` y `origin/feat/revision-deltas-recordatorio` seguían en GitHub, y no convenía borrarlas automáticamente sin autorización expresa.
+   - **Solución:** se ejecutó primero la limpieza local reversible (`git branch -d`) y, solo tras confirmación explícita del usuario, se validó `--merged origin/main` y se ejecutó `git push origin --delete` seguido de `git fetch --prune origin`.
+   - **Por qué:** asegura matemáticamente que todos los commits siguen alcanzables desde `origin/main` y evita pérdida de historial remoto.
+
+## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
+1. **Merge trazado por PR + limpieza en dos fases:** mantiene uniforme el historial de `main` (`PR #1–#10`) y deja cero ramas huérfanas locales o remotas (`main` como fuente única de verdad).
+2. **Orden de TODOs para mañana basado en auditoría real del código (`TODO 2 → TODO 3 → TODO 4`):** primero cerrar los 3 ajustes pequeños detectados por `odd-verifier` (`Small`); después sanear las claves `get:` duplicadas reales de `docs/openapi.yaml` (`/api/v1/recordatorios` y `/api/v1/revisiones/{id}`) junto al filtro `?estado=` en backend y Angular; y finalmente abordar como bloque `Large` el PDF enriquecido (recomendando `OpenPDF PdfPTable` frente a añadir Thymeleaf) corrigiendo `@Transactional(readOnly = true)` en `RevisionServiceImpl.generarPdfRevision` para persistir `pdfUrl` y validarlo contra `aws-emulator`.
+3. **Respeto estricto de límites del workspace:** commits selectivos con rutas explícitas manteniendo sin tocar `opencode.json` ni `spring-petclinic/`.
 
 ## Verificación
-- **Suite backend sobre `main` (`b41fadc`):** `C:\Users\alvar\bin\mvn21.cmd test` → **`69/69` verdes** (`0` fallos, `0` errores, `0` omitidos).
+- **Ramas verificadas (`git branch -a`):** únicamente `* main` y `remotes/origin/main`.
+- **Suite backend sobre `main`:** `C:\Users\alvar\bin\mvn21.cmd test` → **`69/69` verdes** (`0` fallos, `0` errores, `0` omitidos).
 
 ## Riesgo
-`Risk: none` — cierre de PR #10, limpieza segura `-d` de ramas locales ya mergeadas y actualización documental en `main`.
+`Risk: none` — cierre de PR #10, limpieza local/remota de ramas ya mergeadas y actualización documental en `main`.
 
 
 

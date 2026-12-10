@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-10 (`main` en `b41fadc`, PR #10 mergeado). Implementados deltas automáticos en servidor y recordatorios mensuales idempotentes (`69/69` backend verdes + E2E vivo H2 + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
+Estado: 2026-12-10 (`main` en `b41fadc`, PR #10 mergeado; solo quedan `main` y `origin/main`). Implementados deltas automáticos en servidor y recordatorios mensuales idempotentes (`69/69` backend verdes + E2E vivo H2 + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
 
 ## Entorno requerido
 
