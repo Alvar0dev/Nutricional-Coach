@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-11 (`fix/revision-recordatorio-edge-cases` sobre `main` en `b28d4df`, PR #10 mergeado). Endurecidos casos de borde en `RecordatorioServiceImpl` y `RevisionController` (`73/73` backend verdes + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
+Estado: 2026-12-11 (`fix/revision-recordatorio-edge-cases` pusheada a `origin`, sobre `main` en `b28d4df`, PR #10 mergeado). Endurecidos casos de borde en `RecordatorioServiceImpl` y `RevisionController` (`73/73` backend verdes + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
 
 ## Entorno requerido
 

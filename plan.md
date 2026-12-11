@@ -5,12 +5,12 @@
 
 ---
 
-## 1. Estado base (verificado 2026-12-10 en `main`)
+## 1. Estado base (verificado 2026-12-11 en `fix/revision-recordatorio-edge-cases`)
 
-- **Rama actual:** `main` (sincronizada con `origin/main` tras merge de **PR #10**, commit `b41fadc`; ramas integradas eliminadas en local y remoto, solo quedan `main` y `origin/main`).
+- **Rama actual:** `fix/revision-recordatorio-edge-cases` (pusheada a `origin`, sobre `main` en `b28d4df` tras **PR #10**).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
-  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21, `69/69` tests verificados en `TODO 3c` + prueba viva H2 + `odd-verifier` `PASS`).
+  - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21; `73/73` tests verificados en `TODO 2` con `odd-verifier` `PASS`).
   - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md` (`"Entorno AWS Local"`).
   - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `20/20` tests Karma verdes + `tsc` + `npm run build`).
 - **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
@@ -20,6 +20,7 @@
 - **TODO 2 (Post-PR #8) — Limpieza de ramas y archivo ODD (`odd/tasks/archive/`): COMPLETADO (2026-12-03).** Solo quedan `main` y `origin/main`, y los 5 feature docs históricos están en `odd/tasks/archive/`.
 - **TODO 3a/3b — Edición de paciente (`PUT /api/v1/pacientes/{id}`): COMPLETADO Y MERGEADO EN `main` (`PR #9`, `cb5f796`, `odd-verifier` `PASS`).**
 - **TODO 3c — Deltas automáticos en servidor + recordatorio mensual idempotente: COMPLETADO Y MERGEADO EN `main` (`PR #10`, `b41fadc`, `69/69`, E2E vivo H2, `odd-verifier` `PASS`).**
+- **TODO 2 — Endurecimiento de Revisiones/Recordatorios (`fix/revision-recordatorio-edge-cases`): COMPLETADO Y PUSHEADO A `origin` (`73/73`, `odd-verifier` `PASS`).**
 
 > **Nota operativa al iniciar cualquier nueva sesión:** `docker_engine` queda detenido tras reinicios; abre Docker Desktop, ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
@@ -43,7 +44,7 @@
 ---
 
 ### Próximos pasos sugeridos para continuar mañana (emulador local listo / producto)
-1. **TODO 2 — Endurecimiento rápido de Revisiones/Recordatorios (`Small`, `Risk: item 3`):** evitar cierre de recordatorios mensuales futuros ante revisiones retroactivas en `RecordatorioServiceImpl`, alinear `pacienteId` path/body en `RevisionController.crearRevision` y sumar tests de `Optional.empty()` / `masaMuscularKg == null`.
+1. **PR #11 + Sync `main` (`Small`):** abrir y mergear PR #11 (`fix/revision-recordatorio-edge-cases` → `main`), sincronizar `main` y limpiar la rama local/remota.
 2. **TODO 3 — Saneamiento `docs/openapi.yaml` + Historial de Recordatorios (`Small`/`Large`, `Risk: item 3`):** corregir claves `get:` duplicadas, mover `getReviewById` a `/api/v1/revisiones/{id}` e implementar `?estado=PENDIENTE|COMPLETADO|TODOS` (default `PENDIENTE`) en backend + Angular (`RecordatoriosListComponent`).
 3. **TODO 4 — PDF enriquecido + persistencia `pdfUrl` + S3 (`Large`):** usar `OpenPDF` (`PdfPTable`, recomendado) o Thymeleaf opcional, quitar `readOnly = true` para persistir `pdfUrl` en `RevisionServiceImpl.generarPdfRevision` y validar en `aws-emulator` (Docker Desktop + `. .\scripts\init-aws-local.ps1` + perfil `local,aws-emulator`).
 

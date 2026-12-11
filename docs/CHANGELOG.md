@@ -1080,14 +1080,30 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
   - `RevisionControllerTest`: `crearRevisionConPacienteBodyDistintoAPath_retorna400` directo y con `MockMvc` (`9` tests).
   - `RevisionServiceImplTest`: `crearRevisionConMedicionInexistente_lanzaExcepcion` (`Optional.empty()` en anterior y actual) y `crearRevisionConMasaMuscularParcialONula_aplicaCeroYFallback` (`13` tests).
 
-## Dificultades encontradas y decisiones de diseño
-1. **Revisiones con fecha pasada frente a seguimiento mensual activo:** marcar incondicionalmente como `COMPLETADO` todo recordatorio pendiente distinto a `proximaFecha` destruía alertas futuras ya programadas si se registraba una revisión histórica atrasada. Conservar el recordatorio pendiente de mayor fecha `>= proximaFecha` unifica en un único invariante las secuencias cronológicas, mismo día y retroactivas sin crear registros atrasados.
-2. **Contradicción silenciosa entre `{id}` del endpoint y `dto.pacienteId`:** asignar `{id}` solo cuando venía nulo/vacío permitía que un body con otro `pacienteId` pasara al servicio y devolviera una `Location` bajo el paciente del path. Responder `400 Bad Request` antes de delegar evita reasignaciones silenciosas entre pacientes.
+## Dificultades encontradas y cómo se resolvieron
+1. **Revisiones con fecha pasada frente a seguimiento mensual activo:**
+   - **Problema:** la implementación inicial de `programarSeguimientoMensual` marcaba como `COMPLETADO` cualquier recordatorio `PENDIENTE` con fecha distinta a `proximaFecha`, lo que cerraba alertas futuras ya programadas si se registraba una revisión histórica retroactiva y generaba una alerta atrasada duplicada.
+   - **Solución:** se extrajeron `selectLatestCurrentOrFutureReminder` y `closeStaleReminders` para conservar el recordatorio `PENDIENTE` de mayor fecha `>= proximaFecha` y cerrar (`COMPLETADO`) únicamente los previos o con fecha nula, devolviendo el vigente sin crear uno atrasado.
+   - **Por qué:** unifica secuencias cronológicas, mismo día y retroactivas bajo un único invariante independiente del orden de filas devuelto por JPA.
+2. **Contradicción silenciosa entre `{id}` del path y `dto.pacienteId` del body:**
+   - **Problema:** `RevisionController.crearRevision` solo asignaba `{id}` cuando `dto.getPacienteId()` era nulo o blanco; si un cliente enviaba otro `pacienteId` en el JSON, el servicio procesaba ese otro paciente mientras respondía `Location` bajo el `{id}` de la URL.
+   - **Solución:** cuando el body trae un `pacienteId` no vacío distinto de `{id}`, se devuelve **`400 Bad Request`** inmediatamente antes de llamar a `RevisionService`, manteniendo la asignación automática desde `{id}` cuando viene omitido o coincide.
+   - **Por qué:** evita reasignaciones silenciosas entre pacientes y respeta el contrato `400` ya documentado en `docs/openapi.yaml`.
+3. **Huecos de cobertura unitaria detectados por `odd-verifier` en ramas defensivas:**
+   - **Problema:** el fallback manual de `computeDelta` con `masaMuscularKg` parcial/nulo y el rechazo `Optional.empty()` al buscar mediciones inexistentes estaban validados solo por inspección, sin test unitario dedicado.
+   - **Solución:** se añadieron pruebas TDD específicas observando primero `RED` (`73` tests, `2` fallos/errores) hasta alcanzar **`73/73` verdes**.
+   - **Por qué:** garantiza que refactorizaciones futuras no rompan las rutas defensivas sin fallo inmediato en Maven.
+
+## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
+1. **Regla única de conservación por fecha máxima `>= proximaFecha`:** evita reglas separadas para el alta inicial, la revisión del mismo día y la revisión retroactiva en `RecordatorioServiceImpl`.
+2. **Validación temprana en el borde REST (`RevisionController`) sin alterar `docs/openapi.yaml`:** `docs/openapi.yaml` ya contempla `"400": Datos de revisión o mediciones biométricas inválidos`, por lo que bastó rechazar el mismatch antes de entrar en la capa transaccional.
+3. **Commits separados (`0880e10` código/tests y cierre ODD) y publicación en `origin/fix/revision-recordatorio-edge-cases`:** deja la rama aislada y lista para **PR #11** mañana sin tocar `opencode.json` ni `spring-petclinic/`.
 
 ## Verificación
 - **TDD (`RED -> GREEN`):** fallos observados inicialmente (`73` ejecutados: `1` failure en `RecordatorioServiceImplTest`, `1` error en `RevisionControllerTest`) antes de implementar los cambios en servicio y controlador.
-- **Suite backend:** `C:\Users\alvar\bin\mvn21.cmd test` → **`73/73` verdes** (`0` fallos, `0` errores, `0` omitidos).
+- **Suite backend sobre último commit:** `C:\Users\alvar\bin\mvn21.cmd test` → **`73/73` verdes** (`0` fallos, `0` errores, `0` omitidos).
 - **Verificador independiente (`odd-verifier`):** **`PASS`**, confirmando invariantes, aislamiento del scope (`opencode.json` y `spring-petclinic/` sin tocar) y suite `73/73`.
+- **Publicación remota (`2026-12-11`):** rama `fix/revision-recordatorio-edge-cases` commiteada y pusheada a `origin` lista para **PR #11**.
 
 ## Riesgo
 `Risk: item 3` (cambio en la regla compartida `RecordatorioService.programarSeguimientoMensual` usada por alta de paciente y revisión, y validación compartida de entrada en `RevisionController.crearRevision`); verificado con `73/73` tests y dictamen `PASS` de `odd-verifier`.
