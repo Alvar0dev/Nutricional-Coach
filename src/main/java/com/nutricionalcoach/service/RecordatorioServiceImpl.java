@@ -62,17 +62,10 @@ public class RecordatorioServiceImpl implements RecordatorioService {
         List<Recordatorio> pendientes = recordatorioRepository.findByPacienteIdAndTipoAndEstado(
                 pacienteId, TIPO_REVISION_MENSUAL, ESTADO_PENDIENTE);
 
-        Recordatorio existenteMismaFecha = null;
-        for (Recordatorio pendiente : pendientes) {
-            if (proximaFecha.equals(pendiente.getFechaProgramada()) && existenteMismaFecha == null) {
-                existenteMismaFecha = pendiente;
-            } else {
-                pendiente.setEstado(ESTADO_COMPLETADO);
-                recordatorioRepository.save(pendiente);
-            }
-        }
-        if (existenteMismaFecha != null) {
-            return toDto(existenteMismaFecha);
+        Recordatorio conservar = selectLatestCurrentOrFutureReminder(pendientes, proximaFecha);
+        closeStaleReminders(pendientes, conservar);
+        if (conservar != null) {
+            return toDto(conservar);
         }
 
         Recordatorio nuevo = new Recordatorio();
@@ -81,6 +74,29 @@ public class RecordatorioServiceImpl implements RecordatorioService {
         nuevo.setTipo(TIPO_REVISION_MENSUAL);
         nuevo.setEstado(ESTADO_PENDIENTE);
         return toDto(recordatorioRepository.save(nuevo));
+    }
+
+    private Recordatorio selectLatestCurrentOrFutureReminder(List<Recordatorio> pendientes, LocalDate proximaFecha) {
+        Recordatorio conservar = null;
+        for (Recordatorio pendiente : pendientes) {
+            LocalDate fecha = pendiente.getFechaProgramada();
+            if (fecha == null || fecha.isBefore(proximaFecha)) {
+                continue;
+            }
+            if (conservar == null || fecha.isAfter(conservar.getFechaProgramada())) {
+                conservar = pendiente;
+            }
+        }
+        return conservar;
+    }
+
+    private void closeStaleReminders(List<Recordatorio> pendientes, Recordatorio conservar) {
+        for (Recordatorio pendiente : pendientes) {
+            if (pendiente != conservar) {
+                pendiente.setEstado(ESTADO_COMPLETADO);
+                recordatorioRepository.save(pendiente);
+            }
+        }
     }
 
     private RecordatorioDTO toDto(Recordatorio recordatorio) {
