@@ -1066,5 +1066,31 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: none` — cierre de PR #10, limpieza local/remota de ramas ya mergeadas y actualización documental en `main`.
 
+---
+
+# Día 36 — 2026-12-11 — TODO 2 (`fix/revision-recordatorio-edge-cases`): Endurecimiento de Revisiones y Recordatorios
+
+## Cambios realizados
+- **Protección de recordatorios futuros ante revisiones retroactivas (`RecordatorioServiceImpl`):**
+  - Refactorizado `programarSeguimientoMensual` con los helpers `selectLatestCurrentOrFutureReminder` y `closeStaleReminders` para conservar el recordatorio `PENDIENTE` `REVISION_MENSUAL` con la fecha más reciente `>= proximaFecha` y cerrar como `COMPLETADO` solo los previos u obsoletos, evitando eliminar alertas futuras o generar duplicados atrasados.
+- **Consistencia `pacienteId` entre path y body (`RevisionController.crearRevision`):**
+  - Rechaza con `400 Bad Request` sin invocar a `RevisionService` cuando el body aporta un `pacienteId` no vacío distinto del `{id}` de la ruta; cuando falta o coincide, asigna `{id}` de forma explícita.
+- **Cobertura TDD ampliada (`73/73` verdes, `+4` tests):**
+  - `RecordatorioServiceImplTest`: `programarSeguimientoMensual_revisionRetroactiva_noCierraRecordatorioFuturoNiDuplica` (`4` tests).
+  - `RevisionControllerTest`: `crearRevisionConPacienteBodyDistintoAPath_retorna400` directo y con `MockMvc` (`9` tests).
+  - `RevisionServiceImplTest`: `crearRevisionConMedicionInexistente_lanzaExcepcion` (`Optional.empty()` en anterior y actual) y `crearRevisionConMasaMuscularParcialONula_aplicaCeroYFallback` (`13` tests).
+
+## Dificultades encontradas y decisiones de diseño
+1. **Revisiones con fecha pasada frente a seguimiento mensual activo:** marcar incondicionalmente como `COMPLETADO` todo recordatorio pendiente distinto a `proximaFecha` destruía alertas futuras ya programadas si se registraba una revisión histórica atrasada. Conservar el recordatorio pendiente de mayor fecha `>= proximaFecha` unifica en un único invariante las secuencias cronológicas, mismo día y retroactivas sin crear registros atrasados.
+2. **Contradicción silenciosa entre `{id}` del endpoint y `dto.pacienteId`:** asignar `{id}` solo cuando venía nulo/vacío permitía que un body con otro `pacienteId` pasara al servicio y devolviera una `Location` bajo el paciente del path. Responder `400 Bad Request` antes de delegar evita reasignaciones silenciosas entre pacientes.
+
+## Verificación
+- **TDD (`RED -> GREEN`):** fallos observados inicialmente (`73` ejecutados: `1` failure en `RecordatorioServiceImplTest`, `1` error en `RevisionControllerTest`) antes de implementar los cambios en servicio y controlador.
+- **Suite backend:** `C:\Users\alvar\bin\mvn21.cmd test` → **`73/73` verdes** (`0` fallos, `0` errores, `0` omitidos).
+- **Verificador independiente (`odd-verifier`):** **`PASS`**, confirmando invariantes, aislamiento del scope (`opencode.json` y `spring-petclinic/` sin tocar) y suite `73/73`.
+
+## Riesgo
+`Risk: item 3` (cambio en la regla compartida `RecordatorioService.programarSeguimientoMensual` usada por alta de paciente y revisión, y validación compartida de entrada en `RevisionController.crearRevision`); verificado con `73/73` tests y dictamen `PASS` de `odd-verifier`.
+
 
 

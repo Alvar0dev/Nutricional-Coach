@@ -61,10 +61,11 @@ Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.
 - [done] Día 34 (2026-12-06) - TODO 3b: Crear y mergear PR #9 (`feat/update-paciente` → `main`, `cb5f796`) y sincronizar `main` local
 - [done] Día 34 (2026-12-06) - TODO 3c (`feat/revision-deltas-recordatorio`): Cálculo automático de deltas biométricos en servidor (`RevisionServiceImpl` + `400` en `RevisionController` + `docs/openapi.yaml`) y recordatorio mensual automático e idempotente (`RecordatorioService.programarSeguimientoMensual` al crear paciente o revisión), verificado con `69/69` backend, prueba viva H2 y `odd-verifier` `PASS`
 - [done] Día 35 (2026-12-10) - TODO 1: Login `gh` (`Alvar0dev`), merge PR #10 (`feat/revision-deltas-recordatorio` → `main`, `b41fadc`), sync `main` (`69/69` verdes), borrado local `-d` y remoto `origin --delete` + `--prune` de `feat/update-paciente` y `feat/revision-deltas-recordatorio` (solo quedan `main` y `origin/main`), más cierre documental completo en `docs/CHANGELOG.md`
-- [pending] TODO 2 (mañana): Endurecer los 3 edge cases menores en `RecordatorioServiceImpl` / `RevisionController` + unit tests (`Optional.empty()`, `masaMuscularKg == null`)
-- [pending] TODO 3 (mañana): Sanear claves `get:` duplicadas en `docs/openapi.yaml` (`/api/v1/revisiones/{id}`) + filtro `?estado=PENDIENTE|COMPLETADO|TODOS` (default `PENDIENTE`) en backend y Angular
-- [pending] TODO 4 (mañana): PDF enriquecido (`OpenPDF` `PdfPTable` recomendado o Thymeleaf) + persistir `pdfUrl` sin `readOnly` en `RevisionServiceImpl` + validación viva S3 en `aws-emulator` (`127.0.0.1:9297`)
+- [done] Día 36 (2026-12-11) - TODO 2 (`fix/revision-recordatorio-edge-cases`): Proteger recordatorios mensuales futuros ante revisiones retroactivas (`RecordatorioServiceImpl`), rechazar con `400` discrepancia `body.pacienteId` vs `{id}` (`RevisionController`) y cubrir `Optional.empty()` + `masaMuscularKg` nulo/parcial (`73/73` verdes + `odd-verifier` `PASS`)
+- [pending] Publicar/mergear PR #11 (`fix/revision-recordatorio-edge-cases` → `main`) cuando se autorice
+- [pending] TODO 3: Sanear claves `get:` duplicadas en `docs/openapi.yaml` (`/api/v1/revisiones/{id}`) + filtro `?estado=PENDIENTE|COMPLETADO|TODOS` (default `PENDIENTE`) en backend y Angular
+- [pending] TODO 4: PDF enriquecido (`OpenPDF` `PdfPTable` recomendado o Thymeleaf) + persistir `pdfUrl` sin `readOnly` en `RevisionServiceImpl` + validación viva S3 en `aws-emulator` (`127.0.0.1:9297`)
 
-=== Cierre de jornada — 2026-12-10 (`main`) ===
-Estado: `main` sincronizada con `origin/main` tras PR #10 (`b41fadc`, solo quedan `main` y `origin/main`), `69/69` backend verdes (`20/20` frontend vigentes en `main`) y plan `TODO 2–4` listo para retomar mañana.
+=== Cierre parcial — 2026-12-11 (`fix/revision-recordatorio-edge-cases`) ===
+Estado: `TODO 2` completado en rama `fix/revision-recordatorio-edge-cases` (`73/73` backend verdes + `odd-verifier PASS`; pendiente `push`/PR #11 a `main` bajo confirmación del usuario).
 Sin commitear (ajenos, no tocar): opencode.json y spring-petclinic.

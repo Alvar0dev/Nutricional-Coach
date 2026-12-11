@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-10 (`main` en `b41fadc`, PR #10 mergeado; solo quedan `main` y `origin/main`). Implementados deltas automáticos en servidor y recordatorios mensuales idempotentes (`69/69` backend verdes + E2E vivo H2 + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
+Estado: 2026-12-11 (`fix/revision-recordatorio-edge-cases` sobre `main` en `b28d4df`, PR #10 mergeado). Endurecidos casos de borde en `RecordatorioServiceImpl` y `RevisionController` (`73/73` backend verdes + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
 
 ## Entorno requerido
 
@@ -57,7 +57,7 @@ npm start
 ### Suite de tests
 
 ```bash
-# Backend — suite completa (69/69 verdes; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
+# Backend — suite completa (73/73 verdes en fix/revision-recordatorio-edge-cases; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
 # Frontend — suite completa en ChromeHeadless (20/20 verdes)
