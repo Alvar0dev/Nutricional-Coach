@@ -70,7 +70,10 @@ public class RevisionController {
     public ResponseEntity<RevisionDTO> crearRevision(
             @PathVariable String id,
             @RequestBody RevisionDTO dto) {
-        if (dto != null && (dto.getPacienteId() == null || dto.getPacienteId().isBlank())) {
+        if (dto != null) {
+            if (dto.getPacienteId() != null && !dto.getPacienteId().isBlank() && !dto.getPacienteId().equals(id)) {
+                return ResponseEntity.badRequest().build();
+            }
             dto.setPacienteId(id);
         }
         try {

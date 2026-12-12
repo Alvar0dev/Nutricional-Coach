@@ -133,6 +133,25 @@ class RevisionControllerTest {
     }
 
     @Test
+    void crearRevisionConPacienteBodyDistintoAPath_retorna400() throws Exception {
+        RevisionService service = mock(RevisionService.class);
+        RevisionController controller = new RevisionController(service);
+
+        RevisionDTO mismatch = new RevisionDTO();
+        mismatch.setPacienteId("otro-paciente");
+        ResponseEntity<RevisionDTO> respuestaDirecta = controller.crearRevision("paciente-1", mismatch);
+        assertThat(respuestaDirecta.getStatusCode().value()).isEqualTo(400);
+
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+        mockMvc.perform(post("/api/v1/pacientes/paciente-1/revisiones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"pacienteId\":\"otro-paciente\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void descargarPdfExistente_retorna200ConPdf() {
         RevisionService service = mock(RevisionService.class);
         when(service.generarPdfRevision("rev-1")).thenReturn(new byte[]{1, 2, 3, 4});

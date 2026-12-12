@@ -3,10 +3,10 @@
 ## Objetivo
 Único archivo de definición de estado base ODD del proyecto y punto de partida para nuevas sesiones.
 
-Branch: `main` (sincronizada con `origin/main`; PR #1–#10 mergeados, último merge `b41fadc`)
+Branch: `fix/revision-recordatorio-edge-cases` (pusheada a `origin`, sobre `main` en `b28d4df`, PR #10 mergeado)
 Delivery strategy: `ask-on-risk` (default)
 Test runner:
-- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`69/69` verdes verificados en `main` en Día 35 + E2E vivo H2 + `odd-verifier` `PASS`)
+- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`73/73` verdes verificados en Día 36 + `odd-verifier` `PASS`)
 - Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` en `frontend/` (`20/20` verdes + `tsc` + `npm run build` verificados en Día 33)
 - Subproyecto independiente: `./gradlew test` en `spring-petclinic/` (no tocar sin permiso)
 
@@ -32,7 +32,8 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | Higiene Git y archivo ODD (TODO 2) | Borradas 10 ramas locales (`-d`) y 9 remotas en `origin` + poda `origin/feature/TFG-1-initial-setup` (solo queda `main`); 5 docs archivados en `odd/tasks/archive/` | done | `7ba7088`, `2492447`, `6a0d4ac` |
 | Edición de paciente (`PUT /api/v1/pacientes/{id}`, TODO 3a/3b) | OpenAPI + Spring Boot (`61/61` + E2E vivo) + Angular (`PacienteFormComponent`, `PacientesEditarComponent`, `20/20`) + `odd-verifier` `PASS` | done | PR #9 (`cb5f796`) |
 | Deltas automáticos + recordatorio mensual (`TODO 3c` / PR #10 + higiene) | `RevisionServiceImpl` (deltas en servidor + `400`), `RecordatorioService.programarSeguimientoMensual` (`69/69` + E2E vivo H2) + `odd-verifier` `PASS`; borradas local/remoto `feat/update-paciente` y `feat/revision-deltas-recordatorio` (solo queda `main`) | done | PR #10 (`b41fadc`, `16cf93e`) |
-| Próximos pasos | **Mañana (`TODO 2–4`):** (2) endurecer 3 edge cases en `RecordatorioServiceImpl`/`RevisionController`, (3) sanear `docs/openapi.yaml` + filtros/historial de recordatorios, (4) PDF enriquecido + `pdfUrl` S3 en `aws-emulator` | pending | `plan.md`, `TODO.md`, `todo` |
+| Endurecimiento Revisiones/Recordatorios (`TODO 2`) | Protección de alertas futuras ante revisiones retroactivas (`RecordatorioServiceImpl`), rechazo `400` ante mismatch `body.pacienteId` vs `{id}` (`RevisionController`), y `+4` unit tests (`73/73` + `odd-verifier` `PASS`) | done | `fix/revision-recordatorio-edge-cases` (`0880e10`) |
+| Próximos pasos | **Mañana (PR #11 + TODO 3–4):** (1) abrir/mergear PR #11 (`fix/revision-recordatorio-edge-cases` → `main`), (2) TODO 3: sanear `docs/openapi.yaml` + filtros/historial de recordatorios, (3) TODO 4: PDF enriquecido + `pdfUrl` S3 en `aws-emulator` | pending | `plan.md`, `TODO.md`, `todo` |
 
 ## Log
 
@@ -50,3 +51,4 @@ L11: [asistente] 2026-12-06 (TODO 3b): Creado y mergeado PR #9 (`feat/update-pac
 L12: [asistente] 2026-12-06 (TODO 3c — `feat/revision-deltas-recordatorio`): Implementado cálculo automático de deltas en `RevisionServiceImpl` (con validación `400 Bad Request` en `RevisionController` y `docs/openapi.yaml`) y programación mensual automática e idempotente (`RecordatorioService.programarSeguimientoMensual`) al crear paciente o revisión, verificado con `69/69` tests backend, prueba viva Spring Boot H2 y dictamen `PASS` de `odd-verifier`.
 L13: [asistente] 2026-12-07 (cierre TODO 3c): Documentadas en `docs/CHANGELOG.md` todas las dificultades técnicas, decisiones de diseño y plan para mañana (`TODO 3d`); rama `feat/revision-deltas-recordatorio` commiteada y pusheada a `origin`.
 L14: [asistente] 2026-12-10 (TODO 1 en `main`): Renovada sesión `gh` como `Alvar0dev`, mergeado PR #10 (`feat/revision-deltas-recordatorio` → `main`, `b41fadc`), sincronizada `main` local (`69/69` verdes), eliminadas con `-d` y `git push origin --delete` + `--prune` las ramas ya fusionadas (`feat/update-paciente`, `feat/revision-deltas-recordatorio`, quedando solo `main` y `origin/main`), y documentado el cierre con dificultades, porqué y plan `TODO 2–4` para mañana.
+L15: [asistente] 2026-12-11 (TODO 2 en `fix/revision-recordatorio-edge-cases`): Protegidos recordatorios mensuales futuros ante revisiones retroactivas en `RecordatorioServiceImpl`, validado `pacienteId` path/body (`400`) en `RevisionController`, añadidos `+4` tests (`73/73` verdes, `odd-verifier` `PASS`), documentadas dificultades/porqué y pusheada la rama a `origin` lista para PR #11 mañana.

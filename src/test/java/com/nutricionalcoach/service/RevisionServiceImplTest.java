@@ -218,4 +218,63 @@ class RevisionServiceImplTest {
         verifyNoInteractions(medicionBiometricaRepository);
         verify(recordatorioService, times(1)).programarSeguimientoMensual("paciente-1", LocalDate.of(2026, 11, 5));
     }
+
+    @Test
+    void crearRevisionConMedicionInexistente_lanzaExcepcion() {
+        when(medicionBiometricaRepository.findById("med-missing")).thenReturn(Optional.empty());
+        RevisionDTO faltaAnterior = new RevisionDTO(
+                null, "paciente-1", "med-missing", "med-act",
+                null, null, null, null, null, null, null, LocalDate.of(2026, 11, 6));
+
+        assertThatThrownBy(() -> servicio.crearRevision(faltaAnterior))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("La medición anterior no existe");
+
+        when(medicionBiometricaRepository.findById("med-ant")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-ant", "paciente-1", LocalDate.of(2026, 10, 1), 74.0, 20.0, 55.0, 81.0)));
+        when(medicionBiometricaRepository.findById("med-act-missing")).thenReturn(Optional.empty());
+        RevisionDTO faltaActual = new RevisionDTO(
+                null, "paciente-1", "med-ant", "med-act-missing",
+                null, null, null, null, null, null, null, LocalDate.of(2026, 11, 6));
+
+        assertThatThrownBy(() -> servicio.crearRevision(faltaActual))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("La medición actual no existe");
+        verify(revisionRepository, never()).save(any());
+        verify(recordatorioService, never()).programarSeguimientoMensual(anyString(), any());
+    }
+
+    @Test
+    void crearRevisionConMasaMuscularParcialONula_aplicaCeroYFallback() {
+        when(medicionBiometricaRepository.findById("med-ant-null-musc")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-ant-null-musc", "paciente-1", LocalDate.of(2026, 10, 1), 75.0, 20.0, null, 82.0)));
+        when(medicionBiometricaRepository.findById("med-act-musc")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-act-musc", "paciente-1", LocalDate.of(2026, 11, 1), 73.5, 19.0, 56.2, 80.0)));
+        when(revisionRepository.save(any(Revision.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        RevisionDTO parcial = new RevisionDTO(
+                null, "paciente-1", "med-ant-null-musc", "med-act-musc",
+                null, null, null, null, null, null, null, LocalDate.of(2026, 11, 2));
+
+        RevisionDTO resultadoParcial = servicio.crearRevision(parcial);
+
+        assertThat(resultadoParcial.getDeltaPeso()).isEqualTo(-1.5);
+        assertThat(resultadoParcial.getDeltaGrasa()).isEqualTo(-1.0);
+        assertThat(resultadoParcial.getDeltaMusculo()).isEqualTo(56.2);
+
+        when(medicionBiometricaRepository.findById("med-ant-both-null")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-ant-both-null", "paciente-1", LocalDate.of(2026, 10, 1), null, 20.0, null, 82.0)));
+        when(medicionBiometricaRepository.findById("med-act-both-null")).thenReturn(Optional.of(
+                new MedicionBiometrica("med-act-both-null", "paciente-1", LocalDate.of(2026, 11, 1), 73.5, null, null, 80.0)));
+
+        RevisionDTO fallback = new RevisionDTO(
+                null, "paciente-1", "med-ant-both-null", "med-act-both-null",
+                -1.1, -0.5, 0.4, null, null, null, null, LocalDate.of(2026, 11, 3));
+
+        RevisionDTO resultadoFallback = servicio.crearRevision(fallback);
+
+        assertThat(resultadoFallback.getDeltaPeso()).isEqualTo(-1.1);
+        assertThat(resultadoFallback.getDeltaGrasa()).isEqualTo(-0.5);
+        assertThat(resultadoFallback.getDeltaMusculo()).isEqualTo(0.4);
+    }
 }

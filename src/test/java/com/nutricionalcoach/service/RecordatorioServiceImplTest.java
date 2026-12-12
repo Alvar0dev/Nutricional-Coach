@@ -69,6 +69,30 @@ class RecordatorioServiceImplTest {
     }
 
     @Test
+    void programarSeguimientoMensual_revisionRetroactiva_noCierraRecordatorioFuturoNiDuplica() {
+        LocalDate fechaRetroactiva = LocalDate.of(2026, 11, 20);
+        Recordatorio antiguo = new Recordatorio("rec-old", "pac-1",
+                LocalDate.of(2026, 11, 10), "REVISION_MENSUAL", "PENDIENTE", null);
+        Recordatorio futuro = new Recordatorio("rec-future", "pac-1",
+                LocalDate.of(2027, 2, 15), "REVISION_MENSUAL", "PENDIENTE", null);
+
+        when(recordatorioRepository.findByPacienteIdAndTipoAndEstado("pac-1", "REVISION_MENSUAL", "PENDIENTE"))
+                .thenReturn(List.of(antiguo, futuro));
+        when(recordatorioRepository.save(any(Recordatorio.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        RecordatorioDTO resultado = servicio.programarSeguimientoMensual("pac-1", fechaRetroactiva);
+
+        assertThat(futuro.getEstado()).isEqualTo("PENDIENTE");
+        assertThat(antiguo.getEstado()).isEqualTo("COMPLETADO");
+        assertThat(resultado.getId()).isEqualTo("rec-future");
+        assertThat(resultado.getFechaProgramada()).isEqualTo(LocalDate.of(2027, 2, 15));
+
+        ArgumentCaptor<Recordatorio> savedCaptor = ArgumentCaptor.forClass(Recordatorio.class);
+        verify(recordatorioRepository, times(1)).save(savedCaptor.capture());
+        assertThat(savedCaptor.getValue().getId()).isEqualTo("rec-old");
+    }
+
+    @Test
     void programarSeguimientoMensual_pacienteInvalido_lanzaExcepcion() {
         assertThatThrownBy(() -> servicio.programarSeguimientoMensual(" ", LocalDate.now()))
                 .isInstanceOf(IllegalArgumentException.class);
