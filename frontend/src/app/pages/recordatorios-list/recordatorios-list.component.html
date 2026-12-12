@@ -1,4 +1,17 @@
-<h2>Recordatorios pendientes</h2>
+<h2>Recordatorios y seguimiento mensual</h2>
+
+<div class="filtros" role="tablist" aria-label="Filtrar recordatorios por estado">
+  <button
+    *ngFor="let opcion of opcionesFiltro"
+    type="button"
+    role="tab"
+    [attr.aria-selected]="filtroEstado === opcion.valor"
+    [class.activo]="filtroEstado === opcion.valor"
+    (click)="cambiarFiltro(opcion.valor)"
+  >
+    {{ opcion.etiqueta }}
+  </button>
+</div>
 
 <div *ngIf="error" class="error">{{ error }}</div>
 <div *ngIf="errorFeedback" class="error">{{ errorFeedback }}</div>
@@ -22,7 +35,11 @@
       <td>{{ rec.fechaProgramada || '-' }}</td>
       <td>{{ rec.pacienteId }}</td>
       <td>{{ rec.tipo || '-' }}</td>
-      <td>{{ rec.estado || 'PENDIENTE' }}</td>
+      <td>
+        <span class="estado-badge" [class.completado]="rec.estado === 'COMPLETADO'">
+          {{ rec.estado || 'PENDIENTE' }}
+        </span>
+      </td>
       <td>
         <input
           type="text"
@@ -44,5 +61,5 @@
 </table>
 
 <div *ngIf="!cargando && !error && recordatorios.length === 0">
-  No hay recordatorios pendientes.
+  {{ mensajeVacio }}
 </div>

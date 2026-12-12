@@ -3,12 +3,12 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { RecordatorioDTO } from '../../core/models/recordatorio.dto';
+import { FiltroEstadoRecordatorio, RecordatorioDTO } from '../../core/models/recordatorio.dto';
 import { RecordatorioService } from '../../core/services/recordatorio.service';
 
 /**
- * Página de listado de recordatorios pendientes y actualización de feedback (S10, S11).
- * Consume GET /api/v1/recordatorios y PATCH /api/v1/recordatorios/{id}.
+ * Página de listado de recordatorios (pendientes, completados o todos) y actualización de feedback (S10, S11).
+ * Consume GET /api/v1/recordatorios?estado=... y PATCH /api/v1/recordatorios/{id}.
  */
 @Component({
   selector: 'app-recordatorios-list',
@@ -18,6 +18,18 @@ import { RecordatorioService } from '../../core/services/recordatorio.service';
   styleUrl: './recordatorios-list.component.css'
 })
 export class RecordatoriosListComponent implements OnInit {
+  readonly opcionesFiltro: ReadonlyArray<{ valor: FiltroEstadoRecordatorio; etiqueta: string }> = [
+    { valor: 'PENDIENTE', etiqueta: 'Pendientes' },
+    { valor: 'COMPLETADO', etiqueta: 'Completados' },
+    { valor: 'TODOS', etiqueta: 'Todos' }
+  ];
+  private readonly mensajesVacios: Record<FiltroEstadoRecordatorio, string> = {
+    PENDIENTE: 'No hay recordatorios pendientes.',
+    COMPLETADO: 'No hay recordatorios completados.',
+    TODOS: 'No hay recordatorios registrados.'
+  };
+
+  filtroEstado: FiltroEstadoRecordatorio = 'PENDIENTE';
   recordatorios: RecordatorioDTO[] = [];
   feedbackPorId: Record<string, string> = {};
   cargando = false;
@@ -32,10 +44,21 @@ export class RecordatoriosListComponent implements OnInit {
     this.cargar();
   }
 
+  get mensajeVacio(): string {
+    return this.mensajesVacios[this.filtroEstado];
+  }
+
+  cambiarFiltro(estado: FiltroEstadoRecordatorio): void {
+    this.filtroEstado = estado;
+    this.errorFeedback = '';
+    this.exitoFeedback = '';
+    this.cargar();
+  }
+
   cargar(): void {
     this.cargando = true;
     this.error = '';
-    this.recordatorioService.listarPendientes().subscribe({
+    this.recordatorioService.listar(this.filtroEstado).subscribe({
       next: (recordatorios) => {
         this.recordatorios = recordatorios;
         this.feedbackPorId = {};
@@ -47,7 +70,7 @@ export class RecordatoriosListComponent implements OnInit {
         this.cargando = false;
       },
       error: () => {
-        this.error = 'No se pudieron cargar los recordatorios pendientes.';
+        this.error = 'No se pudieron cargar los recordatorios.';
         this.cargando = false;
       }
     });
