@@ -91,16 +91,17 @@
 - [x] **3c. Cálculo automático de deltas + recordatorio mensual automático (`feat/revision-deltas-recordatorio`, 2026-12-06):** Alineado `docs/openapi.yaml` (`400 Bad Request`), implementado cálculo server-side de `deltaPeso`/`deltaGrasa`/`deltaMusculo` en `RevisionServiceImpl` con validación de propiedad de mediciones y helper compartido idempotente `RecordatorioService.programarSeguimientoMensual` al crear paciente o revisión (`69/69` verdes + prueba viva H2 + `odd-verifier` `PASS`).
 - [x] **3d. Pull Request #10, Merge a `main` e Higiene Completa (`TODO 1` del plan, `feat/revision-deltas-recordatorio` → `main`, `b41fadc`, 2026-12-10):** Renovado `gh` (`Alvar0dev`), mergeado PR #10, sincronizada `main` (`69/69` verdes) y eliminadas tanto en local (`-d`) como en `origin` (`--delete` + `--prune`) las ramas ya fusionadas `feat/update-paciente` y `feat/revision-deltas-recordatorio` (solo quedan `main` y `origin/main`).
 - [x] **4a. (Plan TODO 2) Endurecer Revisiones/Recordatorios (`fix/revision-recordatorio-edge-cases`, 2026-12-11):** Protegidos recordatorios futuros ante revisiones retroactivas en `RecordatorioServiceImpl`, validado `pacienteId` body vs `{id}` de ruta en `RevisionController` (`400`) y cubiertos `Optional.empty()` + `masaMuscularKg == null`/parcial (`73/73` verdes + `odd-verifier` `PASS`, rama pusheada a `origin`).
-- [ ] **4b. (Plan PR #11 — mañana):** Abrir y mergear **PR #11** (`fix/revision-recordatorio-edge-cases` → `main`), sincronizar `main` y limpiar la rama local/remota.
-- [ ] **4c. (Plan TODO 3 — mañana):** Sanear claves `get:` duplicadas en `docs/openapi.yaml`, separar `/api/v1/revisiones/{id}` y unificar `GET /api/v1/recordatorios?estado=PENDIENTE|COMPLETADO|TODOS` (default `PENDIENTE`) en backend (`RecordatorioController`/`RecordatorioService`) y Angular (`RecordatoriosListComponent`).
-- [ ] **4d. (Plan TODO 4 — mañana):** PDF enriquecido con datos del paciente y mediciones (`OpenPDF` `PdfPTable` recomendado o Thymeleaf opcional), quitar `readOnly = true` en `RevisionServiceImpl.generarPdfRevision` para guardar `pdfUrl` en BD y validar contra `https://127.0.0.1:9297`.
+- [x] **4b. (Plan PR #11 — 2026-12-12):** Creado y mergeado **PR #11** (`fix/revision-recordatorio-edge-cases` → `main`, `1c2c0d7`), sincronizada `main` (`73/73` verdes) y eliminada la rama en local y `origin`.
+- [x] **4c. (Plan TODO 3 — 2026-12-12, `feat/openapi-recordatorios-historial`):** Saneadas claves `get:` duplicadas en `docs/openapi.yaml` (`SnakeYAML` estricto `9` paths), separado `/api/v1/revisiones/{id}`, e implementado `GET /api/v1/recordatorios?estado=PENDIENTE|COMPLETADO|TODOS` (default `PENDIENTE`, `400` si inválido) en backend (`75/75` + E2E vivo H2) y Angular (`RecordatoriosListComponent`, `23/23` + `tsc` + `npm run build`), con `odd-verifier` `PASS`.
+- [ ] **4d. (Plan PR #12):** Publicar y mergear **PR #12** (`feat/openapi-recordatorios-historial` → `main`), sincronizar `main` y limpiar la rama local/remota cuando se autorice.
+- [ ] **4e. (Plan TODO 4):** PDF enriquecido con datos del paciente y mediciones (`OpenPDF` `PdfPTable` recomendado o Thymeleaf opcional), quitar `readOnly = true` en `RevisionServiceImpl.generarPdfRevision` para guardar `pdfUrl` en BD y validar contra `https://127.0.0.1:9297`.
 - *(Descartado por decisión del usuario: despliegue real en AWS Free Tier — Parte 2 de `aws Tutorial.md` queda solo como referencia opcional).*
 
 ## Comandos clave (terminal integrada de VS Code)
 ```
 # Backend
 mvn21.cmd clean compile   # compilar
-mvn21.cmd test            # tests (73/73 verdes en fix/revision-recordatorio-edge-cases; aislados de AWS_*)
+mvn21.cmd test            # tests (75/75 verdes en feat/openapi-recordatorios-historial; aislados de AWS_*)
 mvn21.cmd spring-boot:run # ejecutar backend en http://localhost:8080
 mvn21.cmd spring-boot:run -Dspring-boot.run.profiles=local # ejecutar backend con datos semilla de demo
 mvn21.cmd spring-boot:run "-Dspring-boot.run.profiles=local,aws-emulator" # con S3 local en https://127.0.0.1:9297

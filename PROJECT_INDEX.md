@@ -48,7 +48,7 @@ Plataforma cloud de nutrición deportiva y biometría. Flujo: alta paciente → 
 - `GET /api/v1/revisiones` y `GET /api/v1/revisiones/{id}` → `RevisionController` → `200` / `404`
 - `POST /api/v1/pacientes/{id}/revisiones` → `RevisionController.crearRevision` → `201 Created` + `Location` / `400` (`RevisionServiceImpl` calcula deltas con `MedicionBiometricaRepository` y reprograma seguimiento mensual)
 - `GET /api/v1/revisiones/{id}/pdf` → `RevisionController.descargarPdf` → `200 application/pdf` / `404`
-- `GET /api/v1/recordatorios` → `RecordatorioController.listarRecordatoriosPendientes` → `200` (`RecordatorioDTO[]`)
+- `GET /api/v1/recordatorios?estado=PENDIENTE|COMPLETADO|TODOS` → `RecordatorioController.listarRecordatorios` → `200` (`RecordatorioDTO[]`, default `PENDIENTE`) / `400` si `estado` inválido
 - `PATCH /api/v1/recordatorios/{id}` → `RecordatorioController.actualizarFeedback` → `200` / `404`
 
 ## Flujo de datos crítico (request → persistencia)
@@ -69,8 +69,8 @@ Client (Angular :4200 en dev / Nginx :80 en prod)
 - **Separación lógica-interfaz:** ver `docs/constitution.md` §2, `AGENTS.md`.
 - **Testing obligatorio:** ver `docs/constitution.md` §4 y `DEV_RUNBOOK.md`.
 
-## Estado actual (2026-12-11)
-- **Rama activa:** `fix/revision-recordatorio-edge-cases` (pusheada a `origin`, sobre `main` en `b28d4df` tras PR #1–#10).
-- **MVP + AWS Emulator + Update Paciente + Auto-Deltas/Recordatorios + Hardening:** `73/73` tests backend verdes (`mvn21.cmd test`) + `odd-verifier` `PASS`, junto a `20/20` tests frontend Angular 18 verdes (`tsc`, Karma `ChromeHeadless` y `npm run build`).
+## Estado actual (2026-12-12)
+- **Rama activa:** `feat/openapi-recordatorios-historial` (sobre `main` en `1c2c0d7` tras PR #1–#11 mergeados).
+- **MVP + AWS Emulator + Update Paciente + Auto-Deltas/Recordatorios + Hardening + OpenAPI/Historial:** `75/75` tests backend verdes (`mvn21.cmd test`) + E2E vivo H2 + `SnakeYAML` estricto `docs/openapi.yaml` (`9` paths) + `23/23` tests frontend Angular 18 verdes (`tsc`, Karma `ChromeHeadless` y `npm run build`), con `odd-verifier` `PASS`.
 - **Emulador AWS Local (100 % aislado):** Integrado `aws/aws-emulator` (`1.0.918`) en `https://127.0.0.1:9297` (`Account 000000000000`, `scripts/init-aws-local.ps1`/`.sh`, `application-aws-emulator.properties`, `S3ClientConfig` con `truststore.p12` y `emulator_credentials`) con prueba viva S3 + OpenPDF; además se conserva el laboratorio Compose `C:\lab-aws-nutricional\` (PostgreSQL 16 + Nginx + LocalStack `4.14.0`). Despliegue en AWS Free Tier descartado por decisión del usuario.
-- **Próximos pasos:** ver `plan.md` y `TODO.md` (**Mañana**: PR #11 `fix/revision-recordatorio-edge-cases` → `main`, **TODO 3** saneamiento de `docs/openapi.yaml` + historial/filtros de recordatorios y **TODO 4** PDF enriquecido con persistencia de `pdfUrl` + S3 en `aws-emulator`).
+- **Próximos pasos:** ver `plan.md` y `TODO.md` (abrir/mergear PR #12 `feat/openapi-recordatorios-historial` → `main`, y abordar **TODO 4**: PDF enriquecido con persistencia de `pdfUrl` + S3 en `aws-emulator`).

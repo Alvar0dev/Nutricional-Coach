@@ -1108,5 +1108,35 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: item 3` (cambio en la regla compartida `RecordatorioService.programarSeguimientoMensual` usada por alta de paciente y revisión, y validación compartida de entrada en `RevisionController.crearRevision`); verificado con `73/73` tests y dictamen `PASS` de `odd-verifier`.
 
+---
+
+# Día 37 — 2026-12-12 — PR #11 en `main` + TODO 3 (`feat/openapi-recordatorios-historial`): Saneamiento `openapi.yaml` e Historial de Recordatorios
+
+## Cambios realizados
+- **Merge PR #11 en `main` (`https://github.com/Alvar0dev/Nutricional-Coach/pull/11`, commit `1c2c0d7`):**
+  - Creado y mergeado PR #11 (`fix/revision-recordatorio-edge-cases` → `main`), sincronizada `main` (`73/73` verdes) y eliminada la rama tanto en local (`-d`) como en `origin` (`--delete` + `--prune`).
+- **Saneamiento de contrato API (`docs/openapi.yaml`):**
+  - Eliminadas las dos claves `get:` duplicadas: unificado `GET /api/v1/recordatorios` (`operationId: listReminders`) con query opcional `estado` (`PENDIENTE | COMPLETADO | TODOS`, default `PENDIENTE`, `200`/`400`), y reubicado `getReviewById` en `/api/v1/revisiones/{id}` dejando `listRevisions` en `/api/v1/revisiones`.
+- **Backend (`RecordatorioService`, `RecordatorioServiceImpl`, `RecordatorioController`):**
+  - Añadido `listarRecordatorios(String estado)` normalizando `null`/blanco → `PENDIENTE` (`Locale.ROOT`), enrutando `PENDIENTE`, `COMPLETADO` (`findByEstado`) y `TODOS` (`findAll`), y lanzando `IllegalArgumentException` → `400 Bad Request` en el controlador ante valores no válidos. Preservado `listarRecordatoriosPendientes()` delegando a `PENDIENTE`.
+  - Tests TDD (`75/75` verdes, `+2` unitarios + asserts E2E): cubierto en `RecordatorioServiceImplTest` (`6`), `RecordatorioControllerTest` (`3` con casos HTTP + CORS en `MockMvc`) y `NutricionalCoachApplicationTest` (`?estado=COMPLETADO`, `?estado=TODOS`, `?estado=INVALIDO` → `400`).
+- **Frontend Angular 18 (`recordatorio.dto.ts`, `RecordatorioService`, `RecordatoriosListComponent`):**
+  - Añadido tipo `FiltroEstadoRecordatorio` y método `listar(estado = 'PENDIENTE')` conservando `listarPendientes()`.
+  - Añadidas pestañas accesibles (`Pendientes`, `Completados`, `Todos`), badges de estado y mensajes vacíos contextuales en `RecordatoriosListComponent`, junto con nuevos specs en `recordatorio.service.spec.ts` y `recordatorios-list.component.spec.ts` (`23/23` verdes).
+
+## Dificultades encontradas y decisiones de diseño
+1. **Compatibilidad hacia atrás al reemplazar la operación duplicada en `/api/v1/recordatorios`:** mantener `?estado` opcional con default `PENDIENTE` en `RecordatorioController` y conservar `RecordatorioService.listarPendientes()` en Angular y `listarRecordatoriosPendientes()` en Java evitó romper consumidores y pruebas existentes (`NutricionalCoachApplicationTest`, `recordatorio.service.spec.ts`).
+2. **Validación estricta de claves YAML sin `pyyaml` en el entorno:** `jshell` con `Set-Content -Encoding UTF8` fallaba inicialmente por BOM `\ufeff`; escribir el script UTF-8 sin BOM contra el JAR de SnakeYAML ya en `.m2` con `LoaderOptions.setAllowDuplicateKeys(false)` validó los `9` paths de `docs/openapi.yaml` con cero duplicados.
+
+## Verificación
+- **OpenAPI estricto (`SnakeYAML setAllowDuplicateKeys(false)`):** `OPENAPI_SNAKEYAML_STRICT_OK paths=9`.
+- **TDD backend (`RED -> GREEN`) y suite completa:** `C:\Users\alvar\bin\mvn21.cmd test` → **`75/75` verdes** (`0` fallos, `0` errores, `0` omitidos).
+- **Frontend Angular 18:** `tsc --noEmit` (`tsconfig.app.json` y `tsconfig.spec.json` en `0`), Karma `ChromeHeadless` **`23/23` verdes** y `npm run build` limpio (`355.25 kB`).
+- **Prueba viva JAR (`--spring.profiles.active=local --server.port=18093`):** verificados `PENDIENTE=1` (`2027-01-28`), `COMPLETADO=1` (`2027-01-12` auto-cerrado tras revisión), `TODOS=2` y `?estado=INVALIDO` → **`400`**.
+- **Verificador independiente (`odd-verifier`):** **`PASS`**, confirmando invariantes y alcance limpio sin tocar `opencode.json` ni `spring-petclinic/`.
+
+## Riesgo
+`Risk: item 3` (modificación compartida de `GET /api/v1/recordatorios` y `RecordatorioService` consumidos por pruebas E2E y Angular, más reordenación de paths OpenAPI); mitigado con validación estricta SnakeYAML, `75/75` backend, `23/23` frontend + build, prueba viva H2 y `odd-verifier` (`PASS`).
+
 
 

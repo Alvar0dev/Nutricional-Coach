@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-11 (`fix/revision-recordatorio-edge-cases` pusheada a `origin`, sobre `main` en `b28d4df`, PR #10 mergeado). Endurecidos casos de borde en `RecordatorioServiceImpl` y `RevisionController` (`73/73` backend verdes + `odd-verifier PASS`; frontend Angular `20/20` Karma + `tsc` + build vigentes en `main`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
+Estado: 2026-12-12 (`feat/openapi-recordatorios-historial` sobre `main` en `1c2c0d7`, PR #11 mergeado). Saneado `docs/openapi.yaml` e implementado historial/filtro `?estado=` de recordatorios en backend (`75/75` verdes + E2E vivo H2) y Angular (`23/23` Karma + `tsc` + build, `odd-verifier PASS`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
 
 ## Entorno requerido
 
@@ -57,10 +57,10 @@ npm start
 ### Suite de tests
 
 ```bash
-# Backend — suite completa (73/73 verdes en fix/revision-recordatorio-edge-cases; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
+# Backend — suite completa (75/75 verdes en feat/openapi-recordatorios-historial; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
-# Frontend — suite completa en ChromeHeadless (20/20 verdes)
+# Frontend — suite completa en ChromeHeadless (23/23 verdes)
 cd frontend
 npm test -- --watch=false --browsers=ChromeHeadless
 ```
