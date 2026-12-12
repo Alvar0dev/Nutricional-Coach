@@ -7,7 +7,7 @@
 
 ## 1. Estado base (verificado 2026-12-12 en `feat/openapi-recordatorios-historial`)
 
-- **Rama actual:** `feat/openapi-recordatorios-historial` (sobre `main` en `1c2c0d7` tras **PR #11**).
+- **Rama actual:** `feat/openapi-recordatorios-historial` (pusheada a `origin`, sobre `main` en `1c2c0d7` tras **PR #11**).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
   - Backend JAR: `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (Java 21; `75/75` tests verificados en `TODO 3` + E2E vivo H2 + `odd-verifier` `PASS`).
@@ -21,7 +21,7 @@
 - **TODO 3a/3b — Edición de paciente (`PUT /api/v1/pacientes/{id}`): COMPLETADO Y MERGEADO EN `main` (`PR #9`, `cb5f796`, `odd-verifier` `PASS`).**
 - **TODO 3c — Deltas automáticos en servidor + recordatorio mensual idempotente: COMPLETADO Y MERGEADO EN `main` (`PR #10`, `b41fadc`, `69/69`, E2E vivo H2, `odd-verifier` `PASS`).**
 - **TODO 2 — Endurecimiento de Revisiones/Recordatorios: COMPLETADO Y MERGEADO EN `main` (`PR #11`, `1c2c0d7`, `73/73`, `odd-verifier` `PASS`).**
-- **TODO 3 — Saneamiento `docs/openapi.yaml` + Historial/Filtros de Recordatorios (`feat/openapi-recordatorios-historial`): COMPLETADO (`75/75` backend + E2E vivo H2 + `23/23` Angular + `odd-verifier` `PASS`).**
+- **TODO 3 — Saneamiento `docs/openapi.yaml` + Historial/Filtros de Recordatorios (`feat/openapi-recordatorios-historial`): COMPLETADO Y PUSHEADO A `origin` (`75/75` backend + E2E vivo H2 + `23/23` Angular + `odd-verifier` `PASS`).**
 
 > **Nota operativa al iniciar cualquier nueva sesión:** `docker_engine` queda detenido tras reinicios; abre Docker Desktop, ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
@@ -44,9 +44,9 @@
 
 ---
 
-### Próximos pasos sugeridos para continuar (emulador local listo / producto)
-1. **PR #12 + Sync `main` (`Small`):** publicar y mergear PR #12 (`feat/openapi-recordatorios-historial` → `main`), sincronizar `main` y limpiar la rama local/remota.
-2. **TODO 4 — PDF enriquecido + persistencia `pdfUrl` + S3 (`Large`):** usar `OpenPDF` (`PdfPTable`, recomendado) o Thymeleaf opcional, quitar `readOnly = true` para persistir `pdfUrl` en `RevisionServiceImpl.generarPdfRevision` y validar en `aws-emulator` (Docker Desktop + `. .\scripts\init-aws-local.ps1` + perfil `local,aws-emulator`).
+### Próximos pasos sugeridos para continuar mañana (emulador local listo / producto)
+1. **PR #12 + Sync `main` (`Small`):** abrir y mergear PR #12 (`feat/openapi-recordatorios-historial` → `main`), sincronizar `main` y limpiar la rama local/remota.
+2. **TODO 4 — PDF enriquecido + persistencia `pdfUrl` + S3 (`Large`):** crear `odd/tasks/pdf-enriquecido-s3.md`, usar `OpenPDF` (`PdfPTable`, recomendado) o Thymeleaf opcional, quitar `readOnly = true` para persistir `pdfUrl` en `RevisionServiceImpl.generarPdfRevision` y validar en `aws-emulator` (Docker Desktop + `. .\scripts\init-aws-local.ps1` + perfil `local,aws-emulator`).
 
 ---
 

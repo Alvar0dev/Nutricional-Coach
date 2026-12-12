@@ -1124,9 +1124,24 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
   - Añadido tipo `FiltroEstadoRecordatorio` y método `listar(estado = 'PENDIENTE')` conservando `listarPendientes()`.
   - Añadidas pestañas accesibles (`Pendientes`, `Completados`, `Todos`), badges de estado y mensajes vacíos contextuales en `RecordatoriosListComponent`, junto con nuevos specs en `recordatorio.service.spec.ts` y `recordatorios-list.component.spec.ts` (`23/23` verdes).
 
-## Dificultades encontradas y decisiones de diseño
-1. **Compatibilidad hacia atrás al reemplazar la operación duplicada en `/api/v1/recordatorios`:** mantener `?estado` opcional con default `PENDIENTE` en `RecordatorioController` y conservar `RecordatorioService.listarPendientes()` en Angular y `listarRecordatoriosPendientes()` en Java evitó romper consumidores y pruebas existentes (`NutricionalCoachApplicationTest`, `recordatorio.service.spec.ts`).
-2. **Validación estricta de claves YAML sin `pyyaml` en el entorno:** `jshell` con `Set-Content -Encoding UTF8` fallaba inicialmente por BOM `\ufeff`; escribir el script UTF-8 sin BOM contra el JAR de SnakeYAML ya en `.m2` con `LoaderOptions.setAllowDuplicateKeys(false)` validó los `9` paths de `docs/openapi.yaml` con cero duplicados.
+## Dificultades encontradas y cómo se resolvieron
+1. **Claves `get:` duplicadas y compatibilidad retroactiva en `/api/v1/recordatorios`:**
+   - **Problema:** `docs/openapi.yaml` contenía dos claves `get:` duplicadas bajo `/api/v1/recordatorios` y otras dos bajo `/api/v1/revisiones`, provocando sobrescritura silenciosa de operaciones y dejando `getReviewById` sin path `{id}`; además, `NutricionalCoachApplicationTest` y `recordatorio.service.spec.ts` asumían que `GET /api/v1/recordatorios` sin query devolvía pendientes.
+   - **Solución:** se unificó en `GET /api/v1/recordatorios?estado=PENDIENTE|COMPLETADO|TODOS` (`defaultValue = "PENDIENTE"` en `RecordatorioController`), se movió `getReviewById` a `/api/v1/revisiones/{id}` y se conservaron `listarRecordatoriosPendientes()` en backend y `listarPendientes()` en Angular.
+   - **Por qué:** sanea el contrato OpenAPI a una sola definición válida sin romper ningún consumidor o prueba preexistente.
+2. **Validación YAML estricta sin `pyyaml` y fallo por BOM UTF-8 en PowerShell 5.1:**
+   - **Problema:** Python local carecía de `pyyaml`, y al generar el script para `jshell` con `Set-Content -Encoding UTF8` en PowerShell 5.1 se antepuso un BOM `\ufeff` (`illegal character: '\ufeff'`).
+   - **Solución:** se escribió el script con `[System.IO.File]::WriteAllText(..., UTF8Encoding($false))` ejecutándolo contra el JAR de `SnakeYAML` ya descargado en `.m2` con `LoaderOptions.setAllowDuplicateKeys(false)`.
+   - **Por qué:** valida de forma estricta e irreproducible sin dependencias externas que `docs/openapi.yaml` contiene `9` paths sin claves duplicadas.
+3. **Normalización de filtro `estado` y rechazo de valores inválidos:**
+   - **Problema:** un query param como `?estado=todos`, con espacios o desconocido (`INVALIDO`) podía causar resultados vacíos confusos o depender de case exacto.
+   - **Solución:** `RecordatorioServiceImpl.listarRecordatorios` normaliza `null`/blanco → `PENDIENTE` y `trim().toUpperCase(Locale.ROOT)`, lanzando `IllegalArgumentException` mapeada a **`400 Bad Request`** en `RecordatorioController`.
+   - **Por qué:** garantiza contrato estricto (`200` o `400`) alineado con el `enum` OpenAPI sin duplicar validación en el controlador.
+
+## Por qué se ha construido así (Decisiones de Arquitectura y Diseño)
+1. **Un único endpoint `GET /api/v1/recordatorios` parametrizado con `?estado=`:** evita proliferación de rutas (`/todos`, `/completados`) manteniendo default `PENDIENTE` para el caso común del nutricionista.
+2. **UI accesible y contextual en `RecordatoriosListComponent`:** barra `role="tablist"` con `Pendientes`, `Completados`, `Todos`, badges visuales y mensajes vacíos por pestaña, preservando `PATCH /api/v1/recordatorios/{id}` sobre cualquier fila.
+3. **Commits separados por capa (`7fbc9e7`, `5fbce2c`, `fdcf55e` + cierre final) y publicación en `origin/feat/openapi-recordatorios-historial`:** mantiene revisable el diff de **PR #12** sin tocar `opencode.json` ni `spring-petclinic/`.
 
 ## Verificación
 - **OpenAPI estricto (`SnakeYAML setAllowDuplicateKeys(false)`):** `OPENAPI_SNAKEYAML_STRICT_OK paths=9`.
@@ -1134,6 +1149,7 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 - **Frontend Angular 18:** `tsc --noEmit` (`tsconfig.app.json` y `tsconfig.spec.json` en `0`), Karma `ChromeHeadless` **`23/23` verdes** y `npm run build` limpio (`355.25 kB`).
 - **Prueba viva JAR (`--spring.profiles.active=local --server.port=18093`):** verificados `PENDIENTE=1` (`2027-01-28`), `COMPLETADO=1` (`2027-01-12` auto-cerrado tras revisión), `TODOS=2` y `?estado=INVALIDO` → **`400`**.
 - **Verificador independiente (`odd-verifier`):** **`PASS`**, confirmando invariantes y alcance limpio sin tocar `opencode.json` ni `spring-petclinic/`.
+- **Publicación remota (`2026-12-12`):** rama `feat/openapi-recordatorios-historial` pusheada a `origin` lista para **PR #12** mañana.
 
 ## Riesgo
 `Risk: item 3` (modificación compartida de `GET /api/v1/recordatorios` y `RecordatorioService` consumidos por pruebas E2E y Angular, más reordenación de paths OpenAPI); mitigado con validación estricta SnakeYAML, `75/75` backend, `23/23` frontend + build, prueba viva H2 y `odd-verifier` (`PASS`).

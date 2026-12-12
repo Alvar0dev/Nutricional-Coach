@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-12 (`feat/openapi-recordatorios-historial` sobre `main` en `1c2c0d7`, PR #11 mergeado). Saneado `docs/openapi.yaml` e implementado historial/filtro `?estado=` de recordatorios en backend (`75/75` verdes + E2E vivo H2) y Angular (`23/23` Karma + `tsc` + build, `odd-verifier PASS`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
+Estado: 2026-12-12 (`feat/openapi-recordatorios-historial` pusheada a `origin`, sobre `main` en `1c2c0d7`, PR #11 mergeado). Saneado `docs/openapi.yaml` e implementado historial/filtro `?estado=` de recordatorios en backend (`75/75` verdes + E2E vivo H2) y Angular (`23/23` Karma + `tsc` + build, `odd-verifier PASS`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
 
 ## Entorno requerido
 
