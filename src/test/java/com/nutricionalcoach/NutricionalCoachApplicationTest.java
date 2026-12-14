@@ -205,6 +205,36 @@ class NutricionalCoachApplicationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id").value(hasItem("rec-e2e-1")));
 
+        Recordatorio completedRecordatorio = new Recordatorio(
+                null,
+                pacienteId,
+                LocalDate.of(2026, 11, 1),
+                "REVISION_MENSUAL",
+                "COMPLETADO",
+                "Revisión completada"
+        );
+        completedRecordatorio.setId("rec-e2e-comp");
+        recordatorioRepository.save(completedRecordatorio);
+
+        mockMvc.perform(get("/api/v1/recordatorios").param("estado", "COMPLETADO")
+                        .header("Origin", FRONTEND_ORIGIN))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", FRONTEND_ORIGIN))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value("rec-e2e-comp"))
+                .andExpect(jsonPath("$[0].estado").value("COMPLETADO"));
+
+        mockMvc.perform(get("/api/v1/recordatorios").param("estado", "TODOS")
+                        .header("Origin", FRONTEND_ORIGIN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[*].id").value(hasItem("rec-e2e-1")))
+                .andExpect(jsonPath("$[*].id").value(hasItem("rec-e2e-comp")));
+
+        mockMvc.perform(get("/api/v1/recordatorios").param("estado", "INVALIDO")
+                        .header("Origin", FRONTEND_ORIGIN))
+                .andExpect(status().isBadRequest());
+
         // 7. Soft-delete del paciente (DELETE /api/v1/pacientes/{id})
         mockMvc.perform(delete("/api/v1/pacientes/" + pacienteId)
                         .header("Origin", FRONTEND_ORIGIN))

@@ -98,4 +98,28 @@ class RecordatorioServiceImplTest {
                 .isInstanceOf(IllegalArgumentException.class);
         verify(recordatorioRepository, never()).save(any());
     }
+
+    @Test
+    void listarRecordatorios_filtraPorPendienteCompletadoYTodos() {
+        Recordatorio pendiente = new Recordatorio("rec-p", "pac-1",
+                LocalDate.of(2026, 12, 1), "REVISION_MENSUAL", "PENDIENTE", null);
+        Recordatorio completado = new Recordatorio("rec-c", "pac-1",
+                LocalDate.of(2026, 11, 1), "REVISION_MENSUAL", "COMPLETADO", "Ok");
+
+        when(recordatorioRepository.findByEstado("PENDIENTE")).thenReturn(List.of(pendiente));
+        when(recordatorioRepository.findByEstado("COMPLETADO")).thenReturn(List.of(completado));
+        when(recordatorioRepository.findAll()).thenReturn(List.of(pendiente, completado));
+
+        assertThat(servicio.listarRecordatorios(null)).extracting(RecordatorioDTO::getId).containsExactly("rec-p");
+        assertThat(servicio.listarRecordatorios(" pendiente ")).extracting(RecordatorioDTO::getId).containsExactly("rec-p");
+        assertThat(servicio.listarRecordatorios("COMPLETADO")).extracting(RecordatorioDTO::getId).containsExactly("rec-c");
+        assertThat(servicio.listarRecordatorios("todos")).extracting(RecordatorioDTO::getId).containsExactly("rec-p", "rec-c");
+    }
+
+    @Test
+    void listarRecordatorios_estadoInvalido_lanzaExcepcion() {
+        assertThatThrownBy(() -> servicio.listarRecordatorios("ARCHIVADO"))
+                .isInstanceOf(IllegalArgumentException.class);
+        verifyNoInteractions(recordatorioRepository);
+    }
 }

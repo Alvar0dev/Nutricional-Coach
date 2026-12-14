@@ -155,33 +155,30 @@ paths:
 
   /api/v1/recordatorios:
     get:
-      summary: Listar recordatorios pendientes
-      operationId: listPendingReminders
+      summary: Listar recordatorios filtrables por estado
+      operationId: listReminders
       tags:
         - Recordatorios
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          description: Filtrar por estado (`PENDIENTE` por defecto, `COMPLETADO` o `TODOS`)
+          schema:
+            type: string
+            enum: [PENDIENTE, COMPLETADO, TODOS]
+            default: PENDIENTE
       responses:
         "200":
-          description: Lista de recordatorios pendientes
+          description: Lista de recordatorios filtrada por estado
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/RecordatorioDTO"
-    get:
-      summary: Listar todos los recordatorios
-      operationId: listAllReminders
-      tags:
-        - Recordatorios
-      responses:
-        "200":
-          description: Lista de todos los recordatorios
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/RecordatorioDTO"
+        "400":
+          description: Parámetro estado inválido (permitidos PENDIENTE, COMPLETADO, TODOS)
 
   /api/v1/recordatorios/{id}:
     patch:
@@ -246,6 +243,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/RevisionDTO"
+
+  /api/v1/revisiones/{id}:
     get:
       summary: Obtener revisión por ID
       operationId: getReviewById

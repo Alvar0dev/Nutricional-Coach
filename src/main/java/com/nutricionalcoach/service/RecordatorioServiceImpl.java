@@ -9,12 +9,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
  * Implementación del servicio de recordatorios.
- * Lista los recordatorios pendientes (estado PENDIENTE), actualiza el
+ * Lista los recordatorios filtrables por estado (PENDIENTE por defecto), actualiza el
  * feedback del paciente y programa alertas mensuales automáticas.
  */
 @Service
@@ -23,6 +24,7 @@ public class RecordatorioServiceImpl implements RecordatorioService {
     private static final String TIPO_REVISION_MENSUAL = "REVISION_MENSUAL";
     private static final String ESTADO_PENDIENTE = "PENDIENTE";
     private static final String ESTADO_COMPLETADO = "COMPLETADO";
+    private static final String ESTADO_TODOS = "TODOS";
 
     private final RecordatorioRepository recordatorioRepository;
 
@@ -33,7 +35,22 @@ public class RecordatorioServiceImpl implements RecordatorioService {
     @Override
     @Transactional(readOnly = true)
     public List<RecordatorioDTO> listarRecordatoriosPendientes() {
-        return recordatorioRepository.findByEstado(ESTADO_PENDIENTE).stream()
+        return listarRecordatorios(ESTADO_PENDIENTE);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RecordatorioDTO> listarRecordatorios(String estado) {
+        String filtro = (estado == null || estado.isBlank())
+                ? ESTADO_PENDIENTE
+                : estado.trim().toUpperCase(Locale.ROOT);
+        List<Recordatorio> resultados = switch (filtro) {
+            case ESTADO_PENDIENTE -> recordatorioRepository.findByEstado(ESTADO_PENDIENTE);
+            case ESTADO_COMPLETADO -> recordatorioRepository.findByEstado(ESTADO_COMPLETADO);
+            case ESTADO_TODOS -> recordatorioRepository.findAll();
+            default -> throw new IllegalArgumentException("Estado de recordatorio inválido: " + estado);
+        };
+        return resultados.stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
     }

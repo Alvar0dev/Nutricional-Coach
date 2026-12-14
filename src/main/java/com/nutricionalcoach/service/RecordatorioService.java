@@ -22,6 +22,15 @@ public interface RecordatorioService {
     List<RecordatorioDTO> listarRecordatoriosPendientes();
 
     /**
+     * Lista los recordatorios filtrados por estado ({@code PENDIENTE}, {@code COMPLETADO}
+     * o {@code TODOS}; si es nulo o blanco usa {@code PENDIENTE}).
+     *
+     * @param estado filtro opcional de estado
+     * @return lista filtrada de RecordatorioDTO
+     */
+    List<RecordatorioDTO> listarRecordatorios(String estado);
+
+    /**
      * Actualiza el feedback del paciente de un recordatorio existente.
      *
      * @param id UUID del recordatorio

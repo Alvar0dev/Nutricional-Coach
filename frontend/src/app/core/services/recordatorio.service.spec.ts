@@ -37,6 +37,26 @@ describe('RecordatorioService (S10, S11)', () => {
     req.flush(lista, { status: 200, statusText: 'OK' });
   });
 
+  it('listar(estado) envía GET /recordatorios?estado=COMPLETADO o TODOS', () => {
+    const completados: RecordatorioDTO[] = [
+      { id: 'rec-2', pacienteId: 'p-1', estado: 'COMPLETADO', tipo: 'REVISION_MENSUAL' }
+    ];
+
+    service.listar('COMPLETADO').subscribe((res) => {
+      expect(res).toEqual(completados);
+    });
+    const reqComp = httpMock.expectOne((r) => r.url === baseUrl && r.params.get('estado') === 'COMPLETADO');
+    expect(reqComp.request.method).toBe('GET');
+    reqComp.flush(completados);
+
+    service.listar('TODOS').subscribe((res) => {
+      expect(res).toEqual(completados);
+    });
+    const reqTodos = httpMock.expectOne((r) => r.url === baseUrl && r.params.get('estado') === 'TODOS');
+    expect(reqTodos.request.method).toBe('GET');
+    reqTodos.flush(completados);
+  });
+
   it('S11: actualizarFeedback() envía PATCH /recordatorios/{id} y maneja 200 y 404', () => {
     const actualizado: RecordatorioDTO = {
       id: 'rec-1',

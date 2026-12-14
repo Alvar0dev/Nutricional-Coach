@@ -1,3 +1,38 @@
+.filtros {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.filtros button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #334155;
+}
+
+.filtros button.activo {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+  font-weight: 600;
+}
+
+.estado-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.estado-badge.completado {
+  background: #dcfce7;
+  color: #166534;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
