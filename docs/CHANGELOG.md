@@ -1154,5 +1154,49 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: item 3` (modificación compartida de `GET /api/v1/recordatorios` y `RecordatorioService` consumidos por pruebas E2E y Angular, más reordenación de paths OpenAPI); mitigado con validación estricta SnakeYAML, `75/75` backend, `23/23` frontend + build, prueba viva H2 y `odd-verifier` (`PASS`).
 
+---
+
+# Día 38 — 2026-12-14 — PR #12 en main + TODO 4 (T1 y T2 en feat/pdf-enriquecido-s3): Tracking ODD y RevisionPdfGenerator (OpenPDF PdfPTable)
+
+## Cambios realizados
+- **Merge de PR #12 y sincronización de `main`:**
+  - Publicado y mergeado **PR #12** (`feat/openapi-recordatorios-historial` -> `main`, commit `5865d60`).
+  - Sincronizada `main` con fast-forward (`git pull --ff-only`), eliminada la rama `feat/openapi-recordatorios-historial` en local (`-d`) y en `origin` (`--delete` + `git fetch --prune`), y verificada la suite backend completa en `main`: `75/75` verdes (`mvn21.cmd test`, `BUILD SUCCESS` en `13.477 s`).
+- **T1 (`b183eb0`, `a4472ba`) — Plan y tracking ODD de TODO 4 (`feat/pdf-enriquecido-s3`):**
+  - Creada la rama `feat/pdf-enriquecido-s3` a partir de `main` (`5865d60`).
+  - Creado `odd/tasks/pdf-enriquecido-s3.md` con 4 tareas (`T1`–`T4`) y su espejo persistente en Engram `#495` (`odd/pdf-enriquecido-s3/tasks`).
+  - Actualizado el logbook (`a4472ba`) marcando `T1` (`b183eb0`, `Hecho`), `T2` (`e2a7ec8`, `Hecho`, `Risk: none`) y `L3`.
+- **T2 (`e2a7ec8`) — Generador PDF enriquecido (`OpenPDF 1.3.27` `PdfPTable`) con TDD (`RED -> GREEN`):**
+  - Creado `src/test/java/com/nutricionalcoach/service/RevisionPdfGeneratorTest.java` (`3` tests unitarios usando `PdfReader` y `PdfTextExtractor` sobre los bytes generados).
+  - Creado `src/main/java/com/nutricionalcoach/service/RevisionPdfGenerator.java` (`@Component`) con layout estructurado en `PdfPTable`, `PdfPCell`, `FontFactory` y `PageSize`, formato numérico determinista en `Locale.US` y utilidades defensivas (`formatText`, `joinNonBlank`, `formatDate`, `formatNumber`) con fallback `"-"` cuando faltan `paciente`, mediciones o bloques de texto.
+  - Cero dependencias nuevas en `pom.xml`.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Evitar conflictos de ramas y documentación antes de arrancar TODO 4**
+   - **Problema:** Al iniciar la jornada seguía abierta y sin mergear la rama `feat/openapi-recordatorios-historial` (pendiente de **PR #12**), por lo que crear `feat/pdf-enriquecido-s3` desde `main` o desde esa rama sin cerrarla habría mezclado cambios de historial/OpenAPI o provocado conflictos en la documentación compartida (`TODO.md`, `plan.md`, `CHANGELOG.md`).
+   - **Solución:** Confirmación previa con el usuario para ejecutar primero **PR #12** (`5865d60`), limpiar la rama local/remota, verificar `75/75` en `main` y recién ahí abrir `feat/pdf-enriquecido-s3` sobre una historia lineal limpia.
+   - **Por qué:** Aislar cada feature en una rama derivada de `main` ya verificada evita conflictos de merge en archivos transversales de cierre.
+
+2. **Verificación exacta de la API de `openpdf-1.3.27.jar` y formato numérico independiente del locale**
+   - **Problema:** La librería instalada (`openpdf-1.3.27.jar`) presenta particularidades de firmas frente a otras versiones de OpenPDF/iText, y además un sistema operativo en locale español formatea `double` con coma decimal en lugar de punto.
+   - **Solución:** Se inspeccionaron las clases compiladas con `javap` (`PdfPTable`, `PdfPCell`, `PdfReader`, `PdfTextExtractor`, `FontFactory`, `PageSize`) antes de escribir el código; se forzó `Locale.US` en formateos (`"%.2f"` y deltas con signo `"+0.90"` / `"-2.20"`) y se centralizó el renderizado nulo en `formatText`/`joinNonBlank`/`formatDate`/`formatNumber` con fallback `"-"`.
+   - **Por qué:** Mantener el formato numérico homogéneo respecto al JSON del backend y Angular evita discrepancias visuales/documentales y garantiza que el PDF siga generándose aunque la revisión no tenga medición biométrica previa o datos opcionales.
+
+3. **Aislar `T2` como unidad puramente aditiva antes del cableado con riesgo compartido (`T3`)**
+   - **Problema:** `RevisionServiceImpl.generarPdfRevision` actualmente está anotado con `@Transactional(readOnly = true)`, no persiste `pdfUrl` y convive con pruebas existentes que usan el constructor de `2` argumentos (`PdfStorageServiceTest` / tests de `RevisionServiceImpl`). Modificarlo directamente junto con el layout habría mezclado diseño PDF con cambios de contrato interno.
+   - **Solución:** Se dividió el trabajo manteniendo `T2` estrictamente aditivo (`RevisionPdfGenerator` + `RevisionPdfGeneratorTest`, `Risk: none`) y dejando intacto `RevisionServiceImpl` para abordarlo de forma dedicada en **T3** (`Risk: item 3`).
+   - **Por qué:** Permite validar la maquetación y la extracción real con `PdfReader` de forma aislada antes de tocar la transaccionalidad, la persistencia de `pdfUrl` y el cacheo S3.
+
+## Por qué se ha construido así
+- **Opción A (`OpenPDF 1.3.27` `PdfPTable`) frente a añadir Thymeleaf + motor HTML/CSS:** Mantiene `pom.xml` intacto (sin introducir `spring-boot-starter-thymeleaf`, `Risk: item 5`), evita problemas de fuentes o renderizado CSS en contenedor Docker y habilita pruebas rápidas byte a byte con `PdfReader` + `PdfTextExtractor` sin dependencias externas.
+- **Trazabilidad ODD por commits atómicos:** Separar tracking (`b183eb0`), implementación TDD (`e2a7ec8`) y actualización de logbook (`a4472ba`) facilita revisar y revertir cada pieza de forma independiente.
+
+## Verificación
+- En `main` tras merge de **PR #12** (`5865d60`): `C:\Users\alvar\bin\mvn21.cmd test` -> `75/75` verdes (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `13.477 s`).
+- En `feat/pdf-enriquecido-s3` tras `T1` + `T2` (`a4472ba`): `C:\Users\alvar\bin\mvn21.cmd test` -> `78/78` verdes (`75` existentes + `3` nuevos en `RevisionPdfGeneratorTest`, `Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `7.775 s`).
+
+## Riesgo
+`Risk: none` para `T1` y `T2` (implementación puramente aditiva en `RevisionPdfGenerator`, sin cambios en contratos ni código compartido existente). La siguiente tarea pendiente (**T3**, mañana) sí conlleva `Risk: item 3` por modificar `RevisionServiceImpl.generarPdfRevision` (`readOnly = true` -> persistencia `pdfUrl` y compatibilidad de constructores en tests).
+
 
 

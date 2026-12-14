@@ -3,11 +3,11 @@
 ## Objetivo
 Único archivo de definición de estado base ODD del proyecto y punto de partida para nuevas sesiones.
 
-Branch: `feat/openapi-recordatorios-historial` (pusheada a `origin`, sobre `main` en `1c2c0d7`, PR #11 mergeado)
+Branch: `feat/pdf-enriquecido-s3` (pusheada a `origin`, sobre `main` en `5865d60`, PR #12 mergeado)
 Delivery strategy: `ask-on-risk` (default)
 Test runner:
-- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`75/75` verdes verificados en Día 37 + E2E vivo H2 + `odd-verifier` `PASS`)
-- Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` en `frontend/` (`23/23` verdes + `tsc` + `npm run build` verificados en Día 37)
+- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`78/78` verdes tras `T1`+`T2` en `feat/pdf-enriquecido-s3`; `75/75` en `main` tras PR #12)
+- Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` en `frontend/` (`23/23` verdes + `tsc` + `npm run build` verificados en PR #12)
 - Subproyecto independiente: `./gradlew test` en `spring-petclinic/` (no tocar sin permiso)
 
 ## Specs (invariantes)
@@ -33,8 +33,9 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | Edición de paciente (`PUT /api/v1/pacientes/{id}`, TODO 3a/3b) | OpenAPI + Spring Boot (`61/61` + E2E vivo) + Angular (`PacienteFormComponent`, `PacientesEditarComponent`, `20/20`) + `odd-verifier` `PASS` | done | PR #9 (`cb5f796`) |
 | Deltas automáticos + recordatorio mensual (`TODO 3c` / PR #10 + higiene) | `RevisionServiceImpl` (deltas en servidor + `400`), `RecordatorioService.programarSeguimientoMensual` (`69/69` + E2E vivo H2) + `odd-verifier` `PASS`; borradas local/remoto `feat/update-paciente` y `feat/revision-deltas-recordatorio` (solo queda `main`) | done | PR #10 (`b41fadc`, `16cf93e`) |
 | Endurecimiento Revisiones/Recordatorios (`TODO 2` / PR #11) | Protección de alertas futuras ante revisiones retroactivas (`RecordatorioServiceImpl`), rechazo `400` ante mismatch `body.pacienteId` vs `{id}` (`RevisionController`), y `+4` unit tests (`73/73` + `odd-verifier` `PASS`) | done | PR #11 (`1c2c0d7`) |
-| Saneamiento `openapi.yaml` + Historial Recordatorios (`TODO 3`) | Cero claves `get:` duplicadas (`SnakeYAML` estricto `9` paths), `/api/v1/revisiones/{id}`, `?estado=PENDIENTE\|COMPLETADO\|TODOS` en backend (`75/75` + E2E vivo) y Angular (`RecordatoriosListComponent`, `23/23` + build) + `odd-verifier` `PASS` | done | `feat/openapi-recordatorios-historial` (`7fbc9e7`, `5fbce2c`, `fdcf55e`) |
-| Próximos pasos | **Mañana (PR #12 + TODO 4):** abrir/mergear PR #12 (`feat/openapi-recordatorios-historial` → `main`) y ejecutar TODO 4 (`odd/tasks/pdf-enriquecido-s3.md`: PDF enriquecido + persistencia `pdfUrl` + S3 en `aws-emulator`) | pending | `plan.md`, `TODO.md`, `todo` |
+| Saneamiento `openapi.yaml` + Historial Recordatorios (`TODO 3` / `PR #12`) | Cero claves `get:` duplicadas (`SnakeYAML` estricto `9` paths), `/api/v1/revisiones/{id}`, `?estado=PENDIENTE\|COMPLETADO\|TODOS` en backend (`75/75` + E2E vivo) y Angular (`RecordatoriosListComponent`, `23/23` + build) + `odd-verifier` `PASS` | done | **PR #12** mergeado en `main` (`5865d60`), rama limpia local/remoto |
+| PDF enriquecido + S3 — `T1` y `T2` (`TODO 4` parcial) | Tracking ODD (`odd/tasks/pdf-enriquecido-s3.md` + espejo Engram `#495`) y `RevisionPdfGenerator` (`OpenPDF 1.3.27` `PdfPTable`, `Locale.US`, fallbacks `"-"`, `0` nuevas deps) + `RevisionPdfGeneratorTest` (`3/3`, total `78/78`, `Risk: none`) | done | `feat/pdf-enriquecido-s3` (`b183eb0`, `e2a7ec8`, `a4472ba`) |
+| Próximos pasos | **Mañana (`T3` y `T4` de `odd/tasks/pdf-enriquecido-s3.md` -> `PR #13`):** cablear `RevisionPdfGenerator` en `RevisionServiceImpl`, quitar `@Transactional(readOnly = true)` para persistir `pdfUrl` + cacheo/subida S3 (`odd-verifier`, `Risk: item 3`), verificar en vivo contra `aws-emulator` (`127.0.0.1:9297`) y cerrar `PR #13` | pending | `odd/tasks/pdf-enriquecido-s3.md`, `plan.md`, `TODO.md`, `todo` |
 
 ## Log
 
@@ -54,3 +55,4 @@ L13: [asistente] 2026-12-07 (cierre TODO 3c): Documentadas en `docs/CHANGELOG.md
 L14: [asistente] 2026-12-10 (TODO 1 en `main`): Renovada sesión `gh` como `Alvar0dev`, mergeado PR #10 (`feat/revision-deltas-recordatorio` → `main`, `b41fadc`), sincronizada `main` local (`69/69` verdes), eliminadas con `-d` y `git push origin --delete` + `--prune` las ramas ya fusionadas (`feat/update-paciente`, `feat/revision-deltas-recordatorio`, quedando solo `main` y `origin/main`), y documentado el cierre con dificultades, porqué y plan `TODO 2–4` para mañana.
 L15: [asistente] 2026-12-11 (TODO 2 en `fix/revision-recordatorio-edge-cases`): Protegidos recordatorios mensuales futuros ante revisiones retroactivas en `RecordatorioServiceImpl`, validado `pacienteId` path/body (`400`) en `RevisionController`, añadidos `+4` tests (`73/73` verdes, `odd-verifier` `PASS`), documentadas dificultades/porqué y pusheada la rama a `origin` lista para PR #11 mañana.
 L16: [asistente] 2026-12-12 (PR #11 + TODO 3 en `feat/openapi-recordatorios-historial`): Mergeado PR #11 (`1c2c0d7`), sincronizada `main` (`73/73`) y eliminada la rama; saneadas las claves `get:` duplicadas en `docs/openapi.yaml` (`9` paths estrictos) e implementado `?estado=PENDIENTE|COMPLETADO|TODOS` en `RecordatorioServiceImpl`/`RecordatorioController` (`75/75` + E2E vivo H2) y Angular (`RecordatoriosListComponent`, `23/23` + `tsc` + `npm run build`), con dictamen `PASS` de `odd-verifier`, cierre de dificultades/porqué y push a `origin` listo para PR #12 mañana.
+L17: [asistente] 2026-12-14 (PR #12 + TODO 4 T1/T2 en `feat/pdf-enriquecido-s3`): Mergeado PR #12 (`5865d60`), sincronizada `main` (`75/75`) y limpiada `feat/openapi-recordatorios-historial`; creada `feat/pdf-enriquecido-s3` con `T1` (`odd/tasks/pdf-enriquecido-s3.md` + espejo Engram `#495`, `b183eb0`) y `T2` (`RevisionPdfGenerator` con OpenPDF `PdfPTable` + `Locale.US` + `RevisionPdfGeneratorTest` `3/3`, total `78/78` verdes, `Risk: none`, `e2a7ec8`, `a4472ba`), documentado y pusheado a `origin` listo mañana para `T3` (cableado `RevisionServiceImpl` + `pdfUrl`), `T4` (`aws-emulator`) y `PR #13`.
