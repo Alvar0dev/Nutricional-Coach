@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-14 (`feat/pdf-enriquecido-s3` pusheada a `origin`, sobre `main` en `5865d60`, PR #12 mergeado). Mergeado PR #12 (`5865d60`, `75/75` en `main`) y completados `T1` (tracking ODD `odd/tasks/pdf-enriquecido-s3.md` + espejo Engram `#495`) y `T2` (`RevisionPdfGenerator` con OpenPDF `PdfPTable` + `RevisionPdfGeneratorTest`, `78/78` verdes en backend); listo mañana para `T3` (cableado `RevisionServiceImpl` + `pdfUrl`), `T4` (`aws-emulator` `127.0.0.1:9297`) y `PR #13`.
+Estado: 2026-12-15 (`feat/pdf-enriquecido-s3` pusheada a `origin`, sobre `main` en `5865d60`, PR #12 mergeado). Completados `T1` (`b183eb0`), `T2` (`RevisionPdfGenerator` OpenPDF `PdfPTable`, `e2a7ec8`) y `T3` (cableado en `RevisionServiceImpl` con `PacienteRepository` + `@Transactional` + `save(pdfUrl)` + `odd-verifier` `PASS`, `449a7e7`, `299cfe3`, `84/84` verdes en backend); listo mañana para `T4` (`aws-emulator` `127.0.0.1:9297`) y **PR #13**.
 
 ## Entorno requerido
 
@@ -57,7 +57,7 @@ npm start
 ### Suite de tests
 
 ```bash
-# Backend — suite completa (78/78 verdes en feat/pdf-enriquecido-s3; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
+# Backend — suite completa (84/84 verdes en feat/pdf-enriquecido-s3; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
 # Frontend — suite completa en ChromeHeadless (23/23 verdes)

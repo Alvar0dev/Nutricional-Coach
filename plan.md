@@ -5,12 +5,12 @@
 
 ---
 
-## 1. Estado base (verificado 2026-12-14 en `feat/pdf-enriquecido-s3`)
+## 1. Estado base (verificado 2026-12-15 en `feat/pdf-enriquecido-s3`)
 
 - **Rama actual:** `feat/pdf-enriquecido-s3` (pusheada a `origin`, sobre `main` en `5865d60` tras **PR #12**).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` `1.0.918` en Docker `127.0.0.1:9297`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
-  - Backend: Java 21 con `78/78` tests verificados en `feat/pdf-enriquecido-s3` (`T1` + `T2`; JAR `target/nutricional-coach-1.0.0-SNAPSHOT.jar` de builds previos, pendiente de regenerar tras `T3`/`T4`).
+  - Backend: Java 21 con `84/84` tests verificados en `feat/pdf-enriquecido-s3` (`T1`–`T3` + `odd-verifier` `PASS`; JAR `target/nutricional-coach-1.0.0-SNAPSHOT.jar` de builds previos, pendiente de regenerar tras `T4`).
   - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md` (`"Entorno AWS Local"`).
   - Frontend Angular 18: `frontend/dist/frontend/browser/` (`API_BASE_URL = '/api/v1'`, `23/23` tests Karma verdes + `tsc` + `npm run build` verificados en **PR #12**).
 - **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
@@ -22,7 +22,7 @@
 - **TODO 3c — Deltas automáticos en servidor + recordatorio mensual idempotente: COMPLETADO Y MERGEADO EN `main` (`PR #10`, `b41fadc`, `69/69`, E2E vivo H2, `odd-verifier` `PASS`).**
 - **TODO 2 — Endurecimiento de Revisiones/Recordatorios: COMPLETADO Y MERGEADO EN `main` (`PR #11`, `1c2c0d7`, `73/73`, `odd-verifier` `PASS`).**
 - **PR #12 (`feat/openapi-recordatorios-historial` -> `main`): MERGEADO (`5865d60`), `main` sincronizada (`75/75`) y rama eliminada local y remotamente.**
-- **TODO 4 (`odd/tasks/pdf-enriquecido-s3.md`) — `T1` y `T2` (`feat/pdf-enriquecido-s3`): COMPLETADOS Y PUSHEADOS A `origin` (`b183eb0`, `e2a7ec8`, `a4472ba`, `78/78` backend verdes, `Risk: none`).**
+- **TODO 4 (`odd/tasks/pdf-enriquecido-s3.md`) — `T1`, `T2` y `T3` (`feat/pdf-enriquecido-s3`): COMPLETADOS Y PUSHEADOS A `origin` (`b183eb0`, `e2a7ec8`, `a4472ba`, `60da47f`, `449a7e7`, `299cfe3`, `84/84` backend verdes + `odd-verifier` `PASS`, `Risk: item 3`).**
 
 > **Nota operativa al iniciar cualquier nueva sesión:** `docker_engine` queda detenido tras reinicios; abre Docker Desktop, ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
@@ -45,9 +45,9 @@
 
 ---
 
-### Próximos pasos sugeridos para continuar mañana (TODO 4 `T3` + `T4` -> PR #13)
-1. **TODO 4 — `T3` (Cableado `RevisionServiceImpl` + persistencia `pdfUrl`, `Risk: item 3`):** inyectar `RevisionPdfGenerator` en `RevisionServiceImpl.generarPdfRevision`, quitar `@Transactional(readOnly = true)` para persistir `pdfUrl` en BD manteniendo compatibilidad de tests/constructores existentes (`PdfStorageServiceTest`, cacheo cuando `pdfUrl` ya existe) y verificar con `odd-verifier`.
-2. **TODO 4 — `T4` + PR #13 (Validación S3 en `aws-emulator` + cierre):** levantar Docker Desktop + `. .\scripts\init-aws-local.ps1`, ejecutar backend con `--spring.profiles.active=local,aws-emulator` para validar la subida real S3 y la persistencia de `pdfUrl`, abrir y mergear **PR #13** (`feat/pdf-enriquecido-s3` -> `main`), sincronizar `main`, limpiar la rama y cerrar/archivar `odd/tasks/pdf-enriquecido-s3.md`.
+### Próximos pasos sugeridos para continuar mañana (TODO 4 `T4` -> PR #13)
+1. **TODO 4 — `T4` (Validación viva OpenPDF + S3 + `pdfUrl` en `aws-emulator`, `S4`):** abrir Docker Desktop, ejecutar `. .\scripts\init-aws-local.ps1`, arrancar backend con `--spring.profiles.active=local,aws-emulator`, probar descarga de PDF enriquecido (`rev-demo-1` y nueva revisión), confirmar subida real S3 en `https://127.0.0.1:9297`, verificar `pdfUrl` (`s3://nutricional-coach-pdfs/...`) persistida en BD y comprobar segunda descarga servida desde caché S3.
+2. **Cierre ODD + **PR #13**:** verificar backend (`84/84`) + frontend (`23/23` + build) y empaquetado JAR si aplica, archivar `odd/tasks/pdf-enriquecido-s3.md` en `odd/tasks/archive/`, abrir y mergear **PR #13** (`feat/pdf-enriquecido-s3` -> `main`), sincronizar `main` y eliminar la rama local y remota.
 
 ---
 

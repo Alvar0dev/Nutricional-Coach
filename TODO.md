@@ -95,15 +95,15 @@
 - [x] **4c. (Plan TODO 3 — 2026-12-12, `feat/openapi-recordatorios-historial`):** Saneadas claves `get:` duplicadas en `docs/openapi.yaml` (`SnakeYAML` estricto `9` paths), separado `/api/v1/revisiones/{id}`, e implementado `GET /api/v1/recordatorios?estado=PENDIENTE|COMPLETADO|TODOS` (default `PENDIENTE`, `400` si inválido) en backend (`75/75` + E2E vivo H2) y Angular (`RecordatoriosListComponent`, `23/23` + `tsc` + `npm run build`), con `odd-verifier` `PASS` (rama pusheada a `origin`).
 - [x] **4d. (Plan PR #12 — 2026-12-14):** Publicado y mergeado **PR #12** (`feat/openapi-recordatorios-historial` → `main`, commit `5865d60`), sincronizada `main` (`75/75` verdes) y eliminada la rama en local y en `origin`.
 - [x] **4e. (Plan TODO 4 T1 y T2 — 2026-12-14, `feat/pdf-enriquecido-s3`):** Creado `odd/tasks/pdf-enriquecido-s3.md` (`b183eb0`, `a4472ba` + espejo Engram `#495`) e implementado `RevisionPdfGenerator` con `OpenPDF 1.3.27` `PdfPTable` (`Locale.US`, fallbacks `"-"`, `0` nuevas deps) + `RevisionPdfGeneratorTest` (`e2a7ec8`, `78/78` verdes, `Risk: none`).
-- [ ] **4f. (Plan TODO 4 T3 — mañana):** Cablear `RevisionPdfGenerator` en `RevisionServiceImpl.generarPdfRevision`, quitar `@Transactional(readOnly = true)` para persistir `pdfUrl` en BD respetando el cacheo cuando ya existe URL, mantener compatibilidad con tests existentes y validar con `odd-verifier` (`Risk: item 3`).
-- [ ] **4g. (Plan TODO 4 T4 + PR #13 — mañana):** Validar subida/persistencia S3 en vivo contra `aws-emulator` (`127.0.0.1:9297` con Docker Desktop + `. .\scripts\init-aws-local.ps1` + perfil `local,aws-emulator`), abrir y mergear **PR #13** (`feat/pdf-enriquecido-s3` -> `main`), limpiar rama y cerrar `odd/tasks/pdf-enriquecido-s3.md`.
+- [x] **4f. (Plan TODO 4 T3 — 2026-12-15, `feat/pdf-enriquecido-s3`):** Cableado `RevisionPdfGenerator` y `PacienteRepository` en `RevisionServiceImpl.generarPdfRevision` (`1/2/4/6-arg` compatibles), quitado `@Transactional(readOnly = true)` pasando a `@Transactional` para persistir `pdfUrl` vía `revisionRepository.save(revision)` respetando caché hit, verificados `RED -> GREEN`, `odd-verifier` **`PASS`** (`Risk: item 3`, `S1`–`S3` `met`) y suite completa **`84/84`** verdes (`449a7e7`, `299cfe3`).
+- [ ] **4g. (Plan TODO 4 T4 + PR #13 — mañana):** Validar subida/persistencia S3 (`s3://nutricional-coach-pdfs/...`) y descarga desde caché en vivo contra `aws-emulator` (`127.0.0.1:9297` con Docker Desktop + `. .\scripts\init-aws-local.ps1` + perfil `local,aws-emulator`), archivar `odd/tasks/pdf-enriquecido-s3.md`, abrir y mergear **PR #13** (`feat/pdf-enriquecido-s3` -> `main`) y limpiar la rama.
 - *(Descartado por decisión del usuario: despliegue real en AWS Free Tier — Parte 2 de `aws Tutorial.md` queda solo como referencia opcional).*
 
 ## Comandos clave (terminal integrada de VS Code)
 ```
 # Backend
 mvn21.cmd clean compile   # compilar
-mvn21.cmd test            # tests (78/78 verdes en feat/pdf-enriquecido-s3; aislados de AWS_*)
+mvn21.cmd test            # tests (84/84 verdes en feat/pdf-enriquecido-s3; aislados de AWS_*)
 mvn21.cmd spring-boot:run # ejecutar backend en http://localhost:8080
 mvn21.cmd spring-boot:run -Dspring-boot.run.profiles=local # ejecutar backend con datos semilla de demo
 mvn21.cmd spring-boot:run "-Dspring-boot.run.profiles=local,aws-emulator" # con S3 local en https://127.0.0.1:9297

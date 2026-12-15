@@ -33,7 +33,7 @@ Plataforma cloud de nutrición deportiva y biometría. Flujo: alta paciente → 
   - `src/main/java/com/nutricionalcoach/controller/MedicionBiometricaController.java`
   - `src/main/java/com/nutricionalcoach/controller/RevisionController.java`
   - `src/main/java/com/nutricionalcoach/controller/RecordatorioController.java`
-- **Almacenamiento y generación PDF:** `PdfStorageService.java`, `LocalPdfStorageService.java`, `S3PdfStorageService.java` (`S3Client` AWS SDK v2) inyectados en `RevisionServiceImpl.java`; además `RevisionPdfGenerator.java` (componente OpenPDF `1.3.27` `PdfPTable` creado en `T2`, pendiente de cableado en `RevisionServiceImpl` en `T3`).
+- **Almacenamiento y generación PDF:** `PdfStorageService.java`, `LocalPdfStorageService.java`, `S3PdfStorageService.java` (`S3Client` AWS SDK v2) y `RevisionPdfGenerator.java` (componente OpenPDF `1.3.27` `PdfPTable`) inyectados en `RevisionServiceImpl.java` (`@Transactional`, con persistencia de `pdfUrl`).
 - **Frontend SPA:** `frontend/src/app/core/api.config.ts` (`API_BASE_URL = '/api/v1'`) y build estático en `frontend/dist/frontend/browser/`
 
 ## Contratos clave (rutas/firmas representativas)
@@ -69,8 +69,8 @@ Client (Angular :4200 en dev / Nginx :80 en prod)
 - **Separación lógica-interfaz:** ver `docs/constitution.md` §2, `AGENTS.md`.
 - **Testing obligatorio:** ver `docs/constitution.md` §4 y `DEV_RUNBOOK.md`.
 
-## Estado actual (2026-12-14)
+## Estado actual (2026-12-15)
 - **Rama activa:** `feat/pdf-enriquecido-s3` (pusheada a `origin`, sobre `main` en `5865d60` tras PR #1–#12 mergeados).
-- **MVP + AWS Emulator + Update Paciente + Auto-Deltas/Recordatorios + Hardening + OpenAPI/Historial + PDF Enriquecido (`T1`–`T2`):** `78/78` tests backend verdes (`mvn21.cmd test`) + `23/23` tests frontend Angular 18 verdes (`tsc`, Karma `ChromeHeadless` y `npm run build`).
+- **MVP + AWS Emulator + Update Paciente + Auto-Deltas/Recordatorios + Hardening + OpenAPI/Historial + PDF Enriquecido (`T1`–`T3`):** `84/84` tests backend verdes (`mvn21.cmd test` + E2E H2 + `odd-verifier` `PASS`) + `23/23` tests frontend Angular 18 verdes (`tsc`, Karma `ChromeHeadless` y `npm run build` verificados en PR #12).
 - **Emulador AWS Local (100 % aislado):** Integrado `aws/aws-emulator` (`1.0.918`) en `https://127.0.0.1:9297` (`Account 000000000000`, `scripts/init-aws-local.ps1`/`.sh`, `application-aws-emulator.properties`, `S3ClientConfig` con `truststore.p12` y `emulator_credentials`) con prueba viva S3 + OpenPDF; además se conserva el laboratorio Compose `C:\lab-aws-nutricional\` (PostgreSQL 16 + Nginx + LocalStack `4.14.0`). Despliegue en AWS Free Tier descartado por decisión del usuario.
-- **Próximos pasos:** ver `odd/tasks/pdf-enriquecido-s3.md`, `plan.md` y `TODO.md` (**Mañana**: ejecutar `T3` — cablear `RevisionPdfGenerator` en `RevisionServiceImpl`, persistir `pdfUrl` sin `readOnly = true`, `odd-verifier` — y `T4` — prueba viva S3 en `aws-emulator` y **PR #13**).
+- **Próximos pasos:** ver `odd/tasks/pdf-enriquecido-s3.md`, `plan.md` y `TODO.md` (**Mañana**: ejecutar `T4` — prueba viva OpenPDF + subida/caché S3 y persistencia `pdfUrl` en `aws-emulator` con perfil `local,aws-emulator` — archivar tracking y abrir/mergear **PR #13**).

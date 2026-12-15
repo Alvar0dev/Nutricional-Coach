@@ -1198,5 +1198,54 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: none` para `T1` y `T2` (implementación puramente aditiva en `RevisionPdfGenerator`, sin cambios en contratos ni código compartido existente). La siguiente tarea pendiente (**T3**, mañana) sí conlleva `Risk: item 3` por modificar `RevisionServiceImpl.generarPdfRevision` (`readOnly = true` -> persistencia `pdfUrl` y compatibilidad de constructores en tests).
 
+---
+
+# Día 39 — 2026-12-15 — TODO 4 T3 en `feat/pdf-enriquecido-s3`: Cableado de `RevisionServiceImpl`, persistencia real `pdfUrl` y verificación `odd-verifier`
+
+## Cambios realizados
+- **T3 (`449a7e7`) — Cableado de PDF enriquecido y persistencia transaccional en `RevisionServiceImpl`:**
+  - Actualizado `src/main/java/com/nutricionalcoach/service/RevisionServiceImpl.java`:
+    - Inyectados `PacienteRepository` y `RevisionPdfGenerator` en el constructor `@Autowired` de 6 argumentos, preservando retrocompatibilidad con los constructores legados (`1-arg`, `2-arg`, `4-arg`) con fallbacks nulos seguros (`LocalPdfStorageService`, `new RevisionPdfGenerator()`).
+    - Reemplazada la maquetación OpenPDF inline (`Document`/`Paragraph`/`PdfWriter`/`ByteArrayOutputStream`) delegando en `revisionPdfGenerator.generate(revision, paciente, anterior, actual)` con resolución defensiva de paciente y mediciones (`resolvePaciente`, `resolveMedicion` -> `.orElse(null)`).
+    - Cambiado `@Transactional(readOnly = true)` a `@Transactional` en `generarPdfRevision(String id)`, conservando retorno temprano en caché (`pdfStorageService.loadPdf(id).isPresent()`) y persistiendo `pdfUrl` mediante `revisionRepository.save(revision)` cuando `storePdf` devuelve una URL no vacía distinta de la actual (`!Objects.equals(revision.getPdfUrl(), pdfUrl)`).
+  - Ampliados `src/test/java/com/nutricionalcoach/service/RevisionServiceImplTest.java` y `src/test/java/com/nutricionalcoach/NutricionalCoachApplicationTest.java` siguiendo TDD (`RED -> GREEN`), cubriendo: extracción real de texto (`PdfReader`/`PdfTextExtractor`) en unidad y E2E H2, persistencia de `pdfUrl` en BD, caché hit sin re-guardar ni re-subir, constructores `1/2/4-arg`, upgrade `/api/v1/...` -> `s3://...`, referencias nulas/inexistentes/paciente soft-deleted y guarda ante retornos nulos/blancos/iguales de `storePdf`.
+- **T3 ODD tracking (`299cfe3`):**
+  - Actualizado `odd/tasks/pdf-enriquecido-s3.md` (`T3` marcado `Hecho` con commit `449a7e7` y entradas `L4`–`L5`), actualizado espejo Engram `#495`, observación `#514` y resumen `#515`.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Selección de constructor de Mockito `@InjectMocks` ante nuevos colaboradores**
+   - **Problema:** `RevisionServiceImplTest` solo declaraba `@Mock` para `RevisionRepository`, `MedicionBiometricaRepository` y `RecordatorioService`. Al añadir el constructor `@Autowired` de 6 argumentos, Mockito elige el constructor más largo y pasa `null` en los parámetros no declarados, lo que rompería los tests existentes sin `@Spy`/fallbacks.
+   - **Solución:** Se mantuvieron fallbacks seguros en el constructor 6-arg (`LocalPdfStorageService`, `new RevisionPdfGenerator()` y null-checks en helpers) más los constructores `1/2/4-arg` exigidos por `PdfStorageServiceTest`, y se añadieron `@Spy` para `PdfStorageService` (`LocalPdfStorageService`) y `RevisionPdfGenerator` junto a `@Mock PacienteRepository` en `RevisionServiceImplTest`.
+   - **Por qué:** Asegura compatibilidad binaria con tests existentes y verifica con spies las invocaciones reales al generador y al almacenamiento sin reescribir suites legadas.
+
+2. **Los tests unitarios con mocks no detectan `@Transactional(readOnly = true)` ni flushes JPA reales**
+   - **Problema:** Un test unitario con Mockito sobre `revisionRepository.save(revision)` pasa incluso si el método conserva `@Transactional(readOnly = true)`, porque no pasa por el proxy transaccional de Spring ni ejecuta SQL contra JPA/Hibernate.
+   - **Solución:** Se extendió el flujo E2E real sobre H2 (`NutricionalCoachApplicationTest`) descargando `/api/v1/revisiones/{id}/pdf` vía `MockMvc`, extrayendo el texto del PDF real y verificando acto seguido con `GET /api/v1/revisiones/{id}` que `pdfUrl` quedó persistido en H2 (y se comparó también en scratch aislado contra el baseline `60da47f` entre transacciones separadas con `odd-verifier`).
+   - **Por qué:** Validar la escritura real a través del proxy `@Transactional` evita falsos positivos de cobertura que solo ocurrirían en runtime.
+
+3. **`DataInitializer` pre-carga `/api/v1/...` en `rev-demo-1` y un guardado limitado a `null/blank` impediría actualizar a `s3://...`**
+   - **Problema:** En perfil `local` (`DataInitializer.java`), `rev-demo-1` arranca con `pdfUrl = "/api/v1/revisiones/rev-demo-1/pdf"`. Al ejecutar mañana `local,aws-emulator` (`T4`), si `generarPdfRevision` solo actualizara cuando `pdfUrl` es `null` o blanco, la BD mantendría la ruta local en vez de guardar `s3://nutricional-coach-pdfs/...`. Además, si faltara una medición o el paciente por baja/borrado, `.orElseThrow()` impediría descargar el PDF.
+   - **Solución:** Persistir `revisionRepository.save(revision)` cuando `storePdf` devuelve un `pdfUrl` no vacío distinto del actual (`!Objects.equals(revision.getPdfUrl(), pdfUrl)`), preservando retorno directo sin re-guardar en cache-hit, y resolviendo paciente/mediciones con `.orElse(null)` para aplicar fallback `"-"`.
+   - **Por qué:** Mantener alineada la URL almacenada en BD con el adaptador activo (`local` vs `S3`) y garantizar resiliencia ante datos opcionales faltantes.
+
+4. **Aislamiento de H2 en `@SpringBootTest` compartido al integrar regression probes del verificador**
+   - **Problema:** `NutricionalCoachApplicationTest` reutiliza la misma BD H2 entre métodos `@Test`, donde el flujo E2E principal aserta longitudes exactas de pacientes activos y recordatorios; tras su dictamen `PASS`, `odd-verifier` propuso 2 tests de regresión adicionales y dejó un scratch temporal en `%TEMP%`.
+   - **Solución:** Se añadieron ambos regression probes limpiando explícitamente sus entidades de prueba en un bloque `try/finally` (`deleteById`) y usando `softDelete()`, se eliminó el scratch temporal (`odd-verify-t3-8056712b`) y se re-ejecutó la suite completa.
+   - **Por qué:** Evitar acoplamiento al orden de ejecución de JUnit 5 y cerrar `T3` con verificación limpia sobre los archivos exactos commiteados.
+
+## Por qué se ha construido así
+- **Separación limpia servicio vs motor PDF:** `RevisionServiceImpl` coordina transacción, carga opcional de entidades (`Paciente`, `MedicionBiometrica`), caché/almacenamiento (`PdfStorageService`) y persistencia de `pdfUrl`, mientras `RevisionPdfGenerator` concentra todo OpenPDF y formato visual sin lógica de persistencia.
+- **Retrocompatibilidad garantizada:** Mantener constructores `1/2/4-arg` además del `@Autowired` `6-arg` protege a `PdfStorageServiceTest` y a futuros tests unitarios aislados sin contexto Spring completo.
+
+## Verificación
+- **TDD `RED -> GREEN`:** `C:\Users\alvar\bin\mvn21.cmd test "-Dtest=RevisionServiceImplTest,NutricionalCoachApplicationTest"` -> `4` fallos esperados antes del cableado -> `19/19` verdes tras implementar (`8.095 s`) -> suite completa `82/82` verdes (`7.518 s`).
+- **Verificador independiente (`odd-verifier`, `Risk: item 3`):** dictamen **`PASS`** (**`S1`–`S3` `met`**, **`S4` `not implemented`** por corresponder a `T4`, **`0` blockers**; en scratch aislado probó `92/92` incluyendo `10` probes propios y confirmó en baseline `60da47f` que `pdfUrl` quedaba `null` en H2).
+- **Suite backend completa final tras sumar los 2 regression probes del verificador (`HEAD` pusheado):** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes** (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `9.951 s`).
+
+## Riesgo
+`Risk: item 3` (modificación de contrato interno, constructores y comportamiento transaccional en `RevisionServiceImpl.generarPdfRevision` y respuesta PDF de `GET /api/v1/revisiones/{id}/pdf`); mitigado mediante constructores legados compatibles, pruebas unitarias + E2E H2 con extracción real `PdfReader`, dictamen `PASS` de `odd-verifier` y `84/84` tests verdes. Pendiente para mañana **T4** (`S4` en `aws-emulator`) y cierre con **PR #13**.
+
+---
+
 
 
