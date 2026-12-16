@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-15 (`feat/pdf-enriquecido-s3` pusheada a `origin`, sobre `main` en `5865d60`, PR #12 mergeado). Completados `T1` (`b183eb0`), `T2` (`RevisionPdfGenerator` OpenPDF `PdfPTable`, `e2a7ec8`) y `T3` (cableado en `RevisionServiceImpl` con `PacienteRepository` + `@Transactional` + `save(pdfUrl)` + `odd-verifier` `PASS`, `449a7e7`, `299cfe3`, `84/84` verdes en backend); listo mañana para `T4` (`aws-emulator` `127.0.0.1:9297`) y **PR #13**.
+Estado: 2026-12-16 (`feat/pdf-enriquecido-s3` pusheada a `origin`, sobre `main` en `5865d60`, PR #12 mergeado). Verificados hoy en la rama frontend (`tsc`, `23/23` ChromeHeadless, `npm run build`) y backend (`mvn21.cmd clean package`, `84/84` + JAR en `target/`); `T4` (`aws-emulator` `127.0.0.1:9297`) quedó pendiente por bloqueo de `Docker Desktop 4.29.0` (`com.docker.service` y WSL2 detenidos tras actualización, requiere reinicio de Windows) antes de cerrar **PR #13**.
 
 ## Entorno requerido
 

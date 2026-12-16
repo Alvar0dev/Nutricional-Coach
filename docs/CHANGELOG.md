@@ -1247,5 +1247,46 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 40 — 2026-12-16 — TODO 4 T4 (feat/pdf-enriquecido-s3): Planificación ODD, diagnóstico del bloqueo de Docker Desktop y verificación integral pre-PR
+
+## Cambios realizados
+- **Planificación ODD previa y auditoría de entrega (`feat/pdf-enriquecido-s3`):**
+  - Evaluados prerrequisitos locales (`aws-cli/2.42.2`, `gh auth` `Alvar0dev`, puerto `127.0.0.1:9297` libre, nueva release upstream `aws/aws-emulator` `v1.0.1286` publicada el `2026-12-16T09:32:29Z`).
+  - Auditado el tamaño acumulado de la rama (`git diff --shortstat main..HEAD` -> `13 files changed, 810 insertions(+), 58 deletions(-)`), dejando preparada la decisión de entrega bajo `delivery_strategy: ask-on-risk` (**PR #13** único con `size:exception` vs `stacked-to-main` en 2 PRs).
+- **Verificación integral pre-PR independiente de Docker:**
+  - Frontend Angular 18 (`frontend/`): `npx tsc --noEmit -p tsconfig.app.json` + `npm test -- --watch=false --browsers=ChromeHeadless` (`23/23 SUCCESS`) + `npm run build` (`355.25 kB` en `frontend/dist/frontend`, `2.588 s`).
+  - Backend + empaquetado Spring Boot: `C:\Users\alvar\bin\mvn21.cmd clean package` (`84/84` tests verdes + JAR actualizado en `target/nutricional-coach-1.0.0-SNAPSHOT.jar` en `14.609 s`).
+- **Cierre documental de jornada (`odd/tasks/pdf-enriquecido-s3.md` `L6`, `CHANGELOG.md`, `estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):**
+  - Registrado el bloqueo externo de **T4** (`S4` en `aws-emulator`) y definidos los pasos exactos para retomar mañana.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Docker Desktop detenido tras actualización local (`Docker Desktop 4.29.0`) bloqueando `T4`**
+   - **Problema:** Al intentar ejecutar `T4` (`. .\scripts\init-aws-local.ps1` -> `aws-emulator` en `127.0.0.1:9297`), `docker info` falló con `open //./pipe/docker_engine: The system cannot find the file specified`, incluso tras lanzar manualmente `C:\Program Files\Docker\Docker\Docker Desktop.exe`.
+   - **Diagnóstico real en logs (`%LOCALAPPDATA%\Docker\log\host`):** entre las `11:44` y `12:41` hora local corrió `Docker Desktop Installer.exe`; en `com.docker.backend.exe.log` la UI cerró con `electron pid 18084 shutdown with exit code 1`, y quedaron en estado `Stopped` tanto `com.docker.service` (`Manual`) como las distros WSL2 `docker-desktop` y `docker-desktop-data` (con `WslService` y `vmcompute` en `Running`), requiriendo reinicio de Windows (o arranque manual/administrador de `Docker Desktop Service`) para completar el alta del servicio.
+   - **Solución:** Se mantuvo **`T4` (`S4`) honestamente como `Pendiente` / bloqueado** sin intentar saltos ni sustituir la prueba viva en `aws-emulator` por mocks en memoria, se informó al usuario el origen exacto del problema y se ejecutaron todas las comprobaciones locales posibles sin Docker (Angular `tsc` + `23/23` + `build`, Maven `84/84` + `package`).
+   - **Por qué:** Bajo ODD y `aws-emulator`, la ausencia de entorno impide declarar `S4` cumplido, pero no bloquea verificar ni empaquetar las piezas independientes ya implementadas (`T1`–`T3`).
+
+2. **Umbral `chained-pr` (`>400` líneas) en `feat/pdf-enriquecido-s3` y publicación de **PR #13****
+   - **Problema:** Sumando `T1`–`T3` y sus cierres documentales, `feat/pdf-enriquecido-s3` acumula `810 insertions, 58 deletions` respecto de `main` (`5865d60`), superando las 400 líneas de `chained-pr` bajo `delivery_strategy: ask-on-risk`.
+   - **Solución:** No se abrió ni mergeó **PR #13** automáticamente al cierre; quedó planteada la decisión explícita para el usuario junto al estado de `T4`: completar primero `T4` tras reiniciar Windows (opción recomendada) y decidir si **PR #13** sale como `single-pr` con `size:exception` (aprovechando commits unitarios separados `T2` `e2a7ec8` y `T3` `449a7e7` menores de `400` líneas) o dividido en `stacked-to-main`.
+   - **Por qué:** Respetar los gates de revisión y el control humano sobre cuándo y cómo publicar PRs a `main`.
+
+## Por qué se ha construido así
+- **No falsificar pruebas `S4` offline:** Aunque `PdfStorageServiceTest` y `NutricionalCoachApplicationTest` cubren `S3PdfStorageService` (con `S3Client` mockeado) y el E2E HTTP/JPA en H2, ninguno valida el TLS real con `truststore.p12`, `emulator_credentials`, el arranque de `aws-emulator` ni el segundo download desde caché en S3 (`127.0.0.1:9297`). Mantener `T4` abierto preserva la fidelidad de `S4`.
+- **Adelantar build JAR y suite Angular hoy:** Garantiza que mañana, apenas arranque Docker Desktop, el código compilado y empaquetado ya esté validado y listo para ir directo a `init-aws-local.ps1` + prueba viva `T4`.
+
+## Verificación
+- **Frontend Angular 18 (`frontend/`):** `npx tsc --noEmit -p tsconfig.app.json` (`0` errores) + `npm test -- --watch=false --browsers=ChromeHeadless` (`TOTAL: 23 SUCCESS`) + `npm run build` (`355.25 kB`, `frontend/dist/frontend`, `2.588 s`).
+- **Backend + JAR (`feat/pdf-enriquecido-s3`):** `C:\Users\alvar\bin\mvn21.cmd clean package` -> **`84/84` verdes** (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `14.609 s`), JAR actualizado en `target/nutricional-coach-1.0.0-SNAPSHOT.jar`.
+- **Suite backend sobre el `HEAD` final pusheado tras cierre documental:** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes**.
+- **Pendiente / bloqueado (no ejecutado):** **T4** (`S4` en `aws-emulator` `127.0.0.1:9297`), pendiente de que Docker Desktop vuelva a iniciar tras reiniciar Windows.
+
+## Riesgo
+`Risk: none` para este cierre documental. Sobre la rama completa sigue aplicando `Risk: item 3` (cubierto en `T3` por `odd-verifier` `PASS` y `84/84` backend + `23/23` Angular), mientras `S4` permanece `not implemented` hasta validar `aws-emulator` en vivo.
+
+---
+
+---
+
 
 
