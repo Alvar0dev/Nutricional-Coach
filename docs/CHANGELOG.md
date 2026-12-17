@@ -1286,6 +1286,39 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 41 — 2026-12-17 — TODO 4 (`feat/pdf-enriquecido-s3`): Diagnóstico de deadlock en Docker Desktop y alternativas reales para continuar sin Docker
+
+## Cambios realizados
+- **Auditoría técnica de viabilidad sin Docker Desktop y diagnóstico actualizado (`2026-12-17`):**
+  - Verificado el estado real de Docker Desktop, WSL2 y binarios alternativos tras la incidencia de actualización de ayer (`4.29.0`): `\\.\pipe\docker_engine` responde `True` pero queda colgada con procesos múltiples (`com.docker.backend` x2, `Docker Desktop` x4) y `com.docker.service` en `Stopped`; `wsl -l -v` muestra solo `docker-desktop` (`Stopped`), sin distro Linux alternativa (`Ubuntu`/`Debian`) ni `podman` / `aws-emulator` nativo instalados.
+  - Evaluadas y documentadas las vías operativas reales de continuación sin Docker Desktop en [RevisionesDetalleComponent](frontend/src/app/pages/revisiones-detalle/revisiones-detalle.component.ts) / [revisiones-detalle.component.html](frontend/src/app/pages/revisiones-detalle/revisiones-detalle.component.html), en perfil `local` (`H2` + `LocalPdfStorageService`) y sobre la estrategia de publicación parcial de **PR #13** (`T1`–`T3`).
+- **Cierre documental de jornada:** actualizados `odd/tasks/pdf-enriquecido-s3.md` (`L7`), `CHANGELOG.md`, `odd/task/estado-actual-proyecto.md` (`L20`), `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md` y `todo` sin tocar código fuente en producción.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Named pipe `\\.\pipe\docker_engine` colgada indefinidamente por procesos huérfanos de Docker Desktop**
+   - **Problema:** Al consultar `docker info`, la pipe `\\.\pipe\docker_engine` existía (`True`) con múltiples procesos activos (`com.docker.backend` x2, `Docker Desktop` x4, `com.docker.build`, `docker`) pero `com.docker.service` seguía `Stopped`, dejando bloqueado indefinidamente el comando `docker info` (tuvo que cancelarse la tarea en segundo plano `task-2030` y comprobarse con timeout acotado de `6 s` -> `TIMEOUT_DOCKER_INFO`). Además `wsl -l -v` dejó de listar `docker-desktop-data` y solo mostró `docker-desktop` (`Stopped`).
+   - **Solución:** Se aisló la comprobación con `Start-Process ... WaitForExit(6000)` / `WaitForExit(5000)` para evitar bloqueos de terminal, se canceló la tarea colgada y se documentó el estado exacto sin forzar cierres de procesos del sistema ni dar `T4`/`S4` por válida.
+   - **Por qué:** Diferenciar entre "daemon no iniciado" y "pipe aceptando conexiones en deadlock" explica por qué Docker Desktop ni abre ventana ni responde en CLI, orientando la recuperación real en Windows (matar procesos `Docker Desktop`/`com.docker.backend` + reiniciar Windows, o reparar/reinstalar Docker Desktop).
+
+2. **Cómo continuar productivamente cuando `aws-emulator` (`S4`) depende de contenedores o Linux WSL2**
+   - **Problema:** `aws-emulator` puede instalarse sin Docker de forma nativa únicamente en Linux (`.rpm`/`.deb`), pero `wsl -l -v` confirma que no hay distro Ubuntu/Debian en WSL2 (tampoco `podman`). Por tanto, **solo `T4` (`S4` en `aws-emulator`) está bloqueada**.
+   - **Solución:** Se verificó y trazó un plan bifurcado para mañana:
+     - **Opción A (destrabando S3 local):** reparar/reiniciar Docker Desktop (o instalar `Ubuntu` en WSL2 + `aws-emulator` Linux nativo) y completar `T4` antes de **PR #13**.
+     - **Opción B (avanzar ya sin Docker):** abrir/mergear **PR #13** con `T1`–`T3` (ya verificados: `84/84` backend + JAR + `23/23` Angular + `odd-verifier PASS`, dejando `T4`/`S4` desacoplada para cuando Docker vuelva), y/o seguir en perfil `local` (`H2` + `LocalPdfStorageService` + Angular `:4200`) con mejoras pendientes de producto (ej. exponer y refrescar `revision.pdfUrl` tras descargar el PDF en `RevisionesDetalleComponent`, donde hoy no se muestra ni recarga al descargar).
+   - **Por qué:** Evita frenar todo el proyecto por un problema puntual del runtime de contenedores en Windows, manteniendo intacta la trazabilidad ODD entre lo verificado (`S1`–`S3`) y lo pendiente (`S4`).
+
+## Por qué se ha construido así
+- **Diagnóstico reproducible no intrusivo:** Usar wrappers con timeout explícito al verificar `docker info` y `wsl -l -v` evita volver a colgar sesiones futuras ante un daemon corrupto y deja evidencia exacta de qué falló en el equipo.
+- **Desacoplamiento por diseño ya validado:** Gracias a la interfaz `PdfStorageService` (`LocalPdfStorageService` vs `S3PdfStorageService`) y al fallback `H2` + perfil `local`, toda la lógica de negocio y frontend sigue siendo 100 % ejecutable y verificable sin Docker.
+
+## Verificación
+- **Checks de entorno (`2026-12-17`):** `Test-Path "\\.\pipe\docker_engine"` -> `True`, `com.docker.service` -> `Stopped`, `docker info` -> `TIMEOUT_DOCKER_INFO` (`6 s`), `wsl -l -v` -> solo `docker-desktop (Stopped)`, `podman`/`aws-emulator` -> no instalados.
+- **Revisión de código frontend sin cambios:** inspeccionados `RevisionesDetalleComponent` (`.ts`/`.html`) confirmando que llama a `descargarPdf(id)` pero no muestra ni recarga `revision.pdfUrl`.
+- **Suite backend sobre el `HEAD` final pusheado tras este cierre documental:** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes**.
+
+## Riesgo
+`Risk: none` en este cierre exclusivamente documental (`0` cambios en código/configuración de app). Sobre la rama `feat/pdf-enriquecido-s3` permanece `Risk: item 3` (ya mitigado en `T3` con `odd-verifier` `PASS`) y `S4` (`T4`) sigue pendiente de Docker Desktop o alternativa Linux/WSL2.
+
 ---
 
 

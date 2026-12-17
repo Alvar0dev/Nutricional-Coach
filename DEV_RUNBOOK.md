@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-16 (`feat/pdf-enriquecido-s3` pusheada a `origin`, sobre `main` en `5865d60`, PR #12 mergeado). Verificados hoy en la rama frontend (`tsc`, `23/23` ChromeHeadless, `npm run build`) y backend (`mvn21.cmd clean package`, `84/84` + JAR en `target/`); `T4` (`aws-emulator` `127.0.0.1:9297`) quedó pendiente por bloqueo de `Docker Desktop 4.29.0` (`com.docker.service` y WSL2 detenidos tras actualización, requiere reinicio de Windows) antes de cerrar **PR #13**.
+Estado: 2026-12-17 (`feat/pdf-enriquecido-s3` pusheada a `origin`, sobre `main` en `5865d60`, PR #12 mergeado). `T1`–`T3` (`84/84` backend + JAR en `target/`, `23/23` Angular + `tsc` + `npm run build`) completos y operativos sin Docker en perfil `local` (`H2` + `LocalPdfStorageService`). `T4` (`aws-emulator` `127.0.0.1:9297`) sigue bloqueada por deadlock de `Docker Desktop 4.29.0` (`\\.\pipe\docker_engine` colgada, `com.docker.service` `Stopped`, sin distro WSL2 Linux); mañana decidir si destrabar Docker/WSL2 o publicar **PR #13** parcial (`T1`–`T3`).
 
 ## Entorno requerido
 
