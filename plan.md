@@ -5,14 +5,14 @@
 
 ---
 
-## 1. Estado base (verificado 2026-12-17 en `feat/pdf-enriquecido-s3`)
+## 1. Estado base (verificado 2026-12-18 en `main`)
 
-- **Rama actual:** `feat/pdf-enriquecido-s3` (pusheada a `origin`, sobre `main` en `5865d60` tras **PR #12**; `T1`–`T3` completos).
+- **Rama actual:** `main` (`05f2319` tras mergear **PR #13** parcial `T1`–`T3`; rama `feat/pdf-enriquecido-s3` borrada local y remotamente).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` en `127.0.0.1:9297`, última release detectada `v1.0.1286`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
-  - Backend: Java 21 con `84/84` tests verdes y JAR en `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (`T1`–`T3` + `odd-verifier` `PASS`), **100 % operativo sin Docker** en perfil `local` (`H2` + `LocalPdfStorageService`).
-  - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md`. *(Incidencia activa 2026-12-17: Docker Desktop `4.29.0` en deadlock tras actualización — `\\.\pipe\docker_engine` colgada, `com.docker.service` `Stopped`, `wsl -l -v` solo `docker-desktop Stopped`, sin `podman` ni distro WSL2 Linux).*
-  - Frontend Angular 18: `frontend/dist/frontend/` (`API_BASE_URL = '/api/v1'`, `tsc` OK + `23/23` tests Karma `ChromeHeadless` + `npm run build` verificados en `feat/pdf-enriquecido-s3`, operativo sin Docker contra `:8080`).
+  - Backend: Java 21 con `84/84` tests verdes en `main` (`05f2319`) y JAR en `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (`T1`–`T3` + `odd-verifier` `PASS`), **100 % operativo sin Docker** en perfil `local` (`H2` + `LocalPdfStorageService`).
+  - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md`. *(Incidencia vigente 2026-12-18: Docker Desktop `4.29.0` con `com.docker.service` `Stopped` y `wsl -l -v` solo `docker-desktop Stopped`, sin distro WSL2 Linux; `T4` diferida).*
+  - Frontend Angular 18: `frontend/dist/frontend/` (`API_BASE_URL = '/api/v1'`, `tsc` OK + `23/23` tests Karma `ChromeHeadless` + `npm run build` verificados, operativo sin Docker contra `:8080`).
 - **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
 - **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO Y MERGEADO EN `main` (`PR #7`, `5c35a63`).**
 - **TODO 3 — Limpieza y alineación base ODD: COMPLETADO.**
@@ -22,7 +22,7 @@
 - **TODO 3c — Deltas automáticos en servidor + recordatorio mensual idempotente: COMPLETADO Y MERGEADO EN `main` (`PR #10`, `b41fadc`, `69/69`, E2E vivo H2, `odd-verifier` `PASS`).**
 - **TODO 2 — Endurecimiento de Revisiones/Recordatorios: COMPLETADO Y MERGEADO EN `main` (`PR #11`, `1c2c0d7`, `73/73`, `odd-verifier` `PASS`).**
 - **PR #12 (`feat/openapi-recordatorios-historial` -> `main`): MERGEADO (`5865d60`), `main` sincronizada (`75/75`) y rama eliminada local y remotamente.**
-- **TODO 4 (`odd/tasks/pdf-enriquecido-s3.md`) — `T1`, `T2` y `T3` (`feat/pdf-enriquecido-s3`): COMPLETADOS Y PUSHEADOS A `origin` (`b183eb0`, `e2a7ec8`, `a4472ba`, `60da47f`, `449a7e7`, `299cfe3`, `84/84` backend verdes + `odd-verifier` `PASS`, `Risk: item 3`).**
+- **PR #13 parcial (`feat/pdf-enriquecido-s3` -> `main`, `T1`–`T3`): MERGEADO (`05f2319`, `single-pr` con `size:exception`), `main` sincronizada (`84/84` verdes + `odd-verifier` `PASS`, `Risk: item 3`) y rama borrada local/remoto. `odd/tasks/pdf-enriquecido-s3.md` sigue abierto con `T4` (`S4`) diferido.**
 
 > **Nota operativa al iniciar cualquier nueva sesión:** `docker_engine` queda detenido tras reinicios; abre Docker Desktop, ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
@@ -45,11 +45,9 @@
 
 ---
 
-### Próximos pasos sugeridos para continuar mañana (con o sin Docker Desktop)
-1. **Ruta A — Destrabar `aws-emulator` y completar `T4` (`S4` -> **PR #13** completo):** cerrar procesos colgados de Docker Desktop y reiniciar Windows / reparar Docker Desktop 4.29.0 (o alternativamente instalar `Ubuntu` en WSL2 y usar `aws-emulator` Linux nativo sin Docker Desktop), correr `. .\scripts\init-aws-local.ps1`, validar PDF enriquecido + subida S3 (`127.0.0.1:9297`) + `pdfUrl` (`s3://...`) + caché hit, archivar `odd/tasks/pdf-enriquecido-s3.md`, decidir estrategia de **PR #13** (`single-pr` `size:exception` vs `stacked-to-main`), mergear en `main` y limpiar rama.
-2. **Ruta B — Continuar YA sin Docker Desktop (100 % operativo en `local` H2 + Angular):**
-   - **B1 (`PR #13` parcial):** publicar y mergear `T1`–`T3` en `main` (`84/84` backend + `23/23` Angular + `odd-verifier PASS`), dejando `T4` (`S4`) desacoplada para cuando vuelva Docker/WSL2.
-   - **B2 (Producto en H2 + Angular):** seguir desarrollando sin S3 real sobre `local` (`H2` + `LocalPdfStorageService`), por ejemplo mostrar y refrescar `revision.pdfUrl` tras `descargarPdf()` en `RevisionesDetalleComponent` (verificado hoy que todavía no lo expone ni refresca) u otras mejoras de interfaz/negocio.
+### Próximos pasos sugeridos para continuar (Ruta B -> TODO 2 sin Docker / T4 diferido)
+1. **TODO 2 — Mostrar y refrescar `pdfUrl` en Angular (`Small`, sin Docker):** crear rama `feat/revision-detalle-pdf-url` desde `main`, añadir `revisiones-detalle.component.spec.ts` (TDD `RED -> GREEN`), mostrar `revision.pdfUrl` (o `'Pendiente de generar'`) en `RevisionesDetalleComponent`, refrescar `obtenerPorId(id)` tras `descargarPdf()`, validar `tsc` + Karma + `npm run build` + prueba viva `local` H2 y preparar **PR #14**.
+2. **T4 diferido (cuando vuelva Docker Desktop o WSL2 Ubuntu):** ejecutar `. .\scripts\init-aws-local.ps1` (opcional `v1.0.1286`), validar PDF enriquecido + subida S3 (`127.0.0.1:9297`) + `pdfUrl` (`s3://...`) + caché hit (`local,aws-emulator`), cerrar y archivar `odd/tasks/pdf-enriquecido-s3.md` en `odd/tasks/archive/` mediante PR propio.
 
 ---
 

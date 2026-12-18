@@ -1321,5 +1321,28 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 42 — 2026-12-18 (PR #13 parcial en `main`) — Merge `T1`–`T3` en `main` (`05f2319`) y diferimiento de `T4`
+
+## Cambios realizados
+- **Publicación, merge y limpieza de PR #13 (`feat/pdf-enriquecido-s3` -> `main`):**
+  - Verificado antes del merge que `\\.\pipe\docker_engine` seguía ausente (`False`), `com.docker.service` `Stopped` y `wsl -l -v` solo con `docker-desktop (Stopped)` (sin deadlock ya al llamar `docker info`).
+  - Creado y mergeado **PR #13** (`https://github.com/Alvar0dev/Nutricional-Coach/pull/13`, commit `05f2319`) bajo estrategia `single-pr` con `size:exception` (`13` archivos, `898` inserciones y `61` eliminaciones integrando `T1` `b183eb0`, `T2` `e2a7ec8` y `T3` `449a7e7`).
+  - Sincronizada `main` con fast-forward (`5865d60..05f2319`), eliminada la rama `feat/pdf-enriquecido-s3` en local (`-d`) y en `origin` (`--delete` + `git fetch --prune`), quedando únicamente `main` y `origin/main`.
+- **Sincronización documental post-PR #13 en `main`:**
+  - Actualizados `odd/tasks/pdf-enriquecido-s3.md` (`L8`, mantenido activo sin archivar por `T4` pendiente), `odd/task/estado-actual-proyecto.md` (`L21`), `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo` y espejo Engram `#495`.
+
+## Por qué se ha construido así
+- **Desacoplar `T1`–`T3` (`S1`–`S3` verificados) de `T4` (`S4` bloqueado por Docker Desktop):** Evita dejar retenido en una rama código ya probado (`RevisionPdfGenerator` + persistencia `@Transactional` de `pdfUrl` + `odd-verifier PASS`) mientras Docker Desktop siga caído en Windows, sin falsificar `S4` ni archivar `odd/tasks/pdf-enriquecido-s3.md`.
+- **Estrategia `single-pr` (`size:exception`) aprobada:** Aunque el acumulado de `feat/pdf-enriquecido-s3` sumaba `898`/`61` líneas, las unidades ejecutables `T2` (`353` líneas) y `T3` (`333` líneas) eran menores a `400` líneas y constituían un único incremento cohesivo.
+
+## Verificación
+- **Suite backend en `main` tras merge de PR #13 (`05f2319`):** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes** (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `11.118 s`).
+- **Pendiente diferido:** `T4` (`S4` prueba viva en `aws-emulator` `127.0.0.1:9297`) queda explícitamente diferida para un PR futuro una vez se recupere Docker Desktop o se configure WSL2 Linux.
+
+## Riesgo
+`Risk: item 3` heredado del merge de `T3` (`RevisionServiceImpl.generarPdfRevision`), cubierto con `odd-verifier` `PASS` (`S1`–`S3` `met`), `84/84` backend en `main` y `23/23` Angular verificados previamente; `S4` diferido y documentado sin ocultar.
+
+---
+
 
 
