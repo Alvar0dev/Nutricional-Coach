@@ -1154,5 +1154,172 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 ## Riesgo
 `Risk: item 3` (modificación compartida de `GET /api/v1/recordatorios` y `RecordatorioService` consumidos por pruebas E2E y Angular, más reordenación de paths OpenAPI); mitigado con validación estricta SnakeYAML, `75/75` backend, `23/23` frontend + build, prueba viva H2 y `odd-verifier` (`PASS`).
 
+---
+
+# Día 38 — 2026-12-14 — PR #12 en main + TODO 4 (T1 y T2 en feat/pdf-enriquecido-s3): Tracking ODD y RevisionPdfGenerator (OpenPDF PdfPTable)
+
+## Cambios realizados
+- **Merge de PR #12 y sincronización de `main`:**
+  - Publicado y mergeado **PR #12** (`feat/openapi-recordatorios-historial` -> `main`, commit `5865d60`).
+  - Sincronizada `main` con fast-forward (`git pull --ff-only`), eliminada la rama `feat/openapi-recordatorios-historial` en local (`-d`) y en `origin` (`--delete` + `git fetch --prune`), y verificada la suite backend completa en `main`: `75/75` verdes (`mvn21.cmd test`, `BUILD SUCCESS` en `13.477 s`).
+- **T1 (`b183eb0`, `a4472ba`) — Plan y tracking ODD de TODO 4 (`feat/pdf-enriquecido-s3`):**
+  - Creada la rama `feat/pdf-enriquecido-s3` a partir de `main` (`5865d60`).
+  - Creado `odd/tasks/pdf-enriquecido-s3.md` con 4 tareas (`T1`–`T4`) y su espejo persistente en Engram `#495` (`odd/pdf-enriquecido-s3/tasks`).
+  - Actualizado el logbook (`a4472ba`) marcando `T1` (`b183eb0`, `Hecho`), `T2` (`e2a7ec8`, `Hecho`, `Risk: none`) y `L3`.
+- **T2 (`e2a7ec8`) — Generador PDF enriquecido (`OpenPDF 1.3.27` `PdfPTable`) con TDD (`RED -> GREEN`):**
+  - Creado `src/test/java/com/nutricionalcoach/service/RevisionPdfGeneratorTest.java` (`3` tests unitarios usando `PdfReader` y `PdfTextExtractor` sobre los bytes generados).
+  - Creado `src/main/java/com/nutricionalcoach/service/RevisionPdfGenerator.java` (`@Component`) con layout estructurado en `PdfPTable`, `PdfPCell`, `FontFactory` y `PageSize`, formato numérico determinista en `Locale.US` y utilidades defensivas (`formatText`, `joinNonBlank`, `formatDate`, `formatNumber`) con fallback `"-"` cuando faltan `paciente`, mediciones o bloques de texto.
+  - Cero dependencias nuevas en `pom.xml`.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Evitar conflictos de ramas y documentación antes de arrancar TODO 4**
+   - **Problema:** Al iniciar la jornada seguía abierta y sin mergear la rama `feat/openapi-recordatorios-historial` (pendiente de **PR #12**), por lo que crear `feat/pdf-enriquecido-s3` desde `main` o desde esa rama sin cerrarla habría mezclado cambios de historial/OpenAPI o provocado conflictos en la documentación compartida (`TODO.md`, `plan.md`, `CHANGELOG.md`).
+   - **Solución:** Confirmación previa con el usuario para ejecutar primero **PR #12** (`5865d60`), limpiar la rama local/remota, verificar `75/75` en `main` y recién ahí abrir `feat/pdf-enriquecido-s3` sobre una historia lineal limpia.
+   - **Por qué:** Aislar cada feature en una rama derivada de `main` ya verificada evita conflictos de merge en archivos transversales de cierre.
+
+2. **Verificación exacta de la API de `openpdf-1.3.27.jar` y formato numérico independiente del locale**
+   - **Problema:** La librería instalada (`openpdf-1.3.27.jar`) presenta particularidades de firmas frente a otras versiones de OpenPDF/iText, y además un sistema operativo en locale español formatea `double` con coma decimal en lugar de punto.
+   - **Solución:** Se inspeccionaron las clases compiladas con `javap` (`PdfPTable`, `PdfPCell`, `PdfReader`, `PdfTextExtractor`, `FontFactory`, `PageSize`) antes de escribir el código; se forzó `Locale.US` en formateos (`"%.2f"` y deltas con signo `"+0.90"` / `"-2.20"`) y se centralizó el renderizado nulo en `formatText`/`joinNonBlank`/`formatDate`/`formatNumber` con fallback `"-"`.
+   - **Por qué:** Mantener el formato numérico homogéneo respecto al JSON del backend y Angular evita discrepancias visuales/documentales y garantiza que el PDF siga generándose aunque la revisión no tenga medición biométrica previa o datos opcionales.
+
+3. **Aislar `T2` como unidad puramente aditiva antes del cableado con riesgo compartido (`T3`)**
+   - **Problema:** `RevisionServiceImpl.generarPdfRevision` actualmente está anotado con `@Transactional(readOnly = true)`, no persiste `pdfUrl` y convive con pruebas existentes que usan el constructor de `2` argumentos (`PdfStorageServiceTest` / tests de `RevisionServiceImpl`). Modificarlo directamente junto con el layout habría mezclado diseño PDF con cambios de contrato interno.
+   - **Solución:** Se dividió el trabajo manteniendo `T2` estrictamente aditivo (`RevisionPdfGenerator` + `RevisionPdfGeneratorTest`, `Risk: none`) y dejando intacto `RevisionServiceImpl` para abordarlo de forma dedicada en **T3** (`Risk: item 3`).
+   - **Por qué:** Permite validar la maquetación y la extracción real con `PdfReader` de forma aislada antes de tocar la transaccionalidad, la persistencia de `pdfUrl` y el cacheo S3.
+
+## Por qué se ha construido así
+- **Opción A (`OpenPDF 1.3.27` `PdfPTable`) frente a añadir Thymeleaf + motor HTML/CSS:** Mantiene `pom.xml` intacto (sin introducir `spring-boot-starter-thymeleaf`, `Risk: item 5`), evita problemas de fuentes o renderizado CSS en contenedor Docker y habilita pruebas rápidas byte a byte con `PdfReader` + `PdfTextExtractor` sin dependencias externas.
+- **Trazabilidad ODD por commits atómicos:** Separar tracking (`b183eb0`), implementación TDD (`e2a7ec8`) y actualización de logbook (`a4472ba`) facilita revisar y revertir cada pieza de forma independiente.
+
+## Verificación
+- En `main` tras merge de **PR #12** (`5865d60`): `C:\Users\alvar\bin\mvn21.cmd test` -> `75/75` verdes (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `13.477 s`).
+- En `feat/pdf-enriquecido-s3` tras `T1` + `T2` (`a4472ba`): `C:\Users\alvar\bin\mvn21.cmd test` -> `78/78` verdes (`75` existentes + `3` nuevos en `RevisionPdfGeneratorTest`, `Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `7.775 s`).
+
+## Riesgo
+`Risk: none` para `T1` y `T2` (implementación puramente aditiva en `RevisionPdfGenerator`, sin cambios en contratos ni código compartido existente). La siguiente tarea pendiente (**T3**, mañana) sí conlleva `Risk: item 3` por modificar `RevisionServiceImpl.generarPdfRevision` (`readOnly = true` -> persistencia `pdfUrl` y compatibilidad de constructores en tests).
+
+---
+
+# Día 39 — 2026-12-15 — TODO 4 T3 en `feat/pdf-enriquecido-s3`: Cableado de `RevisionServiceImpl`, persistencia real `pdfUrl` y verificación `odd-verifier`
+
+## Cambios realizados
+- **T3 (`449a7e7`) — Cableado de PDF enriquecido y persistencia transaccional en `RevisionServiceImpl`:**
+  - Actualizado `src/main/java/com/nutricionalcoach/service/RevisionServiceImpl.java`:
+    - Inyectados `PacienteRepository` y `RevisionPdfGenerator` en el constructor `@Autowired` de 6 argumentos, preservando retrocompatibilidad con los constructores legados (`1-arg`, `2-arg`, `4-arg`) con fallbacks nulos seguros (`LocalPdfStorageService`, `new RevisionPdfGenerator()`).
+    - Reemplazada la maquetación OpenPDF inline (`Document`/`Paragraph`/`PdfWriter`/`ByteArrayOutputStream`) delegando en `revisionPdfGenerator.generate(revision, paciente, anterior, actual)` con resolución defensiva de paciente y mediciones (`resolvePaciente`, `resolveMedicion` -> `.orElse(null)`).
+    - Cambiado `@Transactional(readOnly = true)` a `@Transactional` en `generarPdfRevision(String id)`, conservando retorno temprano en caché (`pdfStorageService.loadPdf(id).isPresent()`) y persistiendo `pdfUrl` mediante `revisionRepository.save(revision)` cuando `storePdf` devuelve una URL no vacía distinta de la actual (`!Objects.equals(revision.getPdfUrl(), pdfUrl)`).
+  - Ampliados `src/test/java/com/nutricionalcoach/service/RevisionServiceImplTest.java` y `src/test/java/com/nutricionalcoach/NutricionalCoachApplicationTest.java` siguiendo TDD (`RED -> GREEN`), cubriendo: extracción real de texto (`PdfReader`/`PdfTextExtractor`) en unidad y E2E H2, persistencia de `pdfUrl` en BD, caché hit sin re-guardar ni re-subir, constructores `1/2/4-arg`, upgrade `/api/v1/...` -> `s3://...`, referencias nulas/inexistentes/paciente soft-deleted y guarda ante retornos nulos/blancos/iguales de `storePdf`.
+- **T3 ODD tracking (`299cfe3`):**
+  - Actualizado `odd/tasks/pdf-enriquecido-s3.md` (`T3` marcado `Hecho` con commit `449a7e7` y entradas `L4`–`L5`), actualizado espejo Engram `#495`, observación `#514` y resumen `#515`.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Selección de constructor de Mockito `@InjectMocks` ante nuevos colaboradores**
+   - **Problema:** `RevisionServiceImplTest` solo declaraba `@Mock` para `RevisionRepository`, `MedicionBiometricaRepository` y `RecordatorioService`. Al añadir el constructor `@Autowired` de 6 argumentos, Mockito elige el constructor más largo y pasa `null` en los parámetros no declarados, lo que rompería los tests existentes sin `@Spy`/fallbacks.
+   - **Solución:** Se mantuvieron fallbacks seguros en el constructor 6-arg (`LocalPdfStorageService`, `new RevisionPdfGenerator()` y null-checks en helpers) más los constructores `1/2/4-arg` exigidos por `PdfStorageServiceTest`, y se añadieron `@Spy` para `PdfStorageService` (`LocalPdfStorageService`) y `RevisionPdfGenerator` junto a `@Mock PacienteRepository` en `RevisionServiceImplTest`.
+   - **Por qué:** Asegura compatibilidad binaria con tests existentes y verifica con spies las invocaciones reales al generador y al almacenamiento sin reescribir suites legadas.
+
+2. **Los tests unitarios con mocks no detectan `@Transactional(readOnly = true)` ni flushes JPA reales**
+   - **Problema:** Un test unitario con Mockito sobre `revisionRepository.save(revision)` pasa incluso si el método conserva `@Transactional(readOnly = true)`, porque no pasa por el proxy transaccional de Spring ni ejecuta SQL contra JPA/Hibernate.
+   - **Solución:** Se extendió el flujo E2E real sobre H2 (`NutricionalCoachApplicationTest`) descargando `/api/v1/revisiones/{id}/pdf` vía `MockMvc`, extrayendo el texto del PDF real y verificando acto seguido con `GET /api/v1/revisiones/{id}` que `pdfUrl` quedó persistido en H2 (y se comparó también en scratch aislado contra el baseline `60da47f` entre transacciones separadas con `odd-verifier`).
+   - **Por qué:** Validar la escritura real a través del proxy `@Transactional` evita falsos positivos de cobertura que solo ocurrirían en runtime.
+
+3. **`DataInitializer` pre-carga `/api/v1/...` en `rev-demo-1` y un guardado limitado a `null/blank` impediría actualizar a `s3://...`**
+   - **Problema:** En perfil `local` (`DataInitializer.java`), `rev-demo-1` arranca con `pdfUrl = "/api/v1/revisiones/rev-demo-1/pdf"`. Al ejecutar mañana `local,aws-emulator` (`T4`), si `generarPdfRevision` solo actualizara cuando `pdfUrl` es `null` o blanco, la BD mantendría la ruta local en vez de guardar `s3://nutricional-coach-pdfs/...`. Además, si faltara una medición o el paciente por baja/borrado, `.orElseThrow()` impediría descargar el PDF.
+   - **Solución:** Persistir `revisionRepository.save(revision)` cuando `storePdf` devuelve un `pdfUrl` no vacío distinto del actual (`!Objects.equals(revision.getPdfUrl(), pdfUrl)`), preservando retorno directo sin re-guardar en cache-hit, y resolviendo paciente/mediciones con `.orElse(null)` para aplicar fallback `"-"`.
+   - **Por qué:** Mantener alineada la URL almacenada en BD con el adaptador activo (`local` vs `S3`) y garantizar resiliencia ante datos opcionales faltantes.
+
+4. **Aislamiento de H2 en `@SpringBootTest` compartido al integrar regression probes del verificador**
+   - **Problema:** `NutricionalCoachApplicationTest` reutiliza la misma BD H2 entre métodos `@Test`, donde el flujo E2E principal aserta longitudes exactas de pacientes activos y recordatorios; tras su dictamen `PASS`, `odd-verifier` propuso 2 tests de regresión adicionales y dejó un scratch temporal en `%TEMP%`.
+   - **Solución:** Se añadieron ambos regression probes limpiando explícitamente sus entidades de prueba en un bloque `try/finally` (`deleteById`) y usando `softDelete()`, se eliminó el scratch temporal (`odd-verify-t3-8056712b`) y se re-ejecutó la suite completa.
+   - **Por qué:** Evitar acoplamiento al orden de ejecución de JUnit 5 y cerrar `T3` con verificación limpia sobre los archivos exactos commiteados.
+
+## Por qué se ha construido así
+- **Separación limpia servicio vs motor PDF:** `RevisionServiceImpl` coordina transacción, carga opcional de entidades (`Paciente`, `MedicionBiometrica`), caché/almacenamiento (`PdfStorageService`) y persistencia de `pdfUrl`, mientras `RevisionPdfGenerator` concentra todo OpenPDF y formato visual sin lógica de persistencia.
+- **Retrocompatibilidad garantizada:** Mantener constructores `1/2/4-arg` además del `@Autowired` `6-arg` protege a `PdfStorageServiceTest` y a futuros tests unitarios aislados sin contexto Spring completo.
+
+## Verificación
+- **TDD `RED -> GREEN`:** `C:\Users\alvar\bin\mvn21.cmd test "-Dtest=RevisionServiceImplTest,NutricionalCoachApplicationTest"` -> `4` fallos esperados antes del cableado -> `19/19` verdes tras implementar (`8.095 s`) -> suite completa `82/82` verdes (`7.518 s`).
+- **Verificador independiente (`odd-verifier`, `Risk: item 3`):** dictamen **`PASS`** (**`S1`–`S3` `met`**, **`S4` `not implemented`** por corresponder a `T4`, **`0` blockers**; en scratch aislado probó `92/92` incluyendo `10` probes propios y confirmó en baseline `60da47f` que `pdfUrl` quedaba `null` en H2).
+- **Suite backend completa final tras sumar los 2 regression probes del verificador (`HEAD` pusheado):** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes** (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `9.951 s`).
+
+## Riesgo
+`Risk: item 3` (modificación de contrato interno, constructores y comportamiento transaccional en `RevisionServiceImpl.generarPdfRevision` y respuesta PDF de `GET /api/v1/revisiones/{id}/pdf`); mitigado mediante constructores legados compatibles, pruebas unitarias + E2E H2 con extracción real `PdfReader`, dictamen `PASS` de `odd-verifier` y `84/84` tests verdes. Pendiente para mañana **T4** (`S4` en `aws-emulator`) y cierre con **PR #13**.
+
+---
+
+# Día 40 — 2026-12-16 — TODO 4 T4 (feat/pdf-enriquecido-s3): Planificación ODD, diagnóstico del bloqueo de Docker Desktop y verificación integral pre-PR
+
+## Cambios realizados
+- **Planificación ODD previa y auditoría de entrega (`feat/pdf-enriquecido-s3`):**
+  - Evaluados prerrequisitos locales (`aws-cli/2.42.2`, `gh auth` `Alvar0dev`, puerto `127.0.0.1:9297` libre, nueva release upstream `aws/aws-emulator` `v1.0.1286` publicada el `2026-12-16T09:32:29Z`).
+  - Auditado el tamaño acumulado de la rama (`git diff --shortstat main..HEAD` -> `13 files changed, 810 insertions(+), 58 deletions(-)`), dejando preparada la decisión de entrega bajo `delivery_strategy: ask-on-risk` (**PR #13** único con `size:exception` vs `stacked-to-main` en 2 PRs).
+- **Verificación integral pre-PR independiente de Docker:**
+  - Frontend Angular 18 (`frontend/`): `npx tsc --noEmit -p tsconfig.app.json` + `npm test -- --watch=false --browsers=ChromeHeadless` (`23/23 SUCCESS`) + `npm run build` (`355.25 kB` en `frontend/dist/frontend`, `2.588 s`).
+  - Backend + empaquetado Spring Boot: `C:\Users\alvar\bin\mvn21.cmd clean package` (`84/84` tests verdes + JAR actualizado en `target/nutricional-coach-1.0.0-SNAPSHOT.jar` en `14.609 s`).
+- **Cierre documental de jornada (`odd/tasks/pdf-enriquecido-s3.md` `L6`, `CHANGELOG.md`, `estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):**
+  - Registrado el bloqueo externo de **T4** (`S4` en `aws-emulator`) y definidos los pasos exactos para retomar mañana.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Docker Desktop detenido tras actualización local (`Docker Desktop 4.29.0`) bloqueando `T4`**
+   - **Problema:** Al intentar ejecutar `T4` (`. .\scripts\init-aws-local.ps1` -> `aws-emulator` en `127.0.0.1:9297`), `docker info` falló con `open //./pipe/docker_engine: The system cannot find the file specified`, incluso tras lanzar manualmente `C:\Program Files\Docker\Docker\Docker Desktop.exe`.
+   - **Diagnóstico real en logs (`%LOCALAPPDATA%\Docker\log\host`):** entre las `11:44` y `12:41` hora local corrió `Docker Desktop Installer.exe`; en `com.docker.backend.exe.log` la UI cerró con `electron pid 18084 shutdown with exit code 1`, y quedaron en estado `Stopped` tanto `com.docker.service` (`Manual`) como las distros WSL2 `docker-desktop` y `docker-desktop-data` (con `WslService` y `vmcompute` en `Running`), requiriendo reinicio de Windows (o arranque manual/administrador de `Docker Desktop Service`) para completar el alta del servicio.
+   - **Solución:** Se mantuvo **`T4` (`S4`) honestamente como `Pendiente` / bloqueado** sin intentar saltos ni sustituir la prueba viva en `aws-emulator` por mocks en memoria, se informó al usuario el origen exacto del problema y se ejecutaron todas las comprobaciones locales posibles sin Docker (Angular `tsc` + `23/23` + `build`, Maven `84/84` + `package`).
+   - **Por qué:** Bajo ODD y `aws-emulator`, la ausencia de entorno impide declarar `S4` cumplido, pero no bloquea verificar ni empaquetar las piezas independientes ya implementadas (`T1`–`T3`).
+
+2. **Umbral `chained-pr` (`>400` líneas) en `feat/pdf-enriquecido-s3` y publicación de **PR #13****
+   - **Problema:** Sumando `T1`–`T3` y sus cierres documentales, `feat/pdf-enriquecido-s3` acumula `810 insertions, 58 deletions` respecto de `main` (`5865d60`), superando las 400 líneas de `chained-pr` bajo `delivery_strategy: ask-on-risk`.
+   - **Solución:** No se abrió ni mergeó **PR #13** automáticamente al cierre; quedó planteada la decisión explícita para el usuario junto al estado de `T4`: completar primero `T4` tras reiniciar Windows (opción recomendada) y decidir si **PR #13** sale como `single-pr` con `size:exception` (aprovechando commits unitarios separados `T2` `e2a7ec8` y `T3` `449a7e7` menores de `400` líneas) o dividido en `stacked-to-main`.
+   - **Por qué:** Respetar los gates de revisión y el control humano sobre cuándo y cómo publicar PRs a `main`.
+
+## Por qué se ha construido así
+- **No falsificar pruebas `S4` offline:** Aunque `PdfStorageServiceTest` y `NutricionalCoachApplicationTest` cubren `S3PdfStorageService` (con `S3Client` mockeado) y el E2E HTTP/JPA en H2, ninguno valida el TLS real con `truststore.p12`, `emulator_credentials`, el arranque de `aws-emulator` ni el segundo download desde caché en S3 (`127.0.0.1:9297`). Mantener `T4` abierto preserva la fidelidad de `S4`.
+- **Adelantar build JAR y suite Angular hoy:** Garantiza que mañana, apenas arranque Docker Desktop, el código compilado y empaquetado ya esté validado y listo para ir directo a `init-aws-local.ps1` + prueba viva `T4`.
+
+## Verificación
+- **Frontend Angular 18 (`frontend/`):** `npx tsc --noEmit -p tsconfig.app.json` (`0` errores) + `npm test -- --watch=false --browsers=ChromeHeadless` (`TOTAL: 23 SUCCESS`) + `npm run build` (`355.25 kB`, `frontend/dist/frontend`, `2.588 s`).
+- **Backend + JAR (`feat/pdf-enriquecido-s3`):** `C:\Users\alvar\bin\mvn21.cmd clean package` -> **`84/84` verdes** (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `14.609 s`), JAR actualizado en `target/nutricional-coach-1.0.0-SNAPSHOT.jar`.
+- **Suite backend sobre el `HEAD` final pusheado tras cierre documental:** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes**.
+- **Pendiente / bloqueado (no ejecutado):** **T4** (`S4` en `aws-emulator` `127.0.0.1:9297`), pendiente de que Docker Desktop vuelva a iniciar tras reiniciar Windows.
+
+## Riesgo
+`Risk: none` para este cierre documental. Sobre la rama completa sigue aplicando `Risk: item 3` (cubierto en `T3` por `odd-verifier` `PASS` y `84/84` backend + `23/23` Angular), mientras `S4` permanece `not implemented` hasta validar `aws-emulator` en vivo.
+
+---
+
+# Día 41 — 2026-12-17 — TODO 4 (`feat/pdf-enriquecido-s3`): Diagnóstico de deadlock en Docker Desktop y alternativas reales para continuar sin Docker
+
+## Cambios realizados
+- **Auditoría técnica de viabilidad sin Docker Desktop y diagnóstico actualizado (`2026-12-17`):**
+  - Verificado el estado real de Docker Desktop, WSL2 y binarios alternativos tras la incidencia de actualización de ayer (`4.29.0`): `\\.\pipe\docker_engine` responde `True` pero queda colgada con procesos múltiples (`com.docker.backend` x2, `Docker Desktop` x4) y `com.docker.service` en `Stopped`; `wsl -l -v` muestra solo `docker-desktop` (`Stopped`), sin distro Linux alternativa (`Ubuntu`/`Debian`) ni `podman` / `aws-emulator` nativo instalados.
+  - Evaluadas y documentadas las vías operativas reales de continuación sin Docker Desktop en [RevisionesDetalleComponent](frontend/src/app/pages/revisiones-detalle/revisiones-detalle.component.ts) / [revisiones-detalle.component.html](frontend/src/app/pages/revisiones-detalle/revisiones-detalle.component.html), en perfil `local` (`H2` + `LocalPdfStorageService`) y sobre la estrategia de publicación parcial de **PR #13** (`T1`–`T3`).
+- **Cierre documental de jornada:** actualizados `odd/tasks/pdf-enriquecido-s3.md` (`L7`), `CHANGELOG.md`, `odd/task/estado-actual-proyecto.md` (`L20`), `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md` y `todo` sin tocar código fuente en producción.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Named pipe `\\.\pipe\docker_engine` colgada indefinidamente por procesos huérfanos de Docker Desktop**
+   - **Problema:** Al consultar `docker info`, la pipe `\\.\pipe\docker_engine` existía (`True`) con múltiples procesos activos (`com.docker.backend` x2, `Docker Desktop` x4, `com.docker.build`, `docker`) pero `com.docker.service` seguía `Stopped`, dejando bloqueado indefinidamente el comando `docker info` (tuvo que cancelarse la tarea en segundo plano `task-2030` y comprobarse con timeout acotado de `6 s` -> `TIMEOUT_DOCKER_INFO`). Además `wsl -l -v` dejó de listar `docker-desktop-data` y solo mostró `docker-desktop` (`Stopped`).
+   - **Solución:** Se aisló la comprobación con `Start-Process ... WaitForExit(6000)` / `WaitForExit(5000)` para evitar bloqueos de terminal, se canceló la tarea colgada y se documentó el estado exacto sin forzar cierres de procesos del sistema ni dar `T4`/`S4` por válida.
+   - **Por qué:** Diferenciar entre "daemon no iniciado" y "pipe aceptando conexiones en deadlock" explica por qué Docker Desktop ni abre ventana ni responde en CLI, orientando la recuperación real en Windows (matar procesos `Docker Desktop`/`com.docker.backend` + reiniciar Windows, o reparar/reinstalar Docker Desktop).
+
+2. **Cómo continuar productivamente cuando `aws-emulator` (`S4`) depende de contenedores o Linux WSL2**
+   - **Problema:** `aws-emulator` puede instalarse sin Docker de forma nativa únicamente en Linux (`.rpm`/`.deb`), pero `wsl -l -v` confirma que no hay distro Ubuntu/Debian en WSL2 (tampoco `podman`). Por tanto, **solo `T4` (`S4` en `aws-emulator`) está bloqueada**.
+   - **Solución:** Se verificó y trazó un plan bifurcado para mañana:
+     - **Opción A (destrabando S3 local):** reparar/reiniciar Docker Desktop (o instalar `Ubuntu` en WSL2 + `aws-emulator` Linux nativo) y completar `T4` antes de **PR #13**.
+     - **Opción B (avanzar ya sin Docker):** abrir/mergear **PR #13** con `T1`–`T3` (ya verificados: `84/84` backend + JAR + `23/23` Angular + `odd-verifier PASS`, dejando `T4`/`S4` desacoplada para cuando Docker vuelva), y/o seguir en perfil `local` (`H2` + `LocalPdfStorageService` + Angular `:4200`) con mejoras pendientes de producto (ej. exponer y refrescar `revision.pdfUrl` tras descargar el PDF en `RevisionesDetalleComponent`, donde hoy no se muestra ni recarga al descargar).
+   - **Por qué:** Evita frenar todo el proyecto por un problema puntual del runtime de contenedores en Windows, manteniendo intacta la trazabilidad ODD entre lo verificado (`S1`–`S3`) y lo pendiente (`S4`).
+
+## Por qué se ha construido así
+- **Diagnóstico reproducible no intrusivo:** Usar wrappers con timeout explícito al verificar `docker info` y `wsl -l -v` evita volver a colgar sesiones futuras ante un daemon corrupto y deja evidencia exacta de qué falló en el equipo.
+- **Desacoplamiento por diseño ya validado:** Gracias a la interfaz `PdfStorageService` (`LocalPdfStorageService` vs `S3PdfStorageService`) y al fallback `H2` + perfil `local`, toda la lógica de negocio y frontend sigue siendo 100 % ejecutable y verificable sin Docker.
+
+## Verificación
+- **Checks de entorno (`2026-12-17`):** `Test-Path "\\.\pipe\docker_engine"` -> `True`, `com.docker.service` -> `Stopped`, `docker info` -> `TIMEOUT_DOCKER_INFO` (`6 s`), `wsl -l -v` -> solo `docker-desktop (Stopped)`, `podman`/`aws-emulator` -> no instalados.
+- **Revisión de código frontend sin cambios:** inspeccionados `RevisionesDetalleComponent` (`.ts`/`.html`) confirmando que llama a `descargarPdf(id)` pero no muestra ni recarga `revision.pdfUrl`.
+- **Suite backend sobre el `HEAD` final pusheado tras este cierre documental:** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes**.
+
+## Riesgo
+`Risk: none` en este cierre exclusivamente documental (`0` cambios en código/configuración de app). Sobre la rama `feat/pdf-enriquecido-s3` permanece `Risk: item 3` (ya mitigado en `T3` con `odd-verifier` `PASS`) y `S4` (`T4`) sigue pendiente de Docker Desktop o alternativa Linux/WSL2.
+
+---
+
 
 

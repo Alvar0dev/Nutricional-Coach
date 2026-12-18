@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-12 (`feat/openapi-recordatorios-historial` pusheada a `origin`, sobre `main` en `1c2c0d7`, PR #11 mergeado). Saneado `docs/openapi.yaml` e implementado historial/filtro `?estado=` de recordatorios en backend (`75/75` verdes + E2E vivo H2) y Angular (`23/23` Karma + `tsc` + build, `odd-verifier PASS`) junto al emulador oficial `aws/aws-emulator` (`127.0.0.1:9297`).
+Estado: 2026-12-17 (`feat/pdf-enriquecido-s3` pusheada a `origin`, sobre `main` en `5865d60`, PR #12 mergeado). `T1`–`T3` (`84/84` backend + JAR en `target/`, `23/23` Angular + `tsc` + `npm run build`) completos y operativos sin Docker en perfil `local` (`H2` + `LocalPdfStorageService`). `T4` (`aws-emulator` `127.0.0.1:9297`) sigue bloqueada por deadlock de `Docker Desktop 4.29.0` (`\\.\pipe\docker_engine` colgada, `com.docker.service` `Stopped`, sin distro WSL2 Linux); mañana decidir si destrabar Docker/WSL2 o publicar **PR #13** parcial (`T1`–`T3`).
 
 ## Entorno requerido
 
@@ -57,7 +57,7 @@ npm start
 ### Suite de tests
 
 ```bash
-# Backend — suite completa (75/75 verdes en feat/openapi-recordatorios-historial; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
+# Backend — suite completa (84/84 verdes en feat/pdf-enriquecido-s3; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
 # Frontend — suite completa en ChromeHeadless (23/23 verdes)

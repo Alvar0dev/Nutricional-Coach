@@ -93,15 +93,19 @@
 - [x] **4a. (Plan TODO 2) Endurecer Revisiones/Recordatorios (`fix/revision-recordatorio-edge-cases`, 2026-12-11):** Protegidos recordatorios futuros ante revisiones retroactivas en `RecordatorioServiceImpl`, validado `pacienteId` body vs `{id}` de ruta en `RevisionController` (`400`) y cubiertos `Optional.empty()` + `masaMuscularKg == null`/parcial (`73/73` verdes + `odd-verifier` `PASS`, rama pusheada a `origin`).
 - [x] **4b. (Plan PR #11 — 2026-12-12):** Creado y mergeado **PR #11** (`fix/revision-recordatorio-edge-cases` → `main`, `1c2c0d7`), sincronizada `main` (`73/73` verdes) y eliminada la rama en local y `origin`.
 - [x] **4c. (Plan TODO 3 — 2026-12-12, `feat/openapi-recordatorios-historial`):** Saneadas claves `get:` duplicadas en `docs/openapi.yaml` (`SnakeYAML` estricto `9` paths), separado `/api/v1/revisiones/{id}`, e implementado `GET /api/v1/recordatorios?estado=PENDIENTE|COMPLETADO|TODOS` (default `PENDIENTE`, `400` si inválido) en backend (`75/75` + E2E vivo H2) y Angular (`RecordatoriosListComponent`, `23/23` + `tsc` + `npm run build`), con `odd-verifier` `PASS` (rama pusheada a `origin`).
-- [ ] **4d. (Plan PR #12 — mañana):** Publicar y mergear **PR #12** (`feat/openapi-recordatorios-historial` → `main`), sincronizar `main` y limpiar la rama local/remota.
-- [ ] **4e. (Plan TODO 4 — mañana):** Crear `odd/tasks/pdf-enriquecido-s3.md`, maquetar PDF enriquecido con datos del paciente y mediciones (`OpenPDF` `PdfPTable` recomendado o Thymeleaf opcional), quitar `readOnly = true` en `RevisionServiceImpl.generarPdfRevision` para guardar `pdfUrl` en BD y validar contra `https://127.0.0.1:9297`.
+- [x] **4d. (Plan PR #12 — 2026-12-14):** Publicado y mergeado **PR #12** (`feat/openapi-recordatorios-historial` → `main`, commit `5865d60`), sincronizada `main` (`75/75` verdes) y eliminada la rama en local y en `origin`.
+- [x] **4e. (Plan TODO 4 T1 y T2 — 2026-12-14, `feat/pdf-enriquecido-s3`):** Creado `odd/tasks/pdf-enriquecido-s3.md` (`b183eb0`, `a4472ba` + espejo Engram `#495`) e implementado `RevisionPdfGenerator` con `OpenPDF 1.3.27` `PdfPTable` (`Locale.US`, fallbacks `"-"`, `0` nuevas deps) + `RevisionPdfGeneratorTest` (`e2a7ec8`, `78/78` verdes, `Risk: none`).
+- [x] **4f. (Plan TODO 4 T3 — 2026-12-15, `feat/pdf-enriquecido-s3`):** Cableado `RevisionPdfGenerator` y `PacienteRepository` en `RevisionServiceImpl.generarPdfRevision` (`1/2/4/6-arg` compatibles), quitado `@Transactional(readOnly = true)` pasando a `@Transactional` para persistir `pdfUrl` vía `revisionRepository.save(revision)` respetando caché hit, verificados `RED -> GREEN`, `odd-verifier` **`PASS`** (`Risk: item 3`, `S1`–`S3` `met`) y suite completa **`84/84`** verdes (`449a7e7`, `299cfe3`).
+- [ ] **4g. (Plan TODO 4 T4 + PR #13 — mañana, con o sin Docker):**
+  - *Si se destraba Docker Desktop (o se instala WSL2 Ubuntu + `aws-emulator` nativo):* ejecutar `. .\scripts\init-aws-local.ps1` (opcional `v1.0.1286`), validar subida/persistencia S3 (`s3://nutricional-coach-pdfs/...`) y caché con `--spring.profiles.active=local,aws-emulator`, archivar `odd/tasks/pdf-enriquecido-s3.md` y cerrar **PR #13**.
+  - *Si Docker sigue bloqueado (`com.docker.service` `Stopped` / deadlock pipe):* decidir si abrir/mergear **PR #13** parcial (`T1`–`T3`, `single-pr` `size:exception` o `stacked-to-main`, dejando `T4`/`S4` para follow-up) y avanzar en `local` H2 + Angular (ej. mostrar y refrescar `revision.pdfUrl` tras `descargarPdf()` en `RevisionesDetalleComponent`).
 - *(Descartado por decisión del usuario: despliegue real en AWS Free Tier — Parte 2 de `aws Tutorial.md` queda solo como referencia opcional).*
 
 ## Comandos clave (terminal integrada de VS Code)
 ```
 # Backend
 mvn21.cmd clean compile   # compilar
-mvn21.cmd test            # tests (75/75 verdes en feat/openapi-recordatorios-historial; aislados de AWS_*)
+mvn21.cmd test            # tests (84/84 verdes en feat/pdf-enriquecido-s3; aislados de AWS_*)
 mvn21.cmd spring-boot:run # ejecutar backend en http://localhost:8080
 mvn21.cmd spring-boot:run -Dspring-boot.run.profiles=local # ejecutar backend con datos semilla de demo
 mvn21.cmd spring-boot:run "-Dspring-boot.run.profiles=local,aws-emulator" # con S3 local en https://127.0.0.1:9297

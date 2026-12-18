@@ -1,16 +1,22 @@
 package com.nutricionalcoach.service;
 
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import com.nutricionalcoach.dto.RevisionDTO;
 import com.nutricionalcoach.model.MedicionBiometrica;
+import com.nutricionalcoach.model.Paciente;
 import com.nutricionalcoach.model.Revision;
 import com.nutricionalcoach.repository.MedicionBiometricaRepository;
+import com.nutricionalcoach.repository.PacienteRepository;
 import com.nutricionalcoach.repository.RevisionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -25,11 +31,20 @@ class RevisionServiceImplTest {
     @Mock
     private RevisionRepository revisionRepository;
 
+    @Spy
+    private PdfStorageService pdfStorageService = new LocalPdfStorageService();
+
     @Mock
     private MedicionBiometricaRepository medicionBiometricaRepository;
 
     @Mock
     private RecordatorioService recordatorioService;
+
+    @Mock
+    private PacienteRepository pacienteRepository;
+
+    @Spy
+    private RevisionPdfGenerator revisionPdfGenerator = new RevisionPdfGenerator();
 
     @InjectMocks
     private RevisionServiceImpl servicio;
@@ -276,5 +291,176 @@ class RevisionServiceImplTest {
         assertThat(resultadoFallback.getDeltaPeso()).isEqualTo(-1.1);
         assertThat(resultadoFallback.getDeltaGrasa()).isEqualTo(-0.5);
         assertThat(resultadoFallback.getDeltaMusculo()).isEqualTo(0.4);
+    }
+
+    @Test
+    void generarPdfRevisionConPacienteYMediciones_delegaAlGeneradorYPersistePdfUrlConCache() throws Exception {
+        Paciente paciente = new Paciente(
+                "pac-rich", "Carlos", "Méndez",
+                "carlos@nutricional.test", "611223344",
+                "Definición", LocalDate.of(2026, 9, 1));
+        MedicionBiometrica anterior = new MedicionBiometrica(
+                "med-ant", "pac-rich", LocalDate.of(2026, 10, 1), 78.0, 19.5, 58.0, 82.0);
+        MedicionBiometrica actual = new MedicionBiometrica(
+                "med-act", "pac-rich", LocalDate.of(2026, 11, 1), 76.5, 18.0, 58.6, 80.0);
+        Revision revision = new Revision(
+                "rev-rich", "pac-rich", "med-ant", "med-act",
+                -1.5, -1.5, 0.6,
+                "Muy buena adherencia", "2250 kcal", "4 días fuerza",
+                null, LocalDate.of(2026, 11, 2));
+
+        when(revisionRepository.findById("rev-rich")).thenReturn(Optional.of(revision));
+        when(pacienteRepository.findById("pac-rich")).thenReturn(Optional.of(paciente));
+        when(medicionBiometricaRepository.findById("med-ant")).thenReturn(Optional.of(anterior));
+        when(medicionBiometricaRepository.findById("med-act")).thenReturn(Optional.of(actual));
+        when(revisionRepository.save(any(Revision.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        byte[] firstCall = servicio.generarPdfRevision("rev-rich");
+
+        assertThat(firstCall).isNotNull();
+        assertThat(new String(firstCall, 0, 4, StandardCharsets.US_ASCII)).isEqualTo("%PDF");
+        try (PdfReader reader = new PdfReader(firstCall)) {
+            String text = new PdfTextExtractor(reader).getTextFromPage(1);
+            assertThat(text).contains("Carlos Méndez");
+            assertThat(text).contains("carlos@nutricional.test");
+            assertThat(text).contains("78.00");
+            assertThat(text).contains("76.50");
+            assertThat(text).contains("-1.50");
+            assertThat(text).contains("2250 kcal");
+            assertThat(text).contains("4 días fuerza");
+        }
+
+        assertThat(revision.getPdfUrl()).isEqualTo("/api/v1/revisiones/rev-rich/pdf");
+        verify(revisionPdfGenerator, times(1)).generate(revision, paciente, anterior, actual);
+        verify(pdfStorageService, times(1)).storePdf("rev-rich", firstCall);
+        verify(revisionRepository, times(1)).save(revision);
+
+        byte[] secondCall = servicio.generarPdfRevision("rev-rich");
+
+        assertThat(secondCall).isEqualTo(firstCall);
+        verify(revisionPdfGenerator, times(1)).generate(any(), any(), any(), any());
+        verify(pdfStorageService, times(1)).storePdf(anyString(), any());
+        verify(revisionRepository, times(1)).save(any());
+    }
+
+    @Test
+    void generarPdfRevision_conCachePrevio_devuelveBytesSinRegenerarNiGuardar() {
+        Revision revision = new Revision();
+        revision.setId("rev-cached");
+        revision.setPacienteId("pac-1");
+        revision.setMedicionAnteriorId("med-1");
+        revision.setMedicionActualId("med-2");
+        revision.setPdfUrl("s3://nutricional-coach-pdfs/revisiones/revision-rev-cached.pdf");
+
+        byte[] cachedBytes = "%PDF-1.4-cached".getBytes(StandardCharsets.UTF_8);
+        when(revisionRepository.findById("rev-cached")).thenReturn(Optional.of(revision));
+        doReturn(Optional.of(cachedBytes)).when(pdfStorageService).loadPdf("rev-cached");
+
+        byte[] result = servicio.generarPdfRevision("rev-cached");
+
+        assertThat(result).isEqualTo(cachedBytes);
+        verifyNoInteractions(pacienteRepository, medicionBiometricaRepository, revisionPdfGenerator);
+        verify(pdfStorageService, never()).storePdf(anyString(), any());
+        verify(revisionRepository, never()).save(any());
+    }
+
+    @Test
+    void generarPdfRevision_conConstructoresLegados_mantieneCompatibilidadYPersistePdfUrl() {
+        Revision r1 = new Revision();
+        r1.setId("rev-ctor-1");
+        r1.setPacienteId("pac-missing");
+        when(revisionRepository.findById("rev-ctor-1")).thenReturn(Optional.of(r1));
+        when(revisionRepository.save(r1)).thenReturn(r1);
+
+        RevisionServiceImpl ctor1 = new RevisionServiceImpl(revisionRepository);
+        byte[] pdf1 = ctor1.generarPdfRevision("rev-ctor-1");
+        assertThat(pdf1).isNotEmpty();
+        assertThat(r1.getPdfUrl()).isEqualTo("/api/v1/revisiones/rev-ctor-1/pdf");
+        verify(revisionRepository, times(1)).save(r1);
+
+        PdfStorageService customStorage = mock(PdfStorageService.class);
+        when(customStorage.loadPdf("rev-ctor-2")).thenReturn(Optional.empty());
+        when(customStorage.storePdf(eq("rev-ctor-2"), any(byte[].class)))
+                .thenReturn("s3://bucket/revisiones/revision-rev-ctor-2.pdf");
+        Revision r2 = new Revision();
+        r2.setId("rev-ctor-2");
+        r2.setPacienteId("pac-2");
+        when(revisionRepository.findById("rev-ctor-2")).thenReturn(Optional.of(r2));
+
+        RevisionServiceImpl ctor2 = new RevisionServiceImpl(revisionRepository, customStorage);
+        byte[] pdf2 = ctor2.generarPdfRevision("rev-ctor-2");
+        assertThat(pdf2).isNotEmpty();
+        assertThat(r2.getPdfUrl()).isEqualTo("s3://bucket/revisiones/revision-rev-ctor-2.pdf");
+        verify(revisionRepository, times(1)).save(r2);
+
+        PdfStorageService storage4 = mock(PdfStorageService.class);
+        when(storage4.loadPdf("rev-ctor-4")).thenReturn(Optional.empty());
+        when(storage4.storePdf(eq("rev-ctor-4"), any(byte[].class)))
+                .thenReturn("/api/v1/revisiones/rev-ctor-4/pdf");
+        Revision r4 = new Revision();
+        r4.setId("rev-ctor-4");
+        r4.setPacienteId("pac-4");
+        when(revisionRepository.findById("rev-ctor-4")).thenReturn(Optional.of(r4));
+
+        RevisionServiceImpl ctor4 = new RevisionServiceImpl(
+                revisionRepository, storage4, medicionBiometricaRepository, recordatorioService);
+        byte[] pdf4 = ctor4.generarPdfRevision("rev-ctor-4");
+        assertThat(pdf4).isNotEmpty();
+        assertThat(r4.getPdfUrl()).isEqualTo("/api/v1/revisiones/rev-ctor-4/pdf");
+        verify(revisionRepository, times(1)).save(r4);
+    }
+
+    @Test
+    void generarPdfRevision_cuandoPdfUrlCambiaTrasStore_actualizaYPersisteNuevaUrl() {
+        Revision revision = new Revision();
+        revision.setId("rev-s3-upgrade");
+        revision.setPacienteId("pac-1");
+        revision.setPdfUrl("/api/v1/revisiones/rev-s3-upgrade/pdf");
+
+        when(revisionRepository.findById("rev-s3-upgrade")).thenReturn(Optional.of(revision));
+        when(pacienteRepository.findById("pac-1")).thenReturn(Optional.empty());
+        doReturn(Optional.empty()).when(pdfStorageService).loadPdf("rev-s3-upgrade");
+        doReturn("s3://nutricional-coach-pdfs/revisiones/revision-rev-s3-upgrade.pdf")
+                .when(pdfStorageService).storePdf(eq("rev-s3-upgrade"), any(byte[].class));
+
+        byte[] pdf = servicio.generarPdfRevision("rev-s3-upgrade");
+
+        assertThat(pdf).isNotEmpty();
+        assertThat(revision.getPdfUrl()).isEqualTo("s3://nutricional-coach-pdfs/revisiones/revision-rev-s3-upgrade.pdf");
+        verify(revisionRepository, times(1)).save(revision);
+    }
+
+    @Test
+    void generarPdfRevision_noSobreescribeNiGuardaSiStoreDevuelveNuloBlancoOIgual() {
+        Revision blankStore = new Revision();
+        blankStore.setId("rev-blank-store");
+        blankStore.setPdfUrl("/existing/url");
+        when(revisionRepository.findById("rev-blank-store")).thenReturn(Optional.of(blankStore));
+        doReturn(Optional.empty()).when(pdfStorageService).loadPdf("rev-blank-store");
+        doReturn("   ").when(pdfStorageService).storePdf(eq("rev-blank-store"), any());
+
+        servicio.generarPdfRevision("rev-blank-store");
+        assertThat(blankStore.getPdfUrl()).isEqualTo("/existing/url");
+
+        Revision nullStore = new Revision();
+        nullStore.setId("rev-null-store");
+        nullStore.setPdfUrl("/existing/url-2");
+        when(revisionRepository.findById("rev-null-store")).thenReturn(Optional.of(nullStore));
+        doReturn(Optional.empty()).when(pdfStorageService).loadPdf("rev-null-store");
+        doReturn(null).when(pdfStorageService).storePdf(eq("rev-null-store"), any());
+
+        servicio.generarPdfRevision("rev-null-store");
+        assertThat(nullStore.getPdfUrl()).isEqualTo("/existing/url-2");
+
+        Revision sameStore = new Revision();
+        sameStore.setId("rev-same-store");
+        sameStore.setPdfUrl("/api/v1/revisiones/rev-same-store/pdf");
+        when(revisionRepository.findById("rev-same-store")).thenReturn(Optional.of(sameStore));
+        doReturn(Optional.empty()).when(pdfStorageService).loadPdf("rev-same-store");
+        doReturn("/api/v1/revisiones/rev-same-store/pdf")
+                .when(pdfStorageService).storePdf(eq("rev-same-store"), any());
+
+        servicio.generarPdfRevision("rev-same-store");
+        verify(revisionRepository, never()).save(any());
     }
 }

@@ -2,8 +2,15 @@ package com.nutricionalcoach;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.parser.PdfTextExtractor;
+import com.nutricionalcoach.model.Paciente;
 import com.nutricionalcoach.model.Recordatorio;
+import com.nutricionalcoach.model.Revision;
+import com.nutricionalcoach.repository.PacienteRepository;
 import com.nutricionalcoach.repository.RecordatorioRepository;
+import com.nutricionalcoach.repository.RevisionRepository;
+import com.nutricionalcoach.service.RevisionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -168,6 +175,31 @@ class NutricionalCoachApplicationTest {
         assertThat(pdfBytes).isNotEmpty();
         assertThat(new String(pdfBytes, 0, 4)).isEqualTo("%PDF");
 
+        try (PdfReader reader = new PdfReader(pdfBytes)) {
+            String pdfText = new PdfTextExtractor(reader).getTextFromPage(1);
+            assertThat(pdfText).contains("Ana García");
+            assertThat(pdfText).contains("ana.garcia@example.com");
+            assertThat(pdfText).contains("72.50");
+            assertThat(pdfText).contains("70.50");
+            assertThat(pdfText).contains("-2.00");
+            assertThat(pdfText).contains("Mantener 2100 kcal y subir proteína a 140g");
+            assertThat(pdfText).contains("Añadir cuarta sesión de fuerza torso/pierna");
+        }
+
+        mockMvc.perform(get("/api/v1/revisiones/" + revisionId)
+                        .header("Origin", FRONTEND_ORIGIN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pdfUrl").value("/api/v1/revisiones/" + revisionId + "/pdf"));
+
+        byte[] cachedPdfBytes = mockMvc.perform(get("/api/v1/revisiones/" + revisionId + "/pdf")
+                        .header("Origin", FRONTEND_ORIGIN))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andReturn()
+                .getResponse()
+                .getContentAsByteArray();
+        assertThat(cachedPdfBytes).isEqualTo(pdfBytes);
+
         // 6. Verificar recordatorio mensual automático + actualización de feedback (GET y PATCH /api/v1/recordatorios)
         MvcResult autoRecResult = mockMvc.perform(get("/api/v1/recordatorios")
                         .header("Origin", FRONTEND_ORIGIN))
@@ -258,5 +290,44 @@ class NutricionalCoachApplicationTest {
                 .isEqualTo("eu-west-1");
         assertThat(environment.getProperty("aws.accessKeyId")).isNotNull();
         assertThat(environment.getProperty("aws.secretAccessKey")).isNotNull();
+    }
+
+    @Test
+    void generarPdfRevision_persistePdfUrlConReferenciasNulasInexistentesYPacienteSoftDeleted(
+            @Autowired RevisionRepository revisionRepository,
+            @Autowired PacienteRepository pacienteRepository,
+            @Autowired RevisionService revisionService) throws Exception {
+        try {
+            Revision nullRefs = revisionRepository.save(new Revision(
+                    "rev-e2e-null-refs", null, null, null,
+                    null, null, null, null, null, null, null, null));
+            byte[] nullRefsPdf = revisionService.generarPdfRevision(nullRefs.getId());
+            assertThat(nullRefsPdf).isNotEmpty();
+            assertThat(revisionRepository.findById(nullRefs.getId()).orElseThrow().getPdfUrl())
+                    .isEqualTo("/api/v1/revisiones/rev-e2e-null-refs/pdf");
+
+            Paciente baja = new Paciente("pac-e2e-baja", "Marco", "Polo", "marco@e2e.test", "600111222",
+                    "Mantenimiento", LocalDate.of(2026, 8, 1));
+            baja.softDelete();
+            pacienteRepository.save(baja);
+            Revision hist = revisionRepository.save(new Revision(
+                    "rev-e2e-baja", baja.getId(), "missing-m1", "missing-m2",
+                    0.0, 0.0, 0.0, "Histórico", null, null, null, LocalDate.of(2026, 11, 7)));
+
+            byte[] histPdf = mockMvc.perform(get("/api/v1/revisiones/" + hist.getId() + "/pdf"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                    .andReturn().getResponse().getContentAsByteArray();
+            try (PdfReader reader = new PdfReader(histPdf)) {
+                String text = new PdfTextExtractor(reader).getTextFromPage(1);
+                assertThat(text).contains("Marco Polo", "marco@e2e.test", "-");
+            }
+            assertThat(revisionRepository.findById(hist.getId()).orElseThrow().getPdfUrl())
+                    .isEqualTo("/api/v1/revisiones/rev-e2e-baja/pdf");
+        } finally {
+            revisionRepository.deleteById("rev-e2e-null-refs");
+            revisionRepository.deleteById("rev-e2e-baja");
+            pacienteRepository.deleteById("pac-e2e-baja");
+        }
     }
 }

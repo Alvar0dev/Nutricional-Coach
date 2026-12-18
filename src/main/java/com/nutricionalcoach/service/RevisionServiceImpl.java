@@ -1,12 +1,11 @@
 package com.nutricionalcoach.service;
 
-import com.lowagie.text.Document;
-import com.lowagie.text.Paragraph;
-import com.lowagie.text.pdf.PdfWriter;
 import com.nutricionalcoach.dto.RevisionDTO;
 import com.nutricionalcoach.model.MedicionBiometrica;
+import com.nutricionalcoach.model.Paciente;
 import com.nutricionalcoach.model.Revision;
 import com.nutricionalcoach.repository.MedicionBiometricaRepository;
+import com.nutricionalcoach.repository.PacienteRepository;
 import com.nutricionalcoach.repository.RevisionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,10 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import java.io.ByteArrayOutputStream;
 
 /**
  * Implementación del servicio de revisiones mensuales.
@@ -31,13 +29,24 @@ public class RevisionServiceImpl implements RevisionService {
     private final PdfStorageService pdfStorageService;
     private final MedicionBiometricaRepository medicionBiometricaRepository;
     private final RecordatorioService recordatorioService;
+    private final PacienteRepository pacienteRepository;
+    private final RevisionPdfGenerator revisionPdfGenerator;
 
     public RevisionServiceImpl(RevisionRepository revisionRepository) {
-        this(revisionRepository, new LocalPdfStorageService(), null, null);
+        this(revisionRepository, new LocalPdfStorageService(), null, null, null, new RevisionPdfGenerator());
     }
 
     public RevisionServiceImpl(RevisionRepository revisionRepository, PdfStorageService pdfStorageService) {
-        this(revisionRepository, pdfStorageService, null, null);
+        this(revisionRepository, pdfStorageService, null, null, null, new RevisionPdfGenerator());
+    }
+
+    public RevisionServiceImpl(
+            RevisionRepository revisionRepository,
+            PdfStorageService pdfStorageService,
+            MedicionBiometricaRepository medicionBiometricaRepository,
+            RecordatorioService recordatorioService) {
+        this(revisionRepository, pdfStorageService, medicionBiometricaRepository, recordatorioService,
+                null, new RevisionPdfGenerator());
     }
 
     @Autowired
@@ -45,11 +54,17 @@ public class RevisionServiceImpl implements RevisionService {
             RevisionRepository revisionRepository,
             PdfStorageService pdfStorageService,
             MedicionBiometricaRepository medicionBiometricaRepository,
-            RecordatorioService recordatorioService) {
+            RecordatorioService recordatorioService,
+            PacienteRepository pacienteRepository,
+            RevisionPdfGenerator revisionPdfGenerator) {
         this.revisionRepository = revisionRepository;
         this.pdfStorageService = (pdfStorageService != null) ? pdfStorageService : new LocalPdfStorageService();
         this.medicionBiometricaRepository = medicionBiometricaRepository;
         this.recordatorioService = recordatorioService;
+        this.pacienteRepository = pacienteRepository;
+        this.revisionPdfGenerator = (revisionPdfGenerator != null)
+                ? revisionPdfGenerator
+                : new RevisionPdfGenerator();
     }
 
     @Override
@@ -143,7 +158,7 @@ public class RevisionServiceImpl implements RevisionService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public byte[] generarPdfRevision(String id) {
         Revision revision = revisionRepository.findById(id).orElse(null);
         if (revision == null) {
@@ -155,32 +170,31 @@ public class RevisionServiceImpl implements RevisionService {
             return cached.get();
         }
 
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try {
-            Document document = new Document();
-            PdfWriter.getInstance(document, baos);
-            document.open();
-            document.add(new Paragraph("Nutricional Coach - Revisión Mensual"));
-            document.add(new Paragraph("ID de revisión: " + revision.getId()));
-            document.add(new Paragraph("ID de paciente: " + revision.getPacienteId()));
-            document.add(new Paragraph("Fecha: " + revision.getFechaRevision()));
-            document.add(new Paragraph("Deltas calculados:"));
-            document.add(new Paragraph("  Peso: " + revision.getDeltaPeso() + " kg"));
-            document.add(new Paragraph("  Grasa: " + revision.getDeltaGrasa() + " %"));
-            document.add(new Paragraph("  Músculo: " + revision.getDeltaMusculo() + " kg"));
-            document.add(new Paragraph("Ajustes de dieta: " + revision.getAjustesDieta()));
-            document.add(new Paragraph("Ajustes de entreno: " + revision.getAjustesEntreno()));
-            document.add(new Paragraph("Comentarios: " + revision.getComentariosAjuste()));
-            document.close();
-        } catch (Exception e) {
-            throw new IllegalStateException("Error generando PDF de la revisión", e);
-        }
-        byte[] pdfBytes = baos.toByteArray();
+        Paciente paciente = resolvePaciente(revision.getPacienteId());
+        MedicionBiometrica anterior = resolveMedicion(revision.getMedicionAnteriorId());
+        MedicionBiometrica actual = resolveMedicion(revision.getMedicionActualId());
+
+        byte[] pdfBytes = revisionPdfGenerator.generate(revision, paciente, anterior, actual);
         String pdfUrl = pdfStorageService.storePdf(id, pdfBytes);
-        if (revision.getPdfUrl() == null || revision.getPdfUrl().isBlank()) {
+        if (pdfUrl != null && !pdfUrl.isBlank() && !Objects.equals(revision.getPdfUrl(), pdfUrl)) {
             revision.setPdfUrl(pdfUrl);
+            revisionRepository.save(revision);
         }
         return pdfBytes;
+    }
+
+    private Paciente resolvePaciente(String pacienteId) {
+        if (pacienteRepository == null || pacienteId == null || pacienteId.isBlank()) {
+            return null;
+        }
+        return pacienteRepository.findById(pacienteId).orElse(null);
+    }
+
+    private MedicionBiometrica resolveMedicion(String medicionId) {
+        if (medicionBiometricaRepository == null || medicionId == null || medicionId.isBlank()) {
+            return null;
+        }
+        return medicionBiometricaRepository.findById(medicionId).orElse(null);
     }
 
     private RevisionDTO toDto(Revision revision) {

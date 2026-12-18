@@ -33,7 +33,7 @@ Plataforma cloud de nutrición deportiva y biometría. Flujo: alta paciente → 
   - `src/main/java/com/nutricionalcoach/controller/MedicionBiometricaController.java`
   - `src/main/java/com/nutricionalcoach/controller/RevisionController.java`
   - `src/main/java/com/nutricionalcoach/controller/RecordatorioController.java`
-- **Almacenamiento PDF:** `PdfStorageService.java`, `LocalPdfStorageService.java`, `S3PdfStorageService.java` (`S3Client` AWS SDK v2) inyectados en `RevisionServiceImpl.java`
+- **Almacenamiento y generación PDF:** `PdfStorageService.java`, `LocalPdfStorageService.java`, `S3PdfStorageService.java` (`S3Client` AWS SDK v2) y `RevisionPdfGenerator.java` (componente OpenPDF `1.3.27` `PdfPTable`) inyectados en `RevisionServiceImpl.java` (`@Transactional`, con persistencia de `pdfUrl`).
 - **Frontend SPA:** `frontend/src/app/core/api.config.ts` (`API_BASE_URL = '/api/v1'`) y build estático en `frontend/dist/frontend/browser/`
 
 ## Contratos clave (rutas/firmas representativas)
@@ -69,8 +69,8 @@ Client (Angular :4200 en dev / Nginx :80 en prod)
 - **Separación lógica-interfaz:** ver `docs/constitution.md` §2, `AGENTS.md`.
 - **Testing obligatorio:** ver `docs/constitution.md` §4 y `DEV_RUNBOOK.md`.
 
-## Estado actual (2026-12-12)
-- **Rama activa:** `feat/openapi-recordatorios-historial` (pusheada a `origin`, sobre `main` en `1c2c0d7` tras PR #1–#11 mergeados).
-- **MVP + AWS Emulator + Update Paciente + Auto-Deltas/Recordatorios + Hardening + OpenAPI/Historial:** `75/75` tests backend verdes (`mvn21.cmd test`) + E2E vivo H2 + `SnakeYAML` estricto `docs/openapi.yaml` (`9` paths) + `23/23` tests frontend Angular 18 verdes (`tsc`, Karma `ChromeHeadless` y `npm run build`), con `odd-verifier` `PASS`.
-- **Emulador AWS Local (100 % aislado):** Integrado `aws/aws-emulator` (`1.0.918`) en `https://127.0.0.1:9297` (`Account 000000000000`, `scripts/init-aws-local.ps1`/`.sh`, `application-aws-emulator.properties`, `S3ClientConfig` con `truststore.p12` y `emulator_credentials`) con prueba viva S3 + OpenPDF; además se conserva el laboratorio Compose `C:\lab-aws-nutricional\` (PostgreSQL 16 + Nginx + LocalStack `4.14.0`). Despliegue en AWS Free Tier descartado por decisión del usuario.
-- **Próximos pasos:** ver `plan.md` y `TODO.md` (**Mañana**: abrir/mergear PR #12 `feat/openapi-recordatorios-historial` → `main` y abordar **TODO 4** con `odd/tasks/pdf-enriquecido-s3.md`: PDF enriquecido + persistencia de `pdfUrl` + S3 en `aws-emulator`).
+## Estado actual (2026-12-17)
+- **Rama activa:** `feat/pdf-enriquecido-s3` (pusheada a `origin`, sobre `main` en `5865d60` tras PR #1–#12 mergeados).
+- **MVP + AWS Emulator + Update Paciente + Auto-Deltas/Recordatorios + Hardening + OpenAPI/Historial + PDF Enriquecido (`T1`–`T3` + builds pre-PR):** `84/84` tests backend verdes (`mvn21.cmd test` / `clean package` con JAR en `target/` + E2E H2 + `odd-verifier` `PASS`) + `23/23` tests frontend Angular 18 verdes (`tsc`, Karma `ChromeHeadless` y `npm run build`). Todo el flujo en perfil `local` (`H2` + `LocalPdfStorageService` + Angular `:4200`) funciona al 100 % sin Docker.
+- **Emulador AWS Local (100 % aislado):** Integrado `aws/aws-emulator` (`1.0.918`; última release upstream `v1.0.1286`) en `https://127.0.0.1:9297` (`Account 000000000000`, `scripts/init-aws-local.ps1`/`.sh`, `application-aws-emulator.properties`, `S3ClientConfig` con `truststore.p12` y `emulator_credentials`); Docker Desktop `4.29.0` quedó en deadlock (`com.docker.service` `Stopped`, `docker info` timeout, `wsl -l -v` sin `docker-desktop-data` ni distro Linux WSL2 alternativa). Despliegue en AWS Free Tier descartado por decisión del usuario.
+- **Próximos pasos:** ver `odd/tasks/pdf-enriquecido-s3.md`, `plan.md` y `TODO.md` (**Mañana**: (A) reparar/reiniciar Docker Desktop o usar WSL2 Ubuntu + `aws-emulator` nativo para completar `T4` y cerrar **PR #13**; o (B) continuar sin Docker publicando **PR #13** con `T1`–`T3` y/o avanzando producto en `local` H2 + Angular, ej. mostrar/refrescar `pdfUrl` en `RevisionesDetalleComponent`).
