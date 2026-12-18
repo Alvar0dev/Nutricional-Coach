@@ -45,8 +45,8 @@
 
 ---
 
-### Próximos pasos sugeridos para continuar (Ruta B -> TODO 2 sin Docker / T4 diferido)
-1. **TODO 2 — Mostrar y refrescar `pdfUrl` en Angular (`Small`, sin Docker):** crear rama `feat/revision-detalle-pdf-url` desde `main`, añadir `revisiones-detalle.component.spec.ts` (TDD `RED -> GREEN`), mostrar `revision.pdfUrl` (o `'Pendiente de generar'`) en `RevisionesDetalleComponent`, refrescar `obtenerPorId(id)` tras `descargarPdf()`, validar `tsc` + Karma + `npm run build` + prueba viva `local` H2 y preparar **PR #14**.
+### Próximos pasos sugeridos para continuar mañana (Ruta B -> TODO 2 sin Docker / T4 diferido)
+1. **TODO 2 — Mostrar y refrescar `pdfUrl` en Angular (`Small`, sin Docker):** crear rama `feat/revision-detalle-pdf-url` desde `main`, añadir `revisiones-detalle.component.spec.ts` (TDD `RED -> GREEN`), mostrar `revision.pdfUrl` (o `'Pendiente de generar'`) en `RevisionesDetalleComponent`, refrescar `obtenerPorId(id)` tras `descargarPdf()`, validar `tsc` + Karma + `npm run build` + prueba viva `local` H2 y abrir/mergear **PR #14**.
 2. **T4 diferido (cuando vuelva Docker Desktop o WSL2 Ubuntu):** ejecutar `. .\scripts\init-aws-local.ps1` (opcional `v1.0.1286`), validar PDF enriquecido + subida S3 (`127.0.0.1:9297`) + `pdfUrl` (`s3://...`) + caché hit (`local,aws-emulator`), cerrar y archivar `odd/tasks/pdf-enriquecido-s3.md` en `odd/tasks/archive/` mediante PR propio.
 
 ---

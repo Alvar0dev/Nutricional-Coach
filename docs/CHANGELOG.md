@@ -1328,8 +1328,24 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
   - Verificado antes del merge que `\\.\pipe\docker_engine` seguía ausente (`False`), `com.docker.service` `Stopped` y `wsl -l -v` solo con `docker-desktop (Stopped)` (sin deadlock ya al llamar `docker info`).
   - Creado y mergeado **PR #13** (`https://github.com/Alvar0dev/Nutricional-Coach/pull/13`, commit `05f2319`) bajo estrategia `single-pr` con `size:exception` (`13` archivos, `898` inserciones y `61` eliminaciones integrando `T1` `b183eb0`, `T2` `e2a7ec8` y `T3` `449a7e7`).
   - Sincronizada `main` con fast-forward (`5865d60..05f2319`), eliminada la rama `feat/pdf-enriquecido-s3` en local (`-d`) y en `origin` (`--delete` + `git fetch --prune`), quedando únicamente `main` y `origin/main`.
-- **Sincronización documental post-PR #13 en `main`:**
-  - Actualizados `odd/tasks/pdf-enriquecido-s3.md` (`L8`, mantenido activo sin archivar por `T4` pendiente), `odd/task/estado-actual-proyecto.md` (`L21`), `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo` y espejo Engram `#495`.
+- **Sincronización documental post-PR #13 y cierre de jornada en `main`:**
+  - Actualizados `odd/tasks/pdf-enriquecido-s3.md` (`L8`, mantenido activo sin archivar por `T4` pendiente), `odd/task/estado-actual-proyecto.md` (`L21`), `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo` y espejo Engram (`#495`, `#555`, `#556`), y pusheado `main` a `origin/main`.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Docker Desktop detenido tras limpiar el deadlock (`T4` inviable hoy sin entorno Linux WSL2)**
+   - **Problema:** Al comprobar de nuevo el entorno el `2026-12-18`, el deadlock de la pipe ya había desaparecido (`Test-Path "\\.\pipe\docker_engine"` devolvió `False`, y `docker info` falló rápido contra `dockerDesktopLinuxEngine`), pero `com.docker.service` seguía `Stopped` y `wsl -l -v` solo mostraba `docker-desktop (Stopped)`, impidiendo correr `aws-emulator` (`S4`).
+   - **Solución:** Se ejecutó la Ruta B (**TODO 1**): publicar y mergear **PR #13** parcial con `T1`–`T3` (`S1`–`S3` verificados), mantener `odd/tasks/pdf-enriquecido-s3.md` abierto en `odd/tasks/` (sin mover a `odd/tasks/archive/`) y diferir `T4` (`S4`) a un futuro PR.
+   - **Por qué:** Evita retener cambios de backend/PDF ya probados (`84/84` + `odd-verifier PASS`) sin falsear el estado de `S4` ni cerrar prematuramente el tracking.
+
+2. **Tamaño acumulado de la rama sobre el umbral de `chained-pr` (`>400` líneas)**
+   - **Problema:** Sumando `T1`–`T3` (`655`/`31` en `src/`) y los cierres documentales (Días 38–41), `feat/pdf-enriquecido-s3` alcanzó `898` inserciones y `61` eliminaciones en `13` archivos, superando el presupuesto orientativo de `400` líneas bajo `delivery_strategy: ask-on-risk`. También se verificó previamente la ausencia de `.github/PULL_REQUEST_TEMPLATE.md` o checks de CI bloqueantes.
+   - **Solución:** Con aprobación explícita del usuario (`haz todo 1`), se documentó `single-pr` con `size:exception` tanto en el cuerpo de **PR #13** como en `odd/tasks/pdf-enriquecido-s3.md`, evidenciando que los commits atómicos ejecutables (`T2` `e2a7ec8`: `353` líneas y `T3` `449a7e7`: `333` líneas) cumplen cada uno `<= 400` líneas.
+   - **Por qué:** Preservar trazabilidad de revisión y límites limpios de rollback sin dividir artificialmente una feature ya cohesionada.
+
+3. **Separación entre merge remoto autorizado, archivos ajenos y push documental a `main`**
+   - **Problema:** Tras el merge de **PR #13** (`05f2319`), la sincronización documental en `main` no debía arrastrar `opencode.json` ni `spring-petclinic/`, ni pushearse directo a `origin/main` hasta contar con autorización explícita de cierre/push.
+   - **Solución:** Se usó `git add --` explícito solo sobre los `8` archivos de documentación en `main` (`5a3be4e` local primero), completando el cierre de dificultades y el `git push origin main` tras la instrucción final de cierre de jornada.
+   - **Por qué:** Respetar el control humano sobre commits/pushes en `main` y proteger la limpieza del árbol de trabajo.
 
 ## Por qué se ha construido así
 - **Desacoplar `T1`–`T3` (`S1`–`S3` verificados) de `T4` (`S4` bloqueado por Docker Desktop):** Evita dejar retenido en una rama código ya probado (`RevisionPdfGenerator` + persistencia `@Transactional` de `pdfUrl` + `odd-verifier PASS`) mientras Docker Desktop siga caído en Windows, sin falsificar `S4` ni archivar `odd/tasks/pdf-enriquecido-s3.md`.
@@ -1337,10 +1353,11 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ## Verificación
 - **Suite backend en `main` tras merge de PR #13 (`05f2319`):** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes** (`Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, `11.118 s`).
+- **Suite backend final sobre `main` pusheado tras cierre Día 42 (`HEAD`):** `C:\Users\alvar\bin\mvn21.cmd test` -> **`84/84` verdes**.
 - **Pendiente diferido:** `T4` (`S4` prueba viva en `aws-emulator` `127.0.0.1:9297`) queda explícitamente diferida para un PR futuro una vez se recupere Docker Desktop o se configure WSL2 Linux.
 
 ## Riesgo
-`Risk: item 3` heredado del merge de `T3` (`RevisionServiceImpl.generarPdfRevision`), cubierto con `odd-verifier` `PASS` (`S1`–`S3` `met`), `84/84` backend en `main` y `23/23` Angular verificados previamente; `S4` diferido y documentado sin ocultar.
+`Risk: item 3` heredado del merge de `T3` (`RevisionServiceImpl.generarPdfRevision`), cubierto con `odd-verifier` `PASS` (`S1`–`S3` `met`), `84/84` backend en `main` y `23/23` Angular verificados previamente; el cierre documental posterior es `Risk: none`. `S4` sigue diferido y documentado sin ocultar.
 
 ---
 

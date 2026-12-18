@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-18 (`main` en `05f2319`, **PR #13** parcial `T1`–`T3` mergeado y rama `feat/pdf-enriquecido-s3` limpiada). `84/84` backend y `23/23` Angular (`tsc` + `npm run build`) operativos sin Docker en perfil `local` (`H2` + `LocalPdfStorageService`); `T4` (`aws-emulator` `127.0.0.1:9297`) diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux.
+Estado: 2026-12-18 (`main` pusheada a `origin` tras **PR #13** parcial `T1`–`T3` en `05f2319` y limpieza de `feat/pdf-enriquecido-s3`). `84/84` backend y `23/23` Angular (`tsc` + `npm run build`) operativos sin Docker en perfil `local` (`H2` + `LocalPdfStorageService`); `T4` (`aws-emulator` `127.0.0.1:9297`) diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux.
 
 ## Entorno requerido
 
