@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-18 (`main` pusheada a `origin` tras **PR #13** parcial `T1`–`T3` en `05f2319` y limpieza de `feat/pdf-enriquecido-s3`). `84/84` backend y `23/23` Angular (`tsc` + `npm run build`) operativos sin Docker en perfil `local` (`H2` + `LocalPdfStorageService`); `T4` (`aws-emulator` `127.0.0.1:9297`) diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux.
+Estado: 2026-12-19 (`feat/revision-detalle-pdf-url` pusheada a `origin`, sobre `main` en `e4198c6` tras **PR #13**). Completado **TODO 2** (`RevisionesDetalleComponent` muestra y refresca `pdfUrl`, `bd4ad34`, `27/27` Angular + `tsc` + `npm run build` + `84/84` backend + prueba viva H2 `:18094`, `Risk: none`); listo mañana para **PR #14** (`T4` en `aws-emulator` diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux).
 
 ## Entorno requerido
 
@@ -57,10 +57,10 @@ npm start
 ### Suite de tests
 
 ```bash
-# Backend — suite completa (84/84 verdes en feat/pdf-enriquecido-s3; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
+# Backend — suite completa (84/84 verdes; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
-# Frontend — suite completa en ChromeHeadless (23/23 verdes)
+# Frontend — suite completa en ChromeHeadless (27/27 verdes)
 cd frontend
 npm test -- --watch=false --browsers=ChromeHeadless
 ```
