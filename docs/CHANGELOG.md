@@ -1361,5 +1361,47 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 43 — 2026-12-19 — TODO 2 (`feat/revision-detalle-pdf-url`): Mostrar y refrescar `pdfUrl` en `RevisionesDetalleComponent` (Angular 18)
+
+## Cambios realizados
+- **Implementación frontend (`bd4ad34`, sin tocar backend ni `docs/openapi.yaml`):**
+  - Creada la rama `feat/revision-detalle-pdf-url` a partir de `main` (`e4198c6`).
+  - Creado `frontend/src/app/pages/revisiones-detalle/revisiones-detalle.component.spec.ts` (`4` tests TDD con `HttpTestingController`, `provideRouter([])` y `ActivatedRoute`).
+  - Actualizado `frontend/src/app/pages/revisiones-detalle/revisiones-detalle.component.html` añadiendo la fila `URL del PDF` enlazada a `pdfUrlTexto`.
+  - Actualizado `frontend/src/app/pages/revisiones-detalle/revisiones-detalle.component.ts` añadiendo el getter `pdfUrlTexto` (`trim()` + fallback `'Pendiente de generar'`) y el helper `refrescarDetalleTrasDescarga(id)` invocado al completarse `descargarPdf()` para actualizar `this.revision` con el `pdfUrl` persistido en BD.
+- **Cierre documental de jornada (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):**
+  - Registrados los resultados de `TODO 2`, las dificultades técnicas, el porqué del diseño y el plan de mañana (**PR #14** + `T4` diferido).
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Evitar parpadeo de interfaz y no ocultar una descarga exitosa si falla el refresco posterior**
+   - **Problema:** Si `descargarPdf()` reutilizara `cargar(id)` al finalizar la descarga del blob, volvería a activar `cargando = true` (parpadeo) y, si el `GET /api/v1/revisiones/{id}` de refresco fallara puntualmente (`500`), escribiría en `this.error` ocultando la ficha de la revisión pese a que el PDF ya se descargó correctamente.
+   - **Solución:** Se creó el helper separado `refrescarDetalleTrasDescarga(id)` que consulta `obtenerPorId(id)` en segundo plano, actualiza `this.revision` al recibir respuesta y absorbe errores puntuales sin alterar `cargando`, `error` ni `errorPdf`.
+   - **Por qué:** Priorizar la resiliencia de UX: el refresco de `pdfUrl` es una mejora progresiva no bloqueante tras una descarga ya exitosa.
+
+2. **Probar descargas `Blob` en Karma `ChromeHeadless` sin disparar descargas reales y normalizar `pdfUrl` vacía/espacios**
+   - **Problema:** `RevisionesDetalleComponent` no tenía archivo `.spec.ts`, y su método `descargarPdf()` crea un enlace `<a>` dinámico con `window.URL.createObjectURL(blob)` y ejecuta `a.click()`, lo que provocaría descargas reales en `ChromeHeadless` si no se intercepta; además una `pdfUrl` con solo espacios (`"   "`) no debe mostrarse en blanco.
+   - **Solución:** Se centralizó la normalización en el getter `pdfUrlTexto` (`this.revision?.pdfUrl?.trim() || 'Pendiente de generar'`) y en `revisiones-detalle.component.spec.ts` se espiaron `window.URL.createObjectURL`, `window.URL.revokeObjectURL` y `HTMLAnchorElement.prototype.click`, validando `RED` (`3 FAILED, 1 SUCCESS`) -> `GREEN` (`4/4` en el spec, `27/27` en toda la suite).
+   - **Por qué:** Garantizar pruebas deterministas sin efectos secundarios en disco y mantener la plantilla libre de lógica de cadenas.
+
+3. **Confirmar en vivo el flujo completo sin Docker usando el JDK 21 exacto del proyecto**
+   - **Problema:** Sin Docker Desktop activo (`T4` diferido), era necesario comprobar contra el JAR empaquetado de `main` (`PR #13`) que el contrato real pasa `pdfUrl` de vacío a `/api/v1/revisiones/{id}/pdf` tras descargar el PDF, evitando usar un `java` erróneo del `PATH` de Windows o dejar procesos Java colgados.
+   - **Solución:** Se inspeccionó `C:\Users\alvar\bin\mvn21.cmd` para usar `C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot\bin\java.exe` sobre `target/nutricional-coach-1.0.0-SNAPSHOT.jar` con `--spring.profiles.active=local --server.port=18094` dentro de un bloque `try/finally` que garantiza el cierre del proceso.
+   - **Por qué:** Validar extremo a extremo la integración real entre el cambio de PR #13 y la nueva lógica de refresco en Angular sin dependencias externas.
+
+## Por qué se ha construido así
+- **Tamaño `Small` en ODD:** Cambio acotado a un único componente hoja (`RevisionesDetalleComponent`), resumible desde `git diff`, sin crear un `odd/tasks/*.md` adicional ni modificar `odd/tasks/pdf-enriquecido-s3.md` (que sigue reservado a `T4` diferido).
+- **Reutilización del contrato existente:** `RevisionDTO.pdfUrl` ya estaba definido en `frontend/src/app/core/models/revision.dto.ts` y persistido en el backend desde **PR #13**, por lo que no se requirieron cambios en `docs/openapi.yaml` ni en servicios compartidos.
+
+## Verificación
+- **TDD Angular (`RED -> GREEN`):** `npx ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/revisiones-detalle/revisiones-detalle.component.spec.ts` -> `3 FAILED, 1 SUCCESS` -> suite completa `npm test -- --watch=false --browsers=ChromeHeadless` -> **`TOTAL: 27 SUCCESS`** (`23` previos + `4` nuevos).
+- **Typecheck y build Angular:** `npx tsc --noEmit -p tsconfig.app.json` (`0` errores) y `npm run build` OK (`355.57 kB`, `2.460 s`).
+- **Prueba viva H2 (`--spring.profiles.active=local --server.port=18094`):** creada revisión `1e9bc15f-5387-4de0-b731-bab65066009e` con `pdfUrl` vacío -> `GET /api/v1/revisiones/{id}/pdf` respondió `200 application/pdf` (`2129` bytes, `%PDF`) -> `GET /api/v1/revisiones/{id}` devolvió `/api/v1/revisiones/1e9bc15f-5387-4de0-b731-bab65066009e/pdf`.
+- **Verificación sobre `HEAD` pusheado (`origin/feat/revision-detalle-pdf-url`):** `27/27` frontend Karma `ChromeHeadless` + `84/84` backend `mvn21.cmd test`.
+
+## Riesgo
+`Risk: none` (cambio aislado en un componente hoja de Angular `RevisionesDetalleComponent`, sin alteraciones en contratos REST, servicios compartidos ni backend).
+
+---
+
 
 

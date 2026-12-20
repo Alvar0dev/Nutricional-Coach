@@ -54,6 +54,11 @@ export class RevisionesDetalleComponent implements OnInit {
     });
   }
 
+  get pdfUrlTexto(): string {
+    const url = this.revision?.pdfUrl?.trim();
+    return url ? url : 'Pendiente de generar';
+  }
+
   descargarPdf(): void {
     if (!this.revision?.id) {
       return;
@@ -70,11 +75,23 @@ export class RevisionesDetalleComponent implements OnInit {
         a.click();
         window.URL.revokeObjectURL(url);
         this.descargandoPdf = false;
+        this.refrescarDetalleTrasDescarga(id);
       },
       error: (err: HttpErrorResponse) => {
         this.errorPdf =
           err.status === 404 ? 'No se encontró el PDF de la revisión.' : 'No se pudo descargar el PDF.';
         this.descargandoPdf = false;
+      }
+    });
+  }
+
+  private refrescarDetalleTrasDescarga(id: string): void {
+    this.revisionService.obtenerPorId(id).subscribe({
+      next: (actualizada) => {
+        this.revision = actualizada;
+      },
+      error: () => {
+        // Mantener la descarga completada y el detalle visible si falla el refresco puntual.
       }
     });
   }

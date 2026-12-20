@@ -29,6 +29,8 @@
     <dd>{{ revision.ajustesEntreno || '-' }}</dd>
     <dt>Comentarios de ajuste</dt>
     <dd>{{ revision.comentariosAjuste || '-' }}</dd>
+    <dt>URL del PDF</dt>
+    <dd>{{ pdfUrlTexto }}</dd>
   </dl>
 
   <button type="button" (click)="descargarPdf()" [disabled]="descargandoPdf">
