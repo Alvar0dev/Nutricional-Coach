@@ -19,3 +19,21 @@ button {
   color: #b00;
   margin: 0.5rem 0;
 }
+
+.pdf-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pdf-disponible {
+  background-color: #e6f4ea;
+  color: #137333;
+}
+
+.pdf-pendiente {
+  background-color: #f1f3f4;
+  color: #5f6368;
+}

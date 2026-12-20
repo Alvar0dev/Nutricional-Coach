@@ -17,6 +17,7 @@
       <th>Delta músculo (kg)</th>
       <th>Ajustes dieta</th>
       <th>Ajustes entreno</th>
+      <th>PDF</th>
       <th>Acciones</th>
     </tr>
   </thead>
@@ -29,6 +30,11 @@
       <td>{{ rev.deltaMusculo ?? '-' }}</td>
       <td>{{ rev.ajustesDieta || '-' }}</td>
       <td>{{ rev.ajustesEntreno || '-' }}</td>
+      <td>
+        <span [class]="tienePdf(rev) ? 'pdf-badge pdf-disponible' : 'pdf-badge pdf-pendiente'">
+          {{ estadoPdf(rev) }}
+        </span>
+      </td>
       <td>
         <button type="button" (click)="verDetalle(rev.id!)">Ver detalle</button>
         <button

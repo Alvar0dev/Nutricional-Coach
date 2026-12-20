@@ -56,6 +56,14 @@ export class RevisionesListComponent implements OnInit {
     this.router.navigate(['/revisiones', id]);
   }
 
+  tienePdf(revision: RevisionDTO): boolean {
+    return Boolean(revision.pdfUrl?.trim());
+  }
+
+  estadoPdf(revision: RevisionDTO): string {
+    return this.tienePdf(revision) ? 'Disponible' : 'Pendiente';
+  }
+
   descargarPdf(id: string): void {
     this.descargandoId = id;
     this.errorPdf = '';
@@ -68,11 +76,23 @@ export class RevisionesListComponent implements OnInit {
         a.click();
         window.URL.revokeObjectURL(url);
         this.descargandoId = null;
+        this.refrescarRevisionTrasDescarga(id);
       },
       error: (err: HttpErrorResponse) => {
         this.errorPdf =
           err.status === 404 ? 'Revisión no encontrada para generar PDF.' : 'No se pudo descargar el PDF.';
         this.descargandoId = null;
+      }
+    });
+  }
+
+  private refrescarRevisionTrasDescarga(id: string): void {
+    this.revisionService.obtenerPorId(id).subscribe({
+      next: (actualizada) => {
+        this.revisiones = this.revisiones.map((rev) => (rev.id === id ? actualizada : rev));
+      },
+      error: () => {
+        // El PDF ya se descargó correctamente; un fallo de refresco no debe ocultar el listado ni el éxito.
       }
     });
   }
