@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-20 (`feat/revisiones-list-pdf-status-specs` sobre `main` en `f130d20` tras **PR #14**). Completado **TODO 2 offline** (`RevisionesListComponent` con columna `PDF` `Disponible`/`Pendiente` y refresco silencioso por fila + `10` specs TDD de listado y alta de revisiones, `46e83e4`, `37/37` Angular + `tsc` + `npm run build` `357.81 kB` + `84/84` backend, `Risk: none`); listo mañana para **PR #15** (`T4` en `aws-emulator` diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux).
+Estado: 2026-12-21 (`main` sincronizada con `origin/main` tras **PR #15**, `144f226`, sin ramas abiertas). Integrados **PR #14** y **PR #15** (`RevisionesDetalleComponent` + `RevisionesListComponent` con estado `PDF` y refresco silencioso + `14` specs Angular nuevos, `84/84` backend + `37/37` frontend en verde, `Risk: none`); `T4` en `aws-emulator` sigue diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux.
 
 ## Entorno requerido
 

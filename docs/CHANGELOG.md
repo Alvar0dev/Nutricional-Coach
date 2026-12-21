@@ -1449,6 +1449,49 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 45 — 2026-12-21 — TODO 1 (`main` en `144f226`): Publicación y merge de PR #15 (`single-pr` con `size:exception`), limpieza de rama y verificación en `main`
+
+## Cambios realizados
+- **PR #15 (`feat/revisiones-list-pdf-status-specs` -> `main`) y limpieza de rama:**
+  - Evaluado el tamaño real del diff frente a `origin/main`: `12 files changed, 461 insertions(+), 26 deletions(-)` (`487` líneas: `44` de código UI productivo, `337` de specs unitarios y `106` de docs ODD).
+  - Solicitada y obtenida aprobación explícita de `size:exception` para publicar como `single-pr` (en lugar de partir en 2 PRs de ~225 y ~262 líneas).
+  - Publicado y mergeado **PR #15** en GitHub (`https://github.com/Alvar0dev/Nutricional-Coach/pull/15`, merge commit `144f226`, `--merge --delete-branch`).
+  - Sincronizada `main` local por fast-forward a `origin/main` (`144f226`), podada la referencia remota obsoleta (`git fetch --prune origin` -> solo `* main` y `remotes/origin/main`) y re-verificadas ambas suites completas en `main` (`84/84` backend + `37/37` frontend).
+- **Cierre documental de jornada (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):**
+  - Consolidado el estado limpio de `main` tras **PR #15**, documentadas las dificultades/porqué y planteados los TODOs para mañana (`T4` diferido si vuelve Docker Desktop / WSL2 Linux, o siguiente incremento offline en Angular + H2).
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Superación del presupuesto de 400 líneas (`chained-pr`) por volumen de specs y docs ODD**
+   - **Problema:** Al auditar `git diff --shortstat origin/main...HEAD` antes de abrir el PR, el total resultó en `487` líneas cambiadas (`> 400`), lo que dispara la regla de `chained-pr`.
+   - **Solución:** Se desglosó el presupuesto real (`44` líneas de código productivo, `337` de specs unitarios y `106` de docs ODD) y se consultó explícitamente entre `single-pr` con `size:exception` o división en 2 PRs independientes; tras confirmación, se documentó la justificación de `size:exception` en el cuerpo de **PR #15**.
+   - **Por qué:** Mantener el control de carga de revisión sin recortar nunca tests ni documentación para encajar artificialmente en el umbral.
+
+2. **Estado transitorio `mergeable: UNKNOWN` recién creado el PR en GitHub**
+   - **Problema:** Al consultar `gh pr view 15` en el mismo instante posterior a `gh pr create`, GitHub aún no había calculado el árbol de merge (`mergeable: "UNKNOWN"`, `mergeStateStatus: "UNKNOWN"`).
+   - **Solución:** Se procedió a ejecutar `gh pr merge 15 --merge --delete-branch` en un paso separado una vez procesado en el servidor y se comprobó explícitamente el resultado (`state: "MERGED"`, `mergeCommit: 144f226`).
+   - **Por qué:** Evitar falsos positivos de conflicto y confirmar con evidencia real la fusión y el SHA final en `origin/main`.
+
+3. **Preservar cambios locales ajenos (`opencode.json`, `spring-petclinic/`) al cambiar de rama y limpiar referencias remotas**
+   - **Problema:** El repositorio mantiene modificaciones ajenas no versionables (`opencode.json` y el submódulo `spring-petclinic/`) y `gh pr merge --delete-branch` podía dejar referencias remotas cacheadas en local.
+   - **Solución:** Se confirmó que esos archivos no cambiaron entre ramas, se ejecutó `git fetch --prune origin` eliminando `origin/feat/revisiones-list-pdf-status-specs` y se validó con `git status --short --branch` y `git branch -a`.
+   - **Por qué:** Dejar `main` completamente limpia sin arrastrar ramas fusionadas ni tocar archivos fuera de alcance.
+
+## Por qué se ha construido así
+- **Cierre de ciclo en `main` antes de abrir un nuevo frente:** Integrar primero **PR #15** (`144f226`) garantiza que tanto el indicador `PDF` en detalle (**PR #14**) como en listado + sus 10 specs unitarios (**PR #15**) estén consolidados y verificados en `main` antes de decidir entre retomar `T4` (con Docker/WSL2) o abrir la siguiente mejora offline.
+- **Convención uniforme de historial:** Se mantiene `--merge` en GitHub (igual que PR #12, PR #13 y PR #14) y commits documentales separados en `main` (`Risk: none`) conservando abierto `odd/tasks/pdf-enriquecido-s3.md` únicamente por `T4`.
+
+## Verificación
+- **En `main` tras merge de PR #15 (`144f226`) y tras el cierre documental pusheado:**
+  - Backend (`mvn21.cmd test`): **`84/84`** (`0 Failures, 0 Errors, 0 Skipped`, `BUILD SUCCESS`).
+  - Frontend (`npm test -- --watch=false --browsers=ChromeHeadless`): **`37/37 SUCCESS`**.
+  - Git / GitHub: PR #15 `MERGED` (`144f226`), `git branch -a` solo con `main` y `origin/main`, y `opencode.json` / `spring-petclinic/` intactos.
+
+## Riesgo
+`Risk: none` (integración en `main` de cambios exclusivamente de UI hoja y tests ya verificados en PR #15 + cierre documental ODD; `T4`/`S4` sigue explícitamente diferido en `odd/tasks/pdf-enriquecido-s3.md`).
+
+---
+
+
 
 
 
