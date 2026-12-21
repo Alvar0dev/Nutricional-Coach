@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-19 (`feat/revision-detalle-pdf-url` pusheada a `origin`, sobre `main` en `e4198c6` tras **PR #13**). Completado **TODO 2** (`RevisionesDetalleComponent` muestra y refresca `pdfUrl`, `bd4ad34`, `27/27` Angular + `tsc` + `npm run build` + `84/84` backend + prueba viva H2 `:18094`, `Risk: none`); listo mañana para **PR #14** (`T4` en `aws-emulator` diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux).
+Estado: 2026-12-20 (`feat/revisiones-list-pdf-status-specs` sobre `main` en `f130d20` tras **PR #14**). Completado **TODO 2 offline** (`RevisionesListComponent` con columna `PDF` `Disponible`/`Pendiente` y refresco silencioso por fila + `10` specs TDD de listado y alta de revisiones, `46e83e4`, `37/37` Angular + `tsc` + `npm run build` `357.81 kB` + `84/84` backend, `Risk: none`); listo mañana para **PR #15** (`T4` en `aws-emulator` diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux).
 
 ## Entorno requerido
 
@@ -60,7 +60,7 @@ npm start
 # Backend — suite completa (84/84 verdes; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
-# Frontend — suite completa en ChromeHeadless (27/27 verdes)
+# Frontend — suite completa en ChromeHeadless (37/37 verdes)
 cd frontend
 npm test -- --watch=false --browsers=ChromeHeadless
 ```

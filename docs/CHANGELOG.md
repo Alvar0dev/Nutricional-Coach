@@ -1403,5 +1403,52 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 44 — 2026-12-20 — PR #14 mergeado en `main` (`f130d20`) + TODO 2 offline (`feat/revisiones-list-pdf-status-specs`): indicador PDF en listado y 10 specs de revisiones
+
+## Cambios realizados
+- **PR #14 (`feat/revision-detalle-pdf-url` -> `main`) y limpieza de rama:**
+  - Publicado y mergeado **PR #14** en GitHub (`https://github.com/Alvar0dev/Nutricional-Coach/pull/14`, merge commit `f130d20`, `--merge --delete-branch`).
+  - Sincronizada `main` por fast-forward a `origin/main` (`f130d20`), podada la referencia remota obsoleta (`git fetch --prune origin`) y re-verificadas las suites completas en `main` (`84/84` backend + `27/27` frontend).
+- **TODO 2 offline (`46e83e4` en `feat/revisiones-list-pdf-status-specs`, sin Docker):**
+  - Actualizado `frontend/src/app/pages/revisiones-list/revisiones-list.component.ts` añadiendo `tienePdf(revision)`, `estadoPdf(revision)` (`'Disponible'` / `'Pendiente'` con `trim()`) y `refrescarRevisionTrasDescarga(id)` invocado al completarse `descargarPdf(id)` para actualizar solo esa fila in-place vía `GET /api/v1/revisiones/{id}`.
+  - Actualizados `frontend/src/app/pages/revisiones-list/revisiones-list.component.html` y `revisiones-list.component.css` incorporando la columna `PDF` con badge `.pdf-badge` (`.pdf-disponible` / `.pdf-pendiente`).
+  - Creado `frontend/src/app/pages/revisiones-list/revisiones-list.component.spec.ts` (`5` specs TDD: estados `Pendiente`/`Disponible`, descarga Blob + refresco silencioso, tolerancia a fallo `500` en el refresco, error `404` sin refresco, error de listado y navegación).
+  - Creado `frontend/src/app/pages/revisiones-nuevo/revisiones-nuevo.component.spec.ts` (`5` specs TDD: precarga por parámetro `:id` + mediciones, recálculo/redondeo de deltas con fallback `0` en `masaMuscularKg`, validación de `pacienteId` obligatorio, `POST` con `pacienteId` recortado + navegación y manejo de error `400`).
+- **Cierre documental de jornada (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):**
+  - Registrado el merge de **PR #14**, la implementación de **TODO 2 offline**, las dificultades técnicas, el porqué del diseño y el plan de mañana (**PR #15** + `T4` diferido o siguiente mejora offline).
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Mergear PR #14 y limpiar ramas preservando archivos locales ajenos (`opencode.json`, `spring-petclinic/`)**
+   - **Problema:** El árbol de trabajo contenía cambios locales ajenos (`opencode.json` y el submódulo `spring-petclinic/`) que no deben tocarse ni perderse al cambiar a `main`, y el borrado remoto podía dejar referencias de seguimiento obsoletas en local.
+   - **Solución:** Se verificó que dichos archivos no diferían entre ramas, se ejecutó `gh pr merge 14 --merge --delete-branch` (manteniendo la convención de merge commit de PR #12 y PR #13) y `git fetch --prune origin`, comprobando `git branch -a` (`* main`, `remotes/origin/main`) y `git status --short --branch`.
+   - **Por qué:** Mantener un historial consistente en `main` sin ramas residuales ni contaminación de archivos fuera de alcance.
+
+2. **Refrescar el badge de PDF de una sola fila en `RevisionesListComponent` sin parpadeo ni ocultar descargas exitosas**
+   - **Problema:** Reutilizar `cargar()` tras `descargarPdf(id)` volvería a activar `cargando = true` ocultando toda la tabla, recargaría todas las revisiones innecesariamente y, si el refresco devolviera `500`, escribiría en `this.error` tapando el listado pese a que el PDF ya se había descargado.
+   - **Solución:** Se creó `refrescarRevisionTrasDescarga(id)` que consulta solo `obtenerPorId(id)`, reemplaza únicamente la fila descargada con `this.revisiones.map(...)` y absorbe errores silenciosamente sin tocar `cargando`, `error` ni `errorPdf`; además `tienePdf()` aplica `trim()` para tratar `pdfUrl` en blanco (`"   "`) como `'Pendiente'`.
+   - **Por qué:** Coherencia con el patrón resiliente ya validado en `RevisionesDetalleComponent` (PR #14) y mejor experiencia de usuario.
+
+3. **Aislar descargas Blob y cubrir casos límite de cálculo de deltas en Karma `ChromeHeadless`**
+   - **Problema:** Ni `RevisionesListComponent` ni `RevisionesNuevoComponent` disponían de tests unitarios; era necesario validar la descarga Blob sin disparar descargas reales en `ChromeHeadless` y comprobar el redondeo a 2 decimales y fallback `?? 0` cuando `masaMuscularKg` falta en la medición anterior.
+   - **Solución:** Se añadieron 10 specs TDD (`HttpTestingController`, `ActivatedRoute` configurable con `convertToParamMap` y spies sobre `window.URL.createObjectURL`, `window.URL.revokeObjectURL` y `HTMLAnchorElement.prototype.click`), verificando `RED` (`3 FAILED, 7 SUCCESS`) antes de editar el componente y `GREEN` (`37/37`) tras implementar.
+   - **Por qué:** Garantizar pruebas deterministas sin efectos en disco y proteger contra regresiones tanto el listado como el alta de revisiones.
+
+## Por qué se ha construido así
+- **Avance de valor sin depender de Docker:** Al seguir detenido Docker Desktop (`T4` diferido en `odd/tasks/pdf-enriquecido-s3.md`), primero se consolidó en `main` el trabajo ya listo (**PR #14**) y después se cerró el ciclo UX de `pdfUrl` llevando su estado al listado y cubriendo con tests unitarios las páginas de revisiones restantes.
+- **Tamaño `Small` en ODD (`Risk: none`):** Cambio aislado en un componente hoja de Angular (`RevisionesListComponent`) más dos archivos `.spec.ts` nuevos, sin tocar backend, `docs/openapi.yaml` ni servicios compartidos, manteniendo `odd/tasks/pdf-enriquecido-s3.md` reservado exclusivamente a `T4`.
+
+## Verificación
+- **En `main` tras PR #14 (`f130d20`):** `mvn21.cmd test` -> **`84/84`** (`BUILD SUCCESS`) y Angular Karma `ChromeHeadless` -> **`27/27 SUCCESS`**.
+- **TDD Angular (`RED -> GREEN`) en `feat/revisiones-list-pdf-status-specs` (`46e83e4`):**
+  - `RED` focal (`revisiones-list.component.spec.ts` + `revisiones-nuevo.component.spec.ts`): `TOTAL: 3 FAILED, 7 SUCCESS`.
+  - `GREEN` suite completa: `npx tsc --noEmit -p tsconfig.app.json` (`0` errores), `npm test -- --watch=false --browsers=ChromeHeadless` -> **`TOTAL: 37 SUCCESS`** (`27` previos + `10` nuevos) y `npm run build` OK (`357.81 kB`, `2.593 s`).
+- **Backend en `feat/revisiones-list-pdf-status-specs`:** `mvn21.cmd test` -> **`84/84`** (`BUILD SUCCESS`).
+
+## Riesgo
+`Risk: none` (cambio acotado al componente hoja `RevisionesListComponent` y dos suites unitarias Angular nuevas; sin cambios en backend, contratos REST ni servicios compartidos).
+
+---
+
+
 
 
