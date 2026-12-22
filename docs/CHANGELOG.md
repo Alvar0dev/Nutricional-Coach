@@ -1491,6 +1491,40 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 46 — 2026-12-22 — Opción B TODO 1 (`feat/pacientes-list-search-specs`): Filtro/búsqueda de pacientes sin tildes y 6 specs TDD
+
+## Cambios realizados
+- **Implementación frontend (`0356b8f` en `feat/pacientes-list-search-specs`, sobre `main` en `784f0dc`):**
+  - Actualizado `frontend/src/app/pages/pacientes-list/pacientes-list.component.ts` añadiendo `FormsModule`, `terminoBusqueda`, `limpiarBusqueda()`, getter `pacientesFiltrados` y `normalizarTexto()` (`trim`, minúsculas y normalización `NFD` eliminando diacríticos) para buscar por nombre completo o email.
+  - Actualizados `frontend/src/app/pages/pacientes-list/pacientes-list.component.html` y `pacientes-list.component.css` añadiendo la barra de acciones con input `#busquedaPacientes`, botón `Limpiar` condicional y mensajes diferenciados para listado vacío frente a búsqueda sin coincidencias.
+  - Creado `frontend/src/app/pages/pacientes-list/pacientes-list.component.spec.ts` (`6` specs TDD: filtrado sin sensibilidad a tildes/mayúsculas por nombre, apellidos y email + limpiar; mensaje sin coincidencias; listado vacío; soft-delete `DELETE` reflejado en la vista filtrada; cancelación de `confirm()` + error `404`; error de carga inicial + navegación).
+- **Cierre documental de jornada (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):**
+  - Documentado el proceso, dificultades, porqué y plan de mañana (**PR #16** + `T4` diferido o specs de mediciones).
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Alinear el endpoint exacto paginado de `PacienteService.listar()` en los tests `HttpTestingController`**
+   - **Problema:** Al preparar los specs sin asumir la URL, `PacienteService.listar(page = 0, size = 10)` añade automáticamente `?page=0&size=10` a `/api/v1/pacientes`; un `expectOne('/api/v1/pacientes')` habría fallado.
+   - **Solución:** Se verificó `frontend/src/app/core/services/paciente.service.ts` antes de escribir `pacientes-list.component.spec.ts` y se fijó la expectativa exacta `${API_BASE_URL}/pacientes?page=0&size=10`, observando `RED` limpio (`3 FAILED, 3 SUCCESS`) solo por los 3 tests del nuevo buscador.
+   - **Por qué:** Evitar falsos rojos por contratos mal supuestos y garantizar que `RED` valide exactamente el comportamiento nuevo.
+
+2. **Búsqueda robusta en español (tildes, mayúsculas, espacios) y distinción de estados vacíos**
+   - **Problema:** Comparaciones `toLowerCase().includes()` simples no encuentran `"María García"` cuando el usuario escribe `"garcia"`, y reutilizar `pacientes.length === 0` confundiría una búsqueda sin resultados con un listado realmente vacío.
+   - **Solución:** Se encapsuló `normalizarTexto()` con `.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')` y se separaron explícitamente los mensajes (`No hay pacientes registrados.` vs `No hay pacientes que coincidan con la búsqueda.`), manteniendo sincronizada la baja lógica (`soft-delete`) con `pacientesFiltrados`.
+   - **Por qué:** Mejorar la usabilidad real en español sin añadir dependencias externas ni lógica en la plantilla.
+
+## Por qué se ha construido así
+- **Filtro en cliente (`Small`, `Risk: none`):** Filtra sobre la colección ya cargada en `PacientesListComponent` sin alterar `docs/openapi.yaml`, el backend ni servicios compartidos, manteniendo el diff total por debajo del umbral de 400 líneas para un **PR #16** directo sin `size:exception`.
+
+## Verificación
+- **TDD Angular (`RED -> GREEN`):** `npx ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/pacientes-list/pacientes-list.component.spec.ts` (`3 FAILED, 3 SUCCESS`) -> suite completa `npm test -- --watch=false --browsers=ChromeHeadless` -> **`43/43 SUCCESS`** (`37` previos + `6` nuevos).
+- **Typecheck, build y backend:** `npx tsc --noEmit -p tsconfig.app.json` (`0` errores), `npm run build` (`359.49 kB`, `2.615 s`) y `mvn21.cmd test` (**`84/84`** `BUILD SUCCESS`), re-verificados sobre el `HEAD` pusheado.
+
+## Riesgo
+`Risk: none` (cambio aislado en `PacientesListComponent` y su suite unitaria; sin cambios en backend, contratos REST ni servicios compartidos).
+
+---
+
+
 
 
 

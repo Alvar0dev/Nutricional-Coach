@@ -3,11 +3,11 @@
 ## Objetivo
 Único archivo de definición de estado base ODD del proyecto y punto de partida para nuevas sesiones.
 
-Branch: `main` (sincronizada con `origin/main` tras **PR #15**, `144f226`)
+Branch: `feat/pacientes-list-search-specs` (pusheada a `origin`, sobre `main` en `784f0dc`, PR #15 mergeado)
 Delivery strategy: `ask-on-risk` (default)
 Test runner:
-- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`84/84` verdes verificados en `main` en Día 45)
-- Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` en `frontend/` (`37/37` verdes verificados en `main` en Día 45)
+- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`84/84` verdes verificados en Día 46)
+- Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` en `frontend/` (`43/43` verdes + `tsc` + `npm run build` verificados en Día 46)
 - Subproyecto independiente: `./gradlew test` en `spring-petclinic/` (no tocar sin permiso)
 
 ## Specs (invariantes)
@@ -37,8 +37,9 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | PDF enriquecido + persistencia `pdfUrl` — `T1`–`T3` (**PR #13** parcial) | Tracking `odd/tasks/pdf-enriquecido-s3.md` (`L1`–`L8`, Engram `#495`), `RevisionPdfGenerator` (`OpenPDF PdfPTable`, `Locale.US`, `"-"`, `Risk: none`), cableado en `RevisionServiceImpl` (`1/2/4/6-arg`, `@Transactional`, `save(pdfUrl)`) + E2E H2 + `odd-verifier` `PASS` (`84/84` en `main`, `Risk: item 3`) | done | **PR #13** (`single-pr`, `size:exception`) mergeado en `main` (`05f2319`), rama limpia local/remoto |
 | `pdfUrl` en detalle de revisión Angular (`TODO 2` Ruta B / **PR #14**) | `RevisionesDetalleComponent` muestra `URL del PDF` (`pdfUrlTexto` con fallback `'Pendiente de generar'`) y refresca `obtenerPorId(id)` tras `descargarPdf()` + `4` tests TDD (`27/27` Karma + `tsc` + build + prueba viva H2 `:18094`, `Risk: none`) | done | **PR #14** mergeado en `main` (`f130d20`), rama limpia local/remoto |
 | Indicador PDF en listado de revisiones + specs Angular (`TODO 2` offline Día 44 / **PR #15**) | `RevisionesListComponent` añade columna `PDF` (`Disponible`/`Pendiente`) y refresco silencioso por fila tras `descargarPdf(id)` + `10` specs TDD (`revisiones-list` `5` + `revisiones-nuevo` `5`, `37/37` Karma + `tsc` + `npm run build` `357.81 kB` + `84/84` backend, `Risk: none`) | done | **PR #15** (`single-pr`, `size:exception` `487` líneas) mergeado en `main` (`144f226`), rama limpia local/remoto |
+| Búsqueda de pacientes + specs Angular (`Opción B TODO 1` Día 46) | `PacientesListComponent` añade filtro sin tildes/mayúsculas por nombre, apellidos o email (`pacientesFiltrados`, `limpiarBusqueda`) + estados vacíos diferenciados + `6` specs TDD (`43/43` Karma + `tsc` + `npm run build` `359.49 kB` + `84/84` backend, `Risk: none`) | done | `feat/pacientes-list-search-specs` (`0356b8f`) |
 | Prueba viva `aws-emulator` (`T4` / `S4` diferida) | Validación en vivo de descarga PDF enriquecido, subida S3 (`127.0.0.1:9297`), persistencia `s3://...` y caché hit (`local,aws-emulator`); diferida por bloqueo de `Docker Desktop 4.29.0` (`com.docker.service` `Stopped`, sin distro WSL2 Linux) | pending | `odd/tasks/pdf-enriquecido-s3.md` (activo, sin archivar hasta cerrar `T4`) |
-| Próximos pasos | **Mañana (nuevo frente desde `main`):** retomar `T4` (`S4` en `aws-emulator`) si vuelve Docker Desktop / WSL2 Ubuntu y archivar `odd/tasks/pdf-enriquecido-s3.md`; si seguimos offline sobre H2 + Angular, implementar filtro/búsqueda de pacientes en `PacientesListComponent` + specs o cubrir con specs `MedicionesListComponent` y `MedicionNuevoComponent` | pending | `plan.md`, `TODO.md`, `todo` |
+| Próximos pasos | **Mañana (**PR #16** + siguiente frente):** abrir y mergear **PR #16** (`feat/pacientes-list-search-specs` -> `main`, `single-pr` <400 líneas), sincronizar `main` y limpiar la rama; luego retomar `T4` (`S4`) si vuelve Docker Desktop / WSL2 Ubuntu o seguir offline con specs TDD de `MedicionesListComponent` y `MedicionNuevoComponent` | pending | `plan.md`, `TODO.md`, `todo` |
 
 ## Log
 
@@ -66,3 +67,4 @@ L21: [asistente] 2026-12-18 (Día 42 — Ruta B TODO 1, PR #13 parcial en `main`
 L22: [asistente] 2026-12-19 (Día 43 — Ruta B TODO 2 en `feat/revision-detalle-pdf-url`): Implementado `pdfUrlTexto` (`'Pendiente de generar'` fallback) y `refrescarDetalleTrasDescarga(id)` en `RevisionesDetalleComponent` con `4` tests TDD en `revisiones-detalle.component.spec.ts` (`bd4ad34`, `RED -> GREEN`, `27/27` Karma `ChromeHeadless` + `tsc` + `npm run build` + prueba viva H2 `:18094`, `Risk: none`), documentado y pusheado a `origin` listo mañana para **PR #14**.
 L23: [asistente] 2026-12-20 (Día 44 — PR #14 en `main` + TODO 2 offline en `feat/revisiones-list-pdf-status-specs`): Publicado y mergeado **PR #14** (`f130d20`), sincronizada `main` (`84/84` backend + `27/27` frontend) y borrada `feat/revision-detalle-pdf-url` local/remoto; añadida columna `PDF` (`Disponible`/`Pendiente`) con refresco silencioso por fila en `RevisionesListComponent` y `10` specs TDD (`revisiones-list.component.spec.ts` + `revisiones-nuevo.component.spec.ts`, `46e83e4`, `RED -> GREEN`, `37/37` Karma + `tsc` + `npm run build` `357.81 kB` + `84/84` backend, `Risk: none`).
 L24: [asistente] 2026-12-21 (Día 45 — PR #15 en `main`): Aprobado `size:exception` (`487` líneas: `44` código UI, `337` specs, `106` docs ODD), publicado y mergeado **PR #15** (`feat/revisiones-list-pdf-status-specs` -> `main`, `144f226`), sincronizada `main`, borrada la rama local y remota (`git fetch --prune origin` -> solo `main`/`origin/main`), re-verificadas suites (`84/84` backend + `37/37` frontend), documentado el cierre y pusheada `main` a `origin/main`.
+L25: [asistente] 2026-12-22 (Día 46 — Opción B TODO 1 en `feat/pacientes-list-search-specs`): Añadido filtro de búsqueda sin tildes/mayúsculas por nombre, apellidos o email en `PacientesListComponent` (`pacientesFiltrados`, `limpiarBusqueda`, `normalizarTexto`) con `6` specs TDD (`0356b8f`, `RED -> GREEN`, `43/43` Karma + `tsc` + `npm run build` `359.49 kB` + `84/84` backend, `Risk: none`), documentado y pusheado a `origin` listo mañana para **PR #16**.
