@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { PacienteDTO } from '../../core/models/paciente.dto';
@@ -13,12 +14,13 @@ import { PacienteService } from '../../core/services/paciente.service';
 @Component({
   selector: 'app-pacientes-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './pacientes-list.component.html',
   styleUrl: './pacientes-list.component.css'
 })
 export class PacientesListComponent implements OnInit {
   pacientes: PacienteDTO[] = [];
+  terminoBusqueda = '';
   cargando = false;
   error = '';
   eliminandoId: string | null = null;
@@ -46,6 +48,22 @@ export class PacientesListComponent implements OnInit {
         this.cargando = false;
       }
     });
+  }
+
+  get pacientesFiltrados(): PacienteDTO[] {
+    const consulta = this.normalizarTexto(this.terminoBusqueda);
+    if (!consulta) {
+      return this.pacientes;
+    }
+    return this.pacientes.filter((paciente) => {
+      const nombreCompleto = this.normalizarTexto(`${paciente.nombre ?? ''} ${paciente.apellidos ?? ''}`);
+      const email = this.normalizarTexto(paciente.email);
+      return nombreCompleto.includes(consulta) || email.includes(consulta);
+    });
+  }
+
+  limpiarBusqueda(): void {
+    this.terminoBusqueda = '';
   }
 
   irNuevo(): void {
@@ -80,5 +98,13 @@ export class PacientesListComponent implements OnInit {
         this.eliminandoId = null;
       }
     });
+  }
+
+  private normalizarTexto(valor?: string): string {
+    return (valor ?? '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
   }
 }
