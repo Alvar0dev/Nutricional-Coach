@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-21 (`main` sincronizada con `origin/main` tras **PR #15**, `144f226`, sin ramas abiertas). Integrados **PR #14** y **PR #15** (`RevisionesDetalleComponent` + `RevisionesListComponent` con estado `PDF` y refresco silencioso + `14` specs Angular nuevos, `84/84` backend + `37/37` frontend en verde, `Risk: none`); `T4` en `aws-emulator` sigue diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux.
+Estado: 2026-12-22 (`feat/pacientes-list-search-specs` pusheada a `origin`, sobre `main` en `784f0dc` tras **PR #15**). Completado **Opción B TODO 1** (búsqueda sin tildes/mayúsculas en `PacientesListComponent` + `6` specs TDD, `0356b8f`, `43/43` Angular + `tsc` + `npm run build` `359.49 kB` + `84/84` backend, `Risk: none`); listo mañana para **PR #16** (`T4` en `aws-emulator` diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux).
 
 ## Entorno requerido
 
@@ -60,7 +60,7 @@ npm start
 # Backend — suite completa (84/84 verdes; Surefire excluye variables AWS_* para correr offline incluso tras init-aws-local)
 C:\Users\alvar\bin\mvn21.cmd test
 
-# Frontend — suite completa en ChromeHeadless (37/37 verdes)
+# Frontend — suite completa en ChromeHeadless (43/43 verdes)
 cd frontend
 npm test -- --watch=false --browsers=ChromeHeadless
 ```

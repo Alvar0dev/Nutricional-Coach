@@ -1,6 +1,21 @@
 <h2>Pacientes</h2>
 
-<button type="button" (click)="irNuevo()">Nuevo paciente</button>
+<div class="acciones-barra">
+  <button type="button" (click)="irNuevo()">Nuevo paciente</button>
+  <div class="busqueda">
+    <label for="busquedaPacientes">Buscar paciente</label>
+    <input
+      id="busquedaPacientes"
+      name="busquedaPacientes"
+      type="search"
+      [(ngModel)]="terminoBusqueda"
+      placeholder="Buscar por nombre, apellidos o email..."
+    />
+    <button *ngIf="terminoBusqueda" type="button" class="btn-limpiar" (click)="limpiarBusqueda()">
+      Limpiar
+    </button>
+  </div>
+</div>
 
 <div *ngIf="error" class="error">{{ error }}</div>
 
@@ -8,7 +23,7 @@
 
 <div *ngIf="cargando">Cargando pacientes...</div>
 
-<table *ngIf="!cargando && pacientes.length > 0">
+<table *ngIf="!cargando && pacientesFiltrados.length > 0">
   <thead>
     <tr>
       <th>Nombre</th>
@@ -20,7 +35,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let paciente of pacientes">
+    <tr *ngFor="let paciente of pacientesFiltrados">
       <td>{{ paciente.nombre }} {{ paciente.apellidos }}</td>
       <td>{{ paciente.email }}</td>
       <td>{{ paciente.telefono || '-' }}</td>
@@ -43,3 +58,6 @@
 </table>
 
 <div *ngIf="!cargando && !error && pacientes.length === 0">No hay pacientes registrados.</div>
+<div *ngIf="!cargando && !error && pacientes.length > 0 && pacientesFiltrados.length === 0">
+  No hay pacientes que coincidan con la búsqueda.
+</div>
