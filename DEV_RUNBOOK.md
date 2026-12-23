@@ -1,6 +1,6 @@
 # DEV_RUNBOOK.md — Comandos ejecutables y entornos
 
-Estado: 2026-12-22 (`feat/pacientes-list-search-specs` pusheada a `origin`, sobre `main` en `784f0dc` tras **PR #15**). Completado **Opción B TODO 1** (búsqueda sin tildes/mayúsculas en `PacientesListComponent` + `6` specs TDD, `0356b8f`, `43/43` Angular + `tsc` + `npm run build` `359.49 kB` + `84/84` backend, `Risk: none`); listo mañana para **PR #16** (`T4` en `aws-emulator` diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux).
+Estado: 2026-12-23 (`main` sincronizada con `origin/main` tras **PR #16**, `ebd2938`, sin ramas abiertas). Integrados **PR #14**–**#16** (`pdfUrl` en detalle y listado de revisiones + búsqueda sin tildes en `PacientesListComponent` + `20` specs Angular nuevos, `84/84` backend + `43/43` frontend en verde, `Risk: none`); `T4` en `aws-emulator` sigue diferida hasta recuperar Docker Desktop `4.29.0` o WSL2 Linux.
 
 ## Entorno requerido
 

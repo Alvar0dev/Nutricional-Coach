@@ -1524,6 +1524,43 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 47 — 2026-12-23 — TODO 1 (`main` en `ebd2938`): Publicación y merge de PR #16 (`single-pr` <400 líneas), limpieza de rama y verificación en `main`
+
+## Cambios realizados
+- **PR #16 (`feat/pacientes-list-search-specs` -> `main`) y limpieza de rama:**
+  - Comprobado `git diff --shortstat origin/main...HEAD`: `11 files changed, 329 insertions(+), 27 deletions(-)` (**356 líneas cambiadas**, dentro del límite de 400 líneas de `chained-pr`).
+  - Publicado y mergeado **PR #16** en GitHub (`https://github.com/Alvar0dev/Nutricional-Coach/pull/16`, merge commit `ebd2938`, `--merge --delete-branch`).
+  - Sincronizada `main` local por fast-forward a `origin/main` (`ebd2938`), podada la referencia remota (`git fetch --prune origin` -> solo `* main` y `remotes/origin/main`) y re-verificadas las suites completas en `main` (`84/84` backend + `43/43` frontend).
+- **Cierre documental de jornada (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):**
+  - Consolidado el estado limpio de `main` tras **PR #16**, registradas las dificultades/prevenciones aplicadas y definidos los TODOs para mañana (`T4` diferido si vuelve Docker Desktop / WSL2 Linux, o specs TDD de mediciones biométricas en rama nueva).
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Evitar `size:exception` manteniendo el PR por debajo de 400 líneas**
+   - **Problema:** En PR #15 (Día 45) el volumen acumulado de specs y documentación superó el presupuesto de 400 líneas (`487`), obligando a gestionar una excepción de tamaño antes de publicar.
+   - **Solución:** Desde el Día 46 se acotó el alcance de `feat/pacientes-list-search-specs` a un único componente + su suite (`270` líneas) y documentación concisa (`86` líneas), cerrando **PR #16** en **356 líneas totales** como `single-pr` estándar sin necesidad de `size:exception`.
+   - **Por qué:** Proteger el foco de revisión sin recortar pruebas ni trazabilidad documental.
+
+2. **Evitar lecturas transitorias `mergeable: UNKNOWN` y limpiar referencias sin tocar archivos ajenos**
+   - **Problema:** Al consultar el estado de merge inmediatamente tras `gh pr create` (como ocurrió en PR #15), GitHub puede devolver `mergeable: UNKNOWN` temporalmente; además el working tree mantiene archivos locales ajenos (`opencode.json`, `spring-petclinic/`) que no deben alterarse ni commitearse.
+   - **Solución:** Se separó `gh pr create` de `gh pr merge 16 --merge --delete-branch` y se cerró con `git fetch --prune origin`, comprobando explícitamente `state: "MERGED"` (`ebd2938`), `git branch -a` (`* main`, `remotes/origin/main`) y `git status --short --branch` intacto en archivos ajenos.
+   - **Por qué:** Garantizar merges reproducibles y un árbol de ramas completamente limpio en `main`.
+
+## Por qué se ha construido así
+- **Integración continua en incrementos pequeños:** Mergear **PR #16** inmediatamente tras su verificación consolida en `main` toda la mejora de UX y cobertura unitaria de pacientes (`43/43` Angular + `84/84` backend), dejando el repositorio sin ramas abiertas para arrancar mañana el siguiente bloque (`T4` o cobertura de mediciones).
+- **Convención uniforme de historial:** Se mantiene `--merge` en GitHub (alineado con PR #12–#15) y el cierre documental en `main` (`Risk: none`), conservando `odd/tasks/pdf-enriquecido-s3.md` abierto exclusivamente por `T4`.
+
+## Verificación
+- **En `main` tras merge de PR #16 (`ebd2938`) y tras el cierre documental pusheado:**
+  - Backend (`mvn21.cmd test`): **`84/84`** (`0 Failures, 0 Errors, 0 Skipped`, `BUILD SUCCESS`).
+  - Frontend (`npm test -- --watch=false --browsers=ChromeHeadless`): **`43/43 SUCCESS`**.
+  - Git / GitHub: PR #16 `MERGED` (`ebd2938`), `git branch -a` solo con `main` y `origin/main`, y `opencode.json` / `spring-petclinic/` intactos.
+
+## Riesgo
+`Risk: none` (integración en `main` de cambios exclusivamente de UI hoja y tests ya verificados en PR #16 + cierre documental ODD; `T4`/`S4` continúa diferido en `odd/tasks/pdf-enriquecido-s3.md`).
+
+---
+
+
 
 
 
