@@ -36,19 +36,26 @@ export class MedicionNuevoComponent {
     private readonly router: Router,
     private readonly medicionService: MedicionService
   ) {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.route.snapshot.paramMap.get('id')?.trim();
     if (id) {
       this.pacienteId = id;
     }
   }
 
   guardar(): void {
+    const pacienteId = this.pacienteId.trim();
+    if (!pacienteId) {
+      this.error = 'ID de paciente no válido.';
+      this.exito = '';
+      this.medicionCreada = undefined;
+      return;
+    }
     this.cargando = true;
     this.error = '';
     this.exito = '';
     this.medicionCreada = undefined;
 
-    this.medicionService.registrar(this.pacienteId, this.medicion).subscribe({
+    this.medicionService.registrar(pacienteId, this.medicion).subscribe({
       next: (creada) => {
         this.medicionCreada = creada;
         this.cargando = false;
@@ -62,6 +69,7 @@ export class MedicionNuevoComponent {
   }
 
   volver(): void {
-    this.router.navigate(['/pacientes', this.pacienteId, 'mediciones']);
+    const pacienteId = this.pacienteId.trim();
+    this.router.navigate(pacienteId ? ['/pacientes', pacienteId, 'mediciones'] : ['/pacientes']);
   }
 }
