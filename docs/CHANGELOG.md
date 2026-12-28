@@ -1560,6 +1560,40 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 48 — 2026-12-28 — TODO 1 (`feat/mediciones-pages-specs`): Guard de `pacienteId` en `MedicionNuevoComponent` y 8 specs TDD de mediciones biométricas
+
+## Cambios realizados
+- **Implementación frontend (`d19c4ba` en `feat/mediciones-pages-specs`, sobre `main` en `5e0760c`):**
+  - Actualizado `frontend/src/app/pages/medicion-nuevo/medicion-nuevo.component.ts` recortando `:id` al inicializar (`trim()`), validando `this.pacienteId.trim()` en `guardar()` (muestra `'ID de paciente no válido.'`, limpia `exito`/`medicionCreada` y evita disparar `POST`) y redirigiendo `volver()` a `['/pacientes']` cuando `pacienteId` está vacío.
+  - Creado `frontend/src/app/pages/mediciones-list/mediciones-list.component.spec.ts` (`4` specs TDD: carga `GET /api/v1/pacientes/{id}/mediciones` con fallbacks `"-"` y lista vacía, error por `:id` ausente sin HTTP, error `500` y navegación `irNuevo()` / `volver()`).
+  - Creado `frontend/src/app/pages/medicion-nuevo/medicion-nuevo.component.spec.ts` (`4` specs TDD: precarga `:id` + `POST /api/v1/pacientes/{id}/mediciones` `201` + `volver()`, bloqueo sin HTTP ante `pacienteId` ausente/espacios, trim de `:id` + reintento tras `400`, y estado inicial limpio con `:id` válido).
+- **Cierre documental de jornada (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):**
+  - Documentadas las dificultades, el porqué y el plan para mañana (**PR #17** + `TODO 2` en `PacientesDetalleComponent` / `PacientesNuevoComponent` o `T4` diferido).
+
+## Dificultades encontradas y cómo se resolvieron
+1. **`MedicionNuevoComponent` disparaba `POST` con `pacienteId` vacío o con espacios**
+   - **Problema:** A diferencia de `MedicionesListComponent`, `MedicionNuevoComponent` no validaba `pacienteId`; al ejecutar los specs en `RED` (`2 FAILED, 6 SUCCESS`) se observó el envío real de `POST /api/v1/pacientes//mediciones` y `POST /api/v1/pacientes/  pac-7  /mediciones`, y `volver()` habría navegado a `/pacientes//mediciones`.
+   - **Solución:** Se normalizó `paramMap.get('id')?.trim()` en el constructor y `this.pacienteId.trim()` en `guardar()` y `volver()`, pasando a `GREEN` (`51/51`) sin alterar rutas cuando `:id` es válido.
+   - **Por qué:** Consistencia defensiva entre las dos vistas de mediciones evitando llamadas HTTP inválidas y rutas rotas.
+
+2. **Alinear exactamente plantillas y contrato de `MedicionService` manteniendo el diff bajo 400 líneas**
+   - **Problema:** `MedicionesListComponent` renderiza estado vacío condicional (`!cargando && !error && mediciones.length === 0`) y `MedicionService` usa URL exacta `/api/v1/pacientes/{id}/mediciones`.
+   - **Solución:** Se inspeccionaron `mediciones-list.component.html`, `medicion-nuevo.component.html`, `medicion.dto.ts` y `app.routes.ts` antes de escribir los specs, cerrando código + tests + docs por debajo de 400 líneas para un **PR #17** `single-pr` directo.
+   - **Por qué:** Evitar falsos negativos y mantener PRs pequeños y revisables sin `size:exception`.
+
+## Por qué se ha construido así
+- **Incremento offline `Small` (`Risk: none`):** Al seguir detenidos `com.docker.service` y `docker-desktop`, se cubrieron las 2 páginas de mediciones biométricas (`8` de `10` páginas Angular ya con `.spec.ts`) sin tocar backend ni `docs/openapi.yaml`.
+
+## Verificación
+- **TDD Angular (`RED -> GREEN`):** ejecución focal (`mediciones-list` + `medicion-nuevo`) -> `2 FAILED, 6 SUCCESS` -> suite completa `npm test -- --watch=false --browsers=ChromeHeadless` -> **`51/51 SUCCESS`** (`43` previos + `8` nuevos).
+- **Typecheck, build y backend en `HEAD` pusheado:** `npx tsc --noEmit -p tsconfig.app.json` (`0` errores), `npm run build` (`359.65 kB`, `2.594 s`), `npm test` (**`51/51 SUCCESS`**) y `mvn21.cmd test` (**`84/84`** `BUILD SUCCESS`).
+
+## Riesgo
+`Risk: none` (guard defensivo y cobertura unitaria en componentes hoja `MedicionesListComponent` y `MedicionNuevoComponent`; sin cambios en backend, contratos REST ni servicios compartidos).
+
+---
+
+
 
 
 

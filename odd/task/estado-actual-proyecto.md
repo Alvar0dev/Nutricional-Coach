@@ -3,11 +3,11 @@
 ## Objetivo
 Único archivo de definición de estado base ODD del proyecto y punto de partida para nuevas sesiones.
 
-Branch: `main` (sincronizada con `origin/main` tras **PR #16**, `ebd2938`)
+Branch: `feat/mediciones-pages-specs` (pusheada a `origin`, sobre `main` en `5e0760c`, PR #16 mergeado)
 Delivery strategy: `ask-on-risk` (default)
 Test runner:
-- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`84/84` verdes verificados en `main` en Día 47)
-- Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` en `frontend/` (`43/43` verdes verificados en `main` en Día 47)
+- Backend: `C:\Users\alvar\bin\mvn21.cmd test` (`84/84` verdes verificados en Día 48)
+- Frontend: `npm test -- --watch=false --browsers=ChromeHeadless` en `frontend/` (`51/51` verdes + `tsc` + `npm run build` verificados en Día 48)
 - Subproyecto independiente: `./gradlew test` en `spring-petclinic/` (no tocar sin permiso)
 
 ## Specs (invariantes)
@@ -38,8 +38,9 @@ S3: "Todo cambio debe tener test que pase" — ver `docs/constitution.md` §4, `
 | `pdfUrl` en detalle de revisión Angular (`TODO 2` Ruta B / **PR #14**) | `RevisionesDetalleComponent` muestra `URL del PDF` (`pdfUrlTexto` con fallback `'Pendiente de generar'`) y refresca `obtenerPorId(id)` tras `descargarPdf()` + `4` tests TDD (`27/27` Karma + `tsc` + build + prueba viva H2 `:18094`, `Risk: none`) | done | **PR #14** mergeado en `main` (`f130d20`), rama limpia local/remoto |
 | Indicador PDF en listado de revisiones + specs Angular (`TODO 2` offline Día 44 / **PR #15**) | `RevisionesListComponent` añade columna `PDF` (`Disponible`/`Pendiente`) y refresco silencioso por fila tras `descargarPdf(id)` + `10` specs TDD (`revisiones-list` `5` + `revisiones-nuevo` `5`, `37/37` Karma + `tsc` + `npm run build` `357.81 kB` + `84/84` backend, `Risk: none`) | done | **PR #15** (`single-pr`, `size:exception` `487` líneas) mergeado en `main` (`144f226`), rama limpia local/remoto |
 | Búsqueda de pacientes + specs Angular (`Opción B TODO 1` Día 46 / **PR #16**) | `PacientesListComponent` añade filtro sin tildes/mayúsculas por nombre, apellidos o email (`pacientesFiltrados`, `limpiarBusqueda`) + estados vacíos diferenciados + `6` specs TDD (`43/43` Karma + `tsc` + `npm run build` `359.49 kB` + `84/84` backend, `Risk: none`) | done | **PR #16** (`single-pr`, `356` líneas) mergeado en `main` (`ebd2938`), rama limpia local/remoto |
+| Mediciones biométricas: guard + specs Angular (`TODO 1` Día 48) | `MedicionNuevoComponent` recorta/valida `pacienteId` antes de `POST` y en `volver()`, más `8` specs TDD (`mediciones-list` `4` + `medicion-nuevo` `4`; `51/51` Karma + `tsc` + `npm run build` `359.65 kB` + `84/84` backend, `Risk: none`) | done | `feat/mediciones-pages-specs` (`d19c4ba`) |
 | Prueba viva `aws-emulator` (`T4` / `S4` diferida) | Validación en vivo de descarga PDF enriquecido, subida S3 (`127.0.0.1:9297`), persistencia `s3://...` y caché hit (`local,aws-emulator`); diferida por bloqueo de `Docker Desktop 4.29.0` (`com.docker.service` `Stopped`, sin distro WSL2 Linux) | pending | `odd/tasks/pdf-enriquecido-s3.md` (activo, sin archivar hasta cerrar `T4`) |
-| Próximos pasos | **Mañana (nuevo frente desde `main`):** retomar `T4` (`S4` en `aws-emulator`) si vuelve Docker Desktop / WSL2 Ubuntu y archivar `odd/tasks/pdf-enriquecido-s3.md`; si seguimos offline sobre H2 + Angular, añadir specs TDD de mediciones biométricas (`MedicionesListComponent` y `MedicionNuevoComponent`) o de `PacientesDetalleComponent` / `PacientesNuevoComponent` | pending | `plan.md`, `TODO.md`, `todo` |
+| Próximos pasos | **Mañana (**PR #17** + TODO 2 / T4):** publicar y mergear **PR #17** (`feat/mediciones-pages-specs` -> `main`, `single-pr` <400 líneas), sincronizar `main` y limpiar la rama; luego cerrar el 100 % de páginas Angular con `PacientesDetalleComponent` + `PacientesNuevoComponent` (**PR #18**) o retomar `T4` (`S4`) si vuelve Docker Desktop / WSL2 Ubuntu | pending | `plan.md`, `TODO.md`, `todo` |
 
 ## Log
 
@@ -69,3 +70,4 @@ L23: [asistente] 2026-12-20 (Día 44 — PR #14 en `main` + TODO 2 offline en `f
 L24: [asistente] 2026-12-21 (Día 45 — PR #15 en `main`): Aprobado `size:exception` (`487` líneas: `44` código UI, `337` specs, `106` docs ODD), publicado y mergeado **PR #15** (`feat/revisiones-list-pdf-status-specs` -> `main`, `144f226`), sincronizada `main`, borrada la rama local y remota (`git fetch --prune origin` -> solo `main`/`origin/main`), re-verificadas suites (`84/84` backend + `37/37` frontend), documentado el cierre y pusheada `main` a `origin/main`.
 L25: [asistente] 2026-12-22 (Día 46 — Opción B TODO 1 en `feat/pacientes-list-search-specs`): Añadido filtro de búsqueda sin tildes/mayúsculas por nombre, apellidos o email en `PacientesListComponent` (`pacientesFiltrados`, `limpiarBusqueda`, `normalizarTexto`) con `6` specs TDD (`0356b8f`, `RED -> GREEN`, `43/43` Karma + `tsc` + `npm run build` `359.49 kB` + `84/84` backend, `Risk: none`), documentado y pusheado a `origin` listo mañana para **PR #16**.
 L26: [asistente] 2026-12-23 (Día 47 — PR #16 en `main`): Publicado y mergeado **PR #16** (`feat/pacientes-list-search-specs` -> `main`, `single-pr` `356` líneas sin `size:exception`, `ebd2938`), sincronizada `main`, borrada la rama local y remota (`git fetch --prune origin` -> solo `main`/`origin/main`), re-verificadas suites (`84/84` backend + `43/43` frontend), documentado el cierre y pusheada `main` a `origin/main`.
+L27: [asistente] 2026-12-28 (Día 48 — TODO 1 en `feat/mediciones-pages-specs`): Añadido guard/trim de `pacienteId` en `MedicionNuevoComponent` (`guardar()` + `volver()`) y `8` specs TDD (`mediciones-list.component.spec.ts` + `medicion-nuevo.component.spec.ts`, `d19c4ba`, `RED -> GREEN`, `51/51` Karma + `tsc` + `npm run build` `359.65 kB` + `84/84` backend, `Risk: none`), documentado y pusheado a `origin` listo mañana para **PR #17**.
