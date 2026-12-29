@@ -31,7 +31,7 @@ export class PacientesDetalleComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
+    const id = this.route.snapshot.paramMap.get('id')?.trim();
     if (!id) {
       this.error = 'ID de paciente no válido.';
       return;
