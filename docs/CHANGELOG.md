@@ -1593,6 +1593,41 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 49 — 2026-12-29 — PR #17 mergeado en `main` (`a4dfcb3`) + TODO 2 (`feat/pacientes-detalle-nuevo-specs`): `trim()` en `:id` y 8 specs TDD (`10/10` páginas enrutadas Angular)
+
+## Cambios realizados
+- **PR #17 (`feat/mediciones-pages-specs` -> `main`) y limpieza de rama:**
+  - Publicado y mergeado **PR #17** (`https://github.com/Alvar0dev/Nutricional-Coach/pull/17`, `single-pr` `358` líneas sin `size:exception`, commit `a4dfcb3`, `--merge --delete-branch`), sincronizada `main` (`84/84` backend + `51/51` frontend), podada la rama remota (`git fetch --prune origin`) y confirmado que `com.docker.service` y `docker-desktop` WSL2 siguen `Stopped`.
+- **TODO 2 offline (`4855a2f` en `feat/pacientes-detalle-nuevo-specs`, sin Docker):**
+  - Actualizado `frontend/src/app/pages/pacientes-detalle/pacientes-detalle.component.ts` recortando `:id` en `ngOnInit()` (`paramMap.get('id')?.trim()`) para bloquear parámetros con solo espacios sin llamada HTTP.
+  - Creado `frontend/src/app/pages/pacientes-detalle/pacientes-detalle.component.spec.ts` (`5` specs TDD: carga + fallbacks `"-"`, `:id` ausente/blanco/recortado sin HTTP, error `404`, soft-delete `DELETE` con confirmación/cancelación/`404`/`500`, y navegación `irEditar`/`irMediciones`/`irNuevaRevision`/`volver`).
+  - Creado `frontend/src/app/pages/pacientes-nuevo/pacientes-nuevo.component.spec.ts` (`3` specs TDD: integración con `<app-paciente-form>` + `POST /api/v1/pacientes` `201`, error `400` + reintento exitoso con `creado.id ?? '-'`, y retorno al pulsar `Cancelar`).
+- **Cierre documental de jornada (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):** Documentadas dificultades, porqué y plan de mañana (**PR #18** + `T4` diferido o siguiente frente).
+
+## Dificultades encontradas y cómo se resolvieron
+1. **`PacientesDetalleComponent` disparaba `GET /api/v1/pacientes/   ` cuando `:id` solo contenía espacios**
+   - **Problema:** En `ngOnInit()`, `if (!id)` dejaba pasar cadenas en blanco; el `RED` real (`1 FAILED, 7 SUCCESS`) probó la llamada HTTP indebida `GET /api/v1/pacientes/   `. Además, en las pruebas con varios `TestBed.resetTestingModule()` en un mismo `it`, era necesario llamar a `httpMock.verify()` antes de reiniciar el módulo para no perder verificaciones pendientes.
+   - **Solución:** Se añadió `.trim()` en `ngOnInit()` (`GREEN`: `59/59`) y `httpMock.verify()` previo a cada reset en el spec.
+   - **Por qué:** Consistencia defensiva con `MedicionNuevoComponent` y aislamiento estricto por caso de test.
+
+2. **Conteo exacto de cobertura bajo `frontend/src/app/pages/`**
+   - **Problema:** `pages/` contiene `11` subcarpetas porque `paciente-form/` es un componente presentacional compartido sin ruta propia junto a las `10` páginas enrutadas en `app.routes.ts`.
+   - **Solución:** Se verificó explícitamente que las `10/10` páginas enrutadas tienen `.spec.ts` dedicado y `PacienteFormComponent` queda ejercitado mediante `PacientesNuevoComponent` y `PacientesEditarComponent`.
+   - **Por qué:** Reportar cobertura precisa sin inflar ni tergiversar métricas.
+
+## Por qué se ha construido así
+- **Cierre en 2 pasos offline `Small` (`Risk: none`):** Primero se integró **PR #17** (`a4dfcb3`) dejando `main` limpia y verificada, y después se cerraron las últimas 2 páginas sin test unitario manteniendo el diff de **PR #18** por debajo de 400 líneas y sin tocar backend ni `docs/openapi.yaml`.
+
+## Verificación
+- **En `main` tras PR #17 (`a4dfcb3`):** `mvn21.cmd test` (`84/84` `BUILD SUCCESS`) + `npm test` Karma (`51/51 SUCCESS`).
+- **En `HEAD` pusheado (`feat/pacientes-detalle-nuevo-specs`):** TDD `RED` (`1 FAILED, 7 SUCCESS`) -> `npx tsc --noEmit -p tsconfig.app.json` (`0` errores), `npm run build` (`359.65 kB`, `2.377 s`), `npm test` Karma (**`59/59 SUCCESS`**) y `mvn21.cmd test` (**`84/84`** `BUILD SUCCESS`).
+
+## Riesgo
+`Risk: none` (trim defensivo de 1 línea en `PacientesDetalleComponent` y 8 specs unitarios Angular; sin cambios en backend, contratos REST ni servicios compartidos).
+
+---
+
+
 
 
 
