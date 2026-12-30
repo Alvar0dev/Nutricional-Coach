@@ -5,14 +5,14 @@
 
 ---
 
-## 1. Estado base (verificado 2026-12-28 en `feat/mediciones-pages-specs`)
+## 1. Estado base (verificado 2026-12-29 en `feat/pacientes-detalle-nuevo-specs`)
 
-- **Rama actual:** `feat/mediciones-pages-specs` (pusheada a `origin`, sobre `main` en `5e0760c` tras **PR #16**).
+- **Rama actual:** `feat/pacientes-detalle-nuevo-specs` (pusheada a `origin`, sobre `main` en `a4dfcb3` tras **PR #17**).
 - **Entorno objetivo definido:** **Emulador oficial AWS local (`aws/aws-emulator` en `127.0.0.1:9297`, última release detectada `v1.0.1286`)** 100 % aislado (`Account 000000000000`), junto al laboratorio Compose `C:\lab-aws-nutricional\`. El despliegue en **AWS Free Tier real** queda descartado por decisión explícita del usuario (`2026-11-30`).
 - **Artefactos vigentes:**
   - Backend: Java 21 con `84/84` tests verdes y JAR en `target/nutricional-coach-1.0.0-SNAPSHOT.jar` (`T1`–`T3` + `odd-verifier` `PASS`), **100 % operativo sin Docker** en perfil `local` (`H2` + `LocalPdfStorageService`).
   - Emulador AWS oficial: `docker/aws-emulator/Dockerfile` + `scripts/init-aws-local.ps1`/`.sh` + `application-aws-emulator.properties` + `.env.local.example` + `README.md`. *(Incidencia vigente: Docker Desktop `4.29.0` con `com.docker.service` `Stopped` y `wsl -l -v` solo `docker-desktop Stopped`, sin distro WSL2 Linux; `T4` diferida).*
-  - Frontend Angular 18: `frontend/dist/frontend/` (`API_BASE_URL = '/api/v1'`, `tsc` OK + **`51/51` tests Karma `ChromeHeadless`** (`8/10` páginas con `.spec.ts`) + `npm run build` `359.65 kB` verificados hoy en `feat/mediciones-pages-specs`, operativo sin Docker contra `:8080`).
+  - Frontend Angular 18: `frontend/dist/frontend/` (`API_BASE_URL = '/api/v1'`, `tsc` OK + **`59/59` tests Karma `ChromeHeadless`** (`10/10` páginas enrutadas con `.spec.ts`) + `npm run build` `359.65 kB` verificados hoy en `feat/pacientes-detalle-nuevo-specs`, operativo sin Docker contra `:8080`).
 - **TODO 1 — Validación E2E del Backend `prod` en Emulador Local ($0): COMPLETADO.**
 - **TODO 2 — Integración SDK real AWS S3 (`software.amazon.awssdk:s3` `2.31.78`): COMPLETADO Y MERGEADO EN `main` (`PR #7`, `5c35a63`).**
 - **TODO 3 — Limpieza y alineación base ODD: COMPLETADO.**
@@ -26,7 +26,8 @@
 - **PR #14 (`feat/revision-detalle-pdf-url` -> `main`): MERGEADO (`f130d20`), `main` sincronizada (`84/84` backend + `27/27` frontend) y rama eliminada local y remotamente.**
 - **PR #15 (`feat/revisiones-list-pdf-status-specs` -> `main`, `single-pr` `size:exception` `487` líneas): MERGEADO (`144f226`), `main` sincronizada (`84/84` backend + `37/37` frontend) y rama eliminada local y remotamente.**
 - **PR #16 (`feat/pacientes-list-search-specs` -> `main`, `single-pr` `356` líneas): MERGEADO (`ebd2938`), `main` sincronizada (`84/84` backend + `43/43` frontend) y rama eliminada local y remotamente.**
-- **TODO 1 Día 48 (`feat/mediciones-pages-specs` — guard `pacienteId` en `MedicionNuevoComponent` + 8 specs mediciones): COMPLETADO Y PUSHEADO A `origin` (`d19c4ba`, `51/51` Angular + `tsc` + `npm run build` `359.65 kB` + `84/84` backend, `Risk: none`).**
+- **PR #17 (`feat/mediciones-pages-specs` -> `main`, `single-pr` `358` líneas): MERGEADO (`a4dfcb3`), `main` sincronizada (`84/84` backend + `51/51` frontend) y rama eliminada local y remotamente.**
+- **TODO 2 Día 49 (`feat/pacientes-detalle-nuevo-specs` — trim `:id` en `PacientesDetalleComponent` + 8 specs pacientes detalle/nuevo): COMPLETADO Y PUSHEADO A `origin` (`4855a2f`, `10/10` páginas enrutadas con `.spec.ts`, `59/59` Angular + `tsc` + `npm run build` `359.65 kB` + `84/84` backend, `Risk: none`).**
 
 > **Nota operativa al iniciar cualquier nueva sesión:** `docker_engine` queda detenido tras reinicios; abre Docker Desktop, ejecuta `. .\scripts\init-aws-local.ps1` en Windows PowerShell (o `source scripts/init-aws-local.sh` en Linux/WSL/Git Bash) para arrancar `aws-emulator` (`127.0.0.1:9297 --telemetry off`) y recrear en RAM el bucket `s3://nutricional-coach-pdfs`; luego arranca Spring Boot con `-Dspring-boot.run.profiles=local,aws-emulator`. Los tests `mvn21.cmd test` excluyen variables `AWS_*` automáticamente vía Surefire.
 
@@ -49,11 +50,11 @@
 
 ---
 
-### Próximos pasos sugeridos para continuar mañana (PR #17 + TODO 2 / T4 diferido)
-1. **TODO 1 — PR #17 + Sync `main` (`Small`, sin Docker):** publicar y mergear **PR #17** (`feat/mediciones-pages-specs` -> `main`, `single-pr` <400 líneas), sincronizar `main`, re-verificar suites (`84/84` + `51/51`) y eliminar la rama en local y remoto.
-2. **TODO 2 — Siguiente frente tras PR #17:**
-   - *Opción A (offline — cerrar 100 % cobertura páginas Angular):* en rama nueva desde `main`, añadir `8` specs TDD de `PacientesDetalleComponent` (`5`) y `PacientesNuevoComponent` (`3`) -> **PR #18**.
-   - *Opción B (si vuelve Docker Desktop / WSL2 Ubuntu — `T4` diferido):* ejecutar `. .\scripts\init-aws-local.ps1` (opcional `v1.0.1286`), validar PDF enriquecido + subida S3 (`127.0.0.1:9297`) + `pdfUrl` (`s3://...`) + caché hit (`local,aws-emulator`), cerrar y archivar `odd/tasks/pdf-enriquecido-s3.md` en `odd/tasks/archive/`.
+### Próximos pasos sugeridos para continuar mañana (PR #18 + T4 diferido o nuevo frente offline)
+1. **TODO 1 — PR #18 + Sync `main` (`Small`, sin Docker):** publicar y mergear **PR #18** (`feat/pacientes-detalle-nuevo-specs` -> `main`, `single-pr` <400 líneas), sincronizar `main`, re-verificar suites (`84/84` + `59/59`) y eliminar la rama en local y remoto.
+2. **TODO 2 — Siguiente frente tras PR #18:**
+   - *Opción A (si vuelve Docker Desktop o se instala Ubuntu en WSL2 — `T4` diferido):* ejecutar `. .\scripts\init-aws-local.ps1` (opcional `v1.0.1286`), validar PDF enriquecido + subida S3 (`127.0.0.1:9297`) + `pdfUrl` (`s3://...`) + caché hit (`local,aws-emulator`), cerrar y archivar `odd/tasks/pdf-enriquecido-s3.md` en `odd/tasks/archive/`.
+   - *Opción B (si seguimos offline sobre `local` H2 + Angular):* añadir filtro de búsqueda/estado PDF en `RevisionesListComponent` + specs TDD, o cobertura unitaria directa de `ApiService` / `PacienteFormComponent`.
 
 ---
 
