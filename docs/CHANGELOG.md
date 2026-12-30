@@ -1661,6 +1661,40 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 50 (Cierre TODO 2) — 2026-12-30 — PR #19 en `main` (`eef497c`) + `feat/frontend-core-shared-specs`: cobertura 100 % módulos Angular (`72/72`)
+
+## Cambios realizados
+- **PR #19 (`feat/revisiones-list-filters-specs` -> `main`) y limpieza de rama:**
+  - Publicado y mergeado **PR #19** (`https://github.com/Alvar0dev/Nutricional-Coach/pull/19`, `single-pr` `317` líneas sin `size:exception`, commit `eef497c`, `--merge --delete-branch`), sincronizada `main` (`84/84` backend + `62/62` frontend) y podada la rama en `origin`.
+- **TODO 2 (`c99cbea` en `feat/frontend-core-shared-specs`, sobre `main` en `eef497c`, sin Docker):**
+  - Creado `frontend/src/app/core/api.service.spec.ts` (`4` specs: `get`, `post`, `patch`, `delete` sobre `API_BASE_URL`).
+  - Creado `frontend/src/app/core/utils/texto.utils.spec.ts` (`3` specs: `undefined`/vacío/espacios, trim/minúsculas y diacríticos `NFD` incluyendo `ü` y `ñ`).
+  - Creado `frontend/src/app/pages/paciente-form/paciente-form.component.spec.ts` (`3` specs: etiquetas y `[error]`, enlace bidireccional `ngModel` + `[disabled]="cargando"`, y eventos `submitted`/`cancelled`).
+- **Cierre documental (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):** rama lista para **PR #20**.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Sincronizar el ciclo asíncrono de `FormsModule` (`ngModel`) en Karma al probar `PacienteFormComponent`**
+   - **Problema:** Al probar componentes presentacionales con `[(ngModel)]`, el valor inicial no se refleja en el `<input>` inmediatamente tras un único `detectChanges()` si no ha resuelto la promesa interna del `NgModel`.
+   - **Solución:** Se esperó `await fixture.whenStable()` antes de comprobar el valor inicial y disparar `Event('input')`, garantizando determinismo tanto en Karma como en `npx tsc --noEmit -p tsconfig.spec.json`.
+   - **Por qué:** Evitar pruebas frágiles que dependen del timing interno de `FormsModule`.
+
+2. **Validar exactamente la normalización `NFD` del carácter `ñ` y verificar ambos `tsconfig`**
+   - **Problema:** En descomposición Unicode `NFD`, `ñ` se separa en `n` + `\u0303` (que entra en el rango `[\u0300-\u036f]`), comportamiento distinto a una sustitución parcial solo de vocales.
+   - **Solución:** Se fijó caso explícito en `texto.utils.spec.ts` (`'ÁÉÍÓÚ ÜÑ áéíóú üñ'` -> `'aeiou un aeiou un'`) y se ejecutaron ambos typechecks (`tsconfig.app.json` + `tsconfig.spec.json`) junto a `72/72` Karma y `npm run build`.
+   - **Por qué:** Documentar y blindar el comportamiento real de `normalizarTextoBusqueda` en español sin tocar código productivo.
+
+## Por qué se ha construido así
+- **Solo tests aditivos (`Small`, `Risk: none`):** Al no detectar defectos en `ApiService`, `texto.utils.ts` ni `PacienteFormComponent`, se incorporaron exclusivamente los 3 `.spec.ts` faltantes (`176` líneas de specs + docs `< 400`) logrando el **100 % de cobertura directa de módulos ejecutables Angular** (`11/11` componentes en `pages/`, `4/4` servicios de dominio, `AppComponent`, `api.config.ts`, `ApiService` y `texto.utils.ts`).
+
+## Verificación
+- **Typecheck y build en `HEAD` pusheado (`feat/frontend-core-shared-specs`):** `npx tsc --noEmit -p tsconfig.app.json` y `tsconfig.spec.json` (`0` errores), `npm test -- --watch=false --browsers=ChromeHeadless` (**`72/72 SUCCESS`**), `npm run build` (`361.89 kB`, `2.307 s`) y `mvn21.cmd test` (**`84/84`** `BUILD SUCCESS`).
+
+## Riesgo
+`Risk: none` (tres archivos `.spec.ts` puramente aditivos en Angular; cero cambios en código fuente productivo, contratos REST ni backend).
+
+---
+
+
 
 
 
