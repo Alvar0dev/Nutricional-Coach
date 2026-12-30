@@ -178,4 +178,110 @@ describe('RevisionesListComponent', () => {
     expect(navSpy).toHaveBeenCalledWith(['/revisiones/nueva']);
     expect(navSpy).toHaveBeenCalledWith(['/revisiones', 'rev-3']);
   });
+
+  it('filtra revisiones por búsqueda sin tildes y por estado del PDF, y permite limpiar los filtros', () => {
+    const fixture = TestBed.createComponent(RevisionesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(baseUrl).flush([revisionPendiente, revisionBlanco, revisionConPdf]);
+    fixture.detectChanges();
+
+    const busqueda = fixture.nativeElement.querySelector('#busquedaRevisiones') as HTMLInputElement;
+    const selectPdf = fixture.nativeElement.querySelector('#filtroPdf') as HTMLSelectElement;
+    expect(busqueda).not.toBeNull();
+    expect(selectPdf).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.btn-limpiar')).toBeNull();
+
+    busqueda.value = '  dias fuerza  ';
+    busqueda.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    let filas = Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLElement[];
+    expect(filas.length).toBe(1);
+    expect(filas[0].textContent).toContain('pac-1');
+
+    busqueda.value = '';
+    busqueda.dispatchEvent(new Event('input'));
+    selectPdf.value = 'DISPONIBLE';
+    selectPdf.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    filas = Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLElement[];
+    expect(filas.length).toBe(1);
+    expect(filas[0].textContent).toContain('pac-3');
+
+    selectPdf.value = 'PENDIENTE';
+    selectPdf.dispatchEvent(new Event('change'));
+    busqueda.value = 'PAC-2';
+    busqueda.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    filas = Array.from(fixture.nativeElement.querySelectorAll('tbody tr')) as HTMLElement[];
+    expect(filas.length).toBe(1);
+    expect(filas[0].textContent).toContain('pac-2');
+
+    const limpiarBtn = fixture.nativeElement.querySelector('.btn-limpiar') as HTMLButtonElement;
+    expect(limpiarBtn).not.toBeNull();
+    limpiarBtn.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(3);
+    expect(fixture.nativeElement.querySelector('.btn-limpiar')).toBeNull();
+  });
+
+  it('diferencia lista vacía de búsqueda sin coincidencias cuando hay filtros activos', () => {
+    const fixture = TestBed.createComponent(RevisionesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(baseUrl).flush([revisionPendiente, revisionConPdf]);
+    fixture.detectChanges();
+
+    const busqueda = fixture.nativeElement.querySelector('#busquedaRevisiones') as HTMLInputElement;
+    busqueda.value = 'sin-coincidencia';
+    busqueda.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('No hay revisiones que coincidan con los filtros.');
+    expect(fixture.nativeElement.textContent).not.toContain('No hay revisiones registradas.');
+
+    fixture.componentInstance.cargar();
+    httpMock.expectOne(baseUrl).flush([]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No hay revisiones registradas.');
+  });
+
+  it('actualiza dinámicamente las filas filtradas tras descargar y refrescar un PDF', () => {
+    spyOn(window.URL, 'createObjectURL').and.returnValue('blob:mock-filter-pdf');
+    spyOn(window.URL, 'revokeObjectURL');
+    spyOn(HTMLAnchorElement.prototype, 'click');
+
+    const fixture = TestBed.createComponent(RevisionesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(baseUrl).flush([revisionPendiente, revisionBlanco, revisionConPdf]);
+    fixture.detectChanges();
+
+    const selectPdf = fixture.nativeElement.querySelector('#filtroPdf') as HTMLSelectElement;
+    selectPdf.value = 'PENDIENTE';
+    selectPdf.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
+
+    fixture.componentInstance.descargarPdf('rev-1');
+    httpMock.expectOne(`${baseUrl}/rev-1/pdf`).flush(new Blob(['%PDF-1.4'], { type: 'application/pdf' }));
+    httpMock.expectOne(`${baseUrl}/rev-1`).flush({
+      ...revisionPendiente,
+      pdfUrl: '/api/v1/revisiones/rev-1/pdf'
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(1);
+
+    selectPdf.value = 'DISPONIBLE';
+    selectPdf.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
+  });
 });

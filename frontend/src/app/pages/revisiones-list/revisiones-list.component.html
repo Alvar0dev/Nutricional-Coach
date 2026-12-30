@@ -1,13 +1,34 @@
 <h2>Revisiones mensuales</h2>
 
-<button type="button" (click)="irNueva()">Nueva revisión</button>
+<div class="acciones-barra">
+  <button type="button" (click)="irNueva()">Nueva revisión</button>
+  <div class="filtros">
+    <label for="busquedaRevisiones">Buscar</label>
+    <input
+      id="busquedaRevisiones"
+      name="busquedaRevisiones"
+      type="search"
+      [(ngModel)]="terminoBusqueda"
+      placeholder="Buscar por paciente, fecha o ajustes..."
+    />
+    <label for="filtroPdf">PDF</label>
+    <select id="filtroPdf" name="filtroPdf" [(ngModel)]="filtroPdf">
+      <option value="TODOS">Todos</option>
+      <option value="DISPONIBLE">Disponible</option>
+      <option value="PENDIENTE">Pendiente</option>
+    </select>
+    <button *ngIf="hayFiltrosActivos" type="button" class="btn-limpiar" (click)="limpiarFiltros()">
+      Limpiar
+    </button>
+  </div>
+</div>
 
 <div *ngIf="error" class="error">{{ error }}</div>
 <div *ngIf="errorPdf" class="error">{{ errorPdf }}</div>
 
 <div *ngIf="cargando">Cargando revisiones...</div>
 
-<table *ngIf="!cargando && revisiones.length > 0">
+<table *ngIf="!cargando && revisionesFiltradas.length > 0">
   <thead>
     <tr>
       <th>Fecha</th>
@@ -22,7 +43,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let rev of revisiones">
+    <tr *ngFor="let rev of revisionesFiltradas">
       <td>{{ rev.fechaRevision || '-' }}</td>
       <td>{{ rev.pacienteId }}</td>
       <td>{{ rev.deltaPeso ?? '-' }}</td>
@@ -50,3 +71,6 @@
 </table>
 
 <div *ngIf="!cargando && !error && revisiones.length === 0">No hay revisiones registradas.</div>
+<div *ngIf="!cargando && !error && revisiones.length > 0 && revisionesFiltradas.length === 0">
+  No hay revisiones que coincidan con los filtros.
+</div>

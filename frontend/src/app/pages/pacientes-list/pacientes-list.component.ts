@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 
 import { PacienteDTO } from '../../core/models/paciente.dto';
 import { PacienteService } from '../../core/services/paciente.service';
+import { normalizarTextoBusqueda } from '../../core/utils/texto.utils';
 
 /**
  * Página de listado de pacientes (S2, S4).
@@ -51,13 +52,13 @@ export class PacientesListComponent implements OnInit {
   }
 
   get pacientesFiltrados(): PacienteDTO[] {
-    const consulta = this.normalizarTexto(this.terminoBusqueda);
+    const consulta = normalizarTextoBusqueda(this.terminoBusqueda);
     if (!consulta) {
       return this.pacientes;
     }
     return this.pacientes.filter((paciente) => {
-      const nombreCompleto = this.normalizarTexto(`${paciente.nombre ?? ''} ${paciente.apellidos ?? ''}`);
-      const email = this.normalizarTexto(paciente.email);
+      const nombreCompleto = normalizarTextoBusqueda(`${paciente.nombre ?? ''} ${paciente.apellidos ?? ''}`);
+      const email = normalizarTextoBusqueda(paciente.email);
       return nombreCompleto.includes(consulta) || email.includes(consulta);
     });
   }
@@ -98,13 +99,5 @@ export class PacientesListComponent implements OnInit {
         this.eliminandoId = null;
       }
     });
-  }
-
-  private normalizarTexto(valor?: string): string {
-    return (valor ?? '')
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
   }
 }
