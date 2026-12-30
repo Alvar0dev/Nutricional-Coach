@@ -1627,6 +1627,41 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 50 — 2026-12-30 — PR #18 en `main` (`48677c0`) + Opción B (`feat/revisiones-list-filters-specs`): filtros en `RevisionesListComponent` y helper `texto.utils.ts`
+
+## Cambios realizados
+- **PR #18 (`feat/pacientes-detalle-nuevo-specs` -> `main`) y limpieza de rama:**
+  - Publicado y mergeado **PR #18** (`https://github.com/Alvar0dev/Nutricional-Coach/pull/18`, `single-pr` `359` líneas sin `size:exception`, commit `48677c0`, `--merge --delete-branch`), sincronizada `main` (`84/84` backend + `59/59` frontend) y podada la rama en `origin`.
+- **Opción B (`1c937b0` en `feat/revisiones-list-filters-specs`, sobre `main` en `48677c0`):**
+  - Creado `frontend/src/app/core/utils/texto.utils.ts` con `normalizarTextoBusqueda` (`trim` + minúsculas + `NFD` sin tildes) reutilizado por `PacientesListComponent` (`frontend/src/app/pages/pacientes-list/pacientes-list.component.ts`) y `RevisionesListComponent`.
+  - Actualizados `frontend/src/app/pages/revisiones-list/revisiones-list.component.{ts,html,css}` con búsqueda de texto (`#busquedaRevisiones`), selector de estado PDF (`#filtroPdf`: `TODOS | DISPONIBLE | PENDIENTE`), `limpiarFiltros()`, estados vacíos diferenciados y refresco reactivo tras descargar el PDF.
+  - Añadidos `3` specs TDD en `frontend/src/app/pages/revisiones-list/revisiones-list.component.spec.ts` (`8` specs en ese archivo).
+- **Cierre documental (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):** listo para **PR #19**.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Evitar duplicación de normalización `NFD` entre `PacientesListComponent` y `RevisionesListComponent` bajo reglas ODD**
+   - **Problema:** Copiar `normalizarTexto` en `RevisionesListComponent` duplicaría lógica, pero extraer un helper compartido tocando `PacientesListComponent` afecta código existente no pedido explícitamente (`Risk: item 3`).
+   - **Solución:** Se extrajo `normalizarTextoBusqueda` en `core/utils/texto.utils.ts`, se reutilizó en ambos listados tras observar `RED` (`3 FAILED, 5 SUCCESS`) -> `GREEN` (`62/62`), y se ejecutó verificación independiente con `odd-verifier` (`VERDICT: PASS`).
+   - **Por qué:** Mantener DRY sin comprometer regresiones en el listado de pacientes.
+
+2. **Mantener estado vacío diferenciado y reactivo al descargar un PDF con filtro activo**
+   - **Problema:** Al tener filtros activos sin resultados no debe mostrarse `"No hay revisiones registradas."`, y al descargar un PDF con filtro `PENDIENTE` la fila debe reclasificarse tras `refrescarRevisionTrasDescarga(id)`.
+   - **Solución:** Se separó `revisiones.length === 0` de `revisionesFiltradas.length === 0` en plantilla (`No hay revisiones que coincidan con los filtros.`) y `revisionesFiltradas` recalcula sobre `this.revisiones` actualizado por `.map(...)`.
+   - **Por qué:** Consistencia UX con `PacientesListComponent` y feedback inmediato tras generar un PDF.
+
+## Por qué se ha construido así
+- **Filtros en cliente (`Small`) + refactor compartido controlado:** Opera sobre el listado cargado sin modificar backend ni `docs/openapi.yaml`, acotando el diff total por debajo de 400 líneas para **PR #19** directo.
+
+## Verificación
+- **TDD Angular (`RED -> GREEN`):** ejecución focal `revisiones-list.component.spec.ts` (`3 FAILED, 5 SUCCESS`) -> `npm test` Karma **`62/62 SUCCESS`**, `tsc --noEmit` (`app` + `spec`, `0` errores), `npm run build` (`361.89 kB`, `2.485 s`) y `mvn21.cmd test` (**`84/84`** `BUILD SUCCESS`).
+- **Verificador independiente (`odd-verifier`):** **`VERDICT: PASS`** sobre el diff completo.
+
+## Riesgo
+`Risk: item 3` (extracción del helper compartido `normalizarTextoBusqueda` reutilizado por `PacientesListComponent`, cubierto con `odd-verifier` **`PASS`**, `62/62` Karma y `84/84` backend).
+
+---
+
+
 
 
 
