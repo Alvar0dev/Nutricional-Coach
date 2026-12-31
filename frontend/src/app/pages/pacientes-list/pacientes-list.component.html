@@ -23,7 +23,7 @@
 
 <div *ngIf="cargando">Cargando pacientes...</div>
 
-<table *ngIf="!cargando && pacientesFiltrados.length > 0">
+<table *ngIf="!cargando && !error && pacientesFiltrados.length > 0">
   <thead>
     <tr>
       <th>Nombre</th>
@@ -57,7 +57,39 @@
   </tbody>
 </table>
 
-<div *ngIf="!cargando && !error && pacientes.length === 0">No hay pacientes registrados.</div>
+<div *ngIf="!cargando && !error && pacientes.length === 0 && page === 1">No hay pacientes registrados.</div>
+<div *ngIf="!cargando && !error && pacientes.length === 0 && page > 1">
+  No hay más pacientes en esta página.
+</div>
 <div *ngIf="!cargando && !error && pacientes.length > 0 && pacientesFiltrados.length === 0">
   No hay pacientes que coincidan con la búsqueda.
+</div>
+
+<div *ngIf="!cargando && ((!error && pacientes.length > 0) || page > 1)" class="paginacion">
+  <button
+    type="button"
+    class="btn-pagina-anterior"
+    (click)="paginaAnterior()"
+    [disabled]="!puedeIrAnterior"
+  >
+    Anterior
+  </button>
+  <span class="pagina-actual">Página {{ page }}</span>
+  <button
+    type="button"
+    class="btn-pagina-siguiente"
+    (click)="paginaSiguiente()"
+    [disabled]="!puedeIrSiguiente"
+  >
+    Siguiente
+  </button>
+  <label for="tamanoPagina">Por página</label>
+  <select
+    id="tamanoPagina"
+    [value]="size"
+    (change)="cambiarTamano($any($event.target).value)"
+    [disabled]="cargando"
+  >
+    <option *ngFor="let tam of tamanosPagina" [value]="tam" [selected]="tam === size">{{ tam }}</option>
+  </select>
 </div>
