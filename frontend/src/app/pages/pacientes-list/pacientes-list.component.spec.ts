@@ -10,7 +10,15 @@ import { PacientesListComponent } from './pacientes-list.component';
 describe('PacientesListComponent', () => {
   let httpMock: HttpTestingController;
   let router: Router;
-  const listUrl = `${API_BASE_URL}/pacientes?page=0&size=10`;
+  const listUrl = `${API_BASE_URL}/pacientes?page=1&size=10`;
+  const crearPaginaLlena = (cantidad: number, inicio = 1): PacienteDTO[] =>
+    Array.from({ length: cantidad }, (_, i) => ({
+      id: `pac-${inicio + i}`,
+      nombre: `Paciente ${inicio + i}`,
+      apellidos: 'Prueba',
+      email: `paciente${inicio + i}@example.com`,
+      fechaAlta: '2026-11-10'
+    }));
   const baseUrl = `${API_BASE_URL}/pacientes`;
 
   const pacientesDemo: PacienteDTO[] = [
@@ -195,5 +203,164 @@ describe('PacientesListComponent', () => {
     expect(navSpy).toHaveBeenCalledWith(['/pacientes/nuevo']);
     expect(navSpy).toHaveBeenCalledWith(['/pacientes', 'pac-1']);
     expect(navSpy).toHaveBeenCalledWith(['/pacientes', 'pac-1', 'editar']);
+  });
+
+  it('navega entre páginas con Anterior/Siguiente y deshabilita los extremos correctamente', () => {
+    const fixture = TestBed.createComponent(PacientesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${baseUrl}?page=1&size=10`).flush(crearPaginaLlena(10, 1));
+    fixture.detectChanges();
+
+    const anterior = fixture.nativeElement.querySelector('.btn-pagina-anterior') as HTMLButtonElement;
+    const siguiente = fixture.nativeElement.querySelector('.btn-pagina-siguiente') as HTMLButtonElement;
+    expect(anterior.disabled).toBeTrue();
+    expect(siguiente.disabled).toBeFalse();
+    expect(fixture.nativeElement.querySelector('.pagina-actual')?.textContent).toContain('Página 1');
+
+    siguiente.click();
+    fixture.detectChanges();
+
+    const reqPage2 = httpMock.expectOne(`${baseUrl}?page=2&size=10`);
+    expect(reqPage2.request.method).toBe('GET');
+    reqPage2.flush(crearPaginaLlena(2, 11));
+    fixture.detectChanges();
+
+    const anteriorP2 = fixture.nativeElement.querySelector('.btn-pagina-anterior') as HTMLButtonElement;
+    const siguienteP2 = fixture.nativeElement.querySelector('.btn-pagina-siguiente') as HTMLButtonElement;
+    expect(anteriorP2.disabled).toBeFalse();
+    expect(siguienteP2.disabled).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.pagina-actual')?.textContent).toContain('Página 2');
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(2);
+
+    anteriorP2.click();
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${baseUrl}?page=1&size=10`).flush(crearPaginaLlena(10, 1));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.pagina-actual')?.textContent).toContain('Página 1');
+  });
+
+  it('cambia el tamaño de página y reinicia a la página 1', () => {
+    const fixture = TestBed.createComponent(PacientesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${baseUrl}?page=1&size=10`).flush(crearPaginaLlena(10, 1));
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.btn-pagina-siguiente') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    httpMock.expectOne(`${baseUrl}?page=2&size=10`).flush(crearPaginaLlena(10, 11));
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('#tamanoPagina') as HTMLSelectElement;
+    select.value = '5';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const reqSize5 = httpMock.expectOne(`${baseUrl}?page=1&size=5`);
+    expect(reqSize5.request.method).toBe('GET');
+    reqSize5.flush(crearPaginaLlena(5, 1));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.pagina-actual')?.textContent).toContain('Página 1');
+    expect(fixture.nativeElement.querySelectorAll('tbody tr').length).toBe(5);
+  });
+
+  it('muestra mensaje específico si una página > 1 llega vacía y permite volver a la página anterior', () => {
+    const fixture = TestBed.createComponent(PacientesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${baseUrl}?page=1&size=10`).flush(crearPaginaLlena(10, 1));
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.btn-pagina-siguiente') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    httpMock.expectOne(`${baseUrl}?page=2&size=10`).flush([]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No hay más pacientes en esta página.');
+    expect(fixture.nativeElement.textContent).not.toContain('No hay pacientes registrados.');
+    const anterior = fixture.nativeElement.querySelector('.btn-pagina-anterior') as HTMLButtonElement;
+    expect(anterior).not.toBeNull();
+    expect(anterior.disabled).toBeFalse();
+  });
+
+  it('retrocede a la página anterior y recarga tras eliminar el último paciente de una página > 1', () => {
+    spyOn(window, 'confirm').and.returnValue(true);
+
+    const fixture = TestBed.createComponent(PacientesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${baseUrl}?page=1&size=10`).flush(crearPaginaLlena(10, 1));
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.btn-pagina-siguiente') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const filaUnicaPage2 = crearPaginaLlena(1, 11);
+    httpMock.expectOne(`${baseUrl}?page=2&size=10`).flush(filaUnicaPage2);
+    fixture.detectChanges();
+
+    fixture.componentInstance.eliminar(filaUnicaPage2[0]);
+    httpMock.expectOne(`${baseUrl}/pac-11`).flush(null, { status: 204, statusText: 'No Content' });
+
+    const reqReloadPage1 = httpMock.expectOne(`${baseUrl}?page=1&size=10`);
+    expect(reqReloadPage1.request.method).toBe('GET');
+    reqReloadPage1.flush(crearPaginaLlena(10, 1));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.pagina-actual')?.textContent).toContain('Página 1');
+    expect((fixture.nativeElement.querySelector('.btn-pagina-anterior') as HTMLButtonElement).disabled).toBeTrue();
+  });
+
+  it('muestra seleccionado el tamaño de página inicial (10) en #tamanoPagina tras cargar', () => {
+    const fixture = TestBed.createComponent(PacientesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${baseUrl}?page=1&size=10`).flush(crearPaginaLlena(10, 1));
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector('#tamanoPagina') as HTMLSelectElement;
+    expect(select).not.toBeNull();
+    expect(select.value).toBe('10');
+    expect(select.options[select.selectedIndex]?.value).toBe('10');
+  });
+
+  it('oculta filas obsoletas y mantiene accesible la paginación si falla la carga de página > 1', () => {
+    const fixture = TestBed.createComponent(PacientesListComponent);
+    fixture.detectChanges();
+
+    httpMock.expectOne(`${baseUrl}?page=1&size=10`).flush(crearPaginaLlena(10, 1));
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.btn-pagina-siguiente') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    httpMock.expectOne(`${baseUrl}?page=2&size=10`).flush('error', { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.error')?.textContent).toContain('No se pudieron cargar los pacientes.');
+    expect(fixture.nativeElement.querySelector('table')).toBeNull();
+    const anterior = fixture.nativeElement.querySelector('.btn-pagina-anterior') as HTMLButtonElement;
+    expect(anterior).not.toBeNull();
+    expect(anterior.disabled).toBeFalse();
+  });
+
+  it('deshabilita Siguiente si pacientes.length < size e ignora tamaños inválidos', () => {
+    const fixture = TestBed.createComponent(PacientesListComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.puedeIrAnterior).toBeFalse();
+    expect(fixture.componentInstance.puedeIrSiguiente).toBeFalse();
+
+    httpMock.expectOne(`${baseUrl}?page=1&size=10`).flush(crearPaginaLlena(9, 1));
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('.btn-pagina-anterior') as HTMLButtonElement).disabled).toBeTrue();
+    expect((fixture.nativeElement.querySelector('.btn-pagina-siguiente') as HTMLButtonElement).disabled).toBeTrue();
+
+    fixture.componentInstance.cambiarTamano('0');
+    fixture.componentInstance.cambiarTamano('-5');
+    fixture.componentInstance.cambiarTamano('abc');
+    httpMock.expectNone(`${baseUrl}?page=1&size=0`);
   });
 });

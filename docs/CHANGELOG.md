@@ -1694,6 +1694,38 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 51 — 2026-12-31 — PR #20 en `main` (`cc88ce8`) + Opción B1 (`feat/pacientes-list-pagination`): paginación interactiva y alineación `page = 1`
+
+## Cambios realizados
+- **PR #20 (`feat/frontend-core-shared-specs` -> `main`) y limpieza de rama:**
+  - Publicado y mergeado **PR #20** (`https://github.com/Alvar0dev/Nutricional-Coach/pull/20`, `single-pr` `269` líneas sin `size:exception`, commit `cc88ce8`, `--merge --delete-branch`), sincronizada `main` (`84/84` backend + `72/72` frontend) y podada la rama en `origin`.
+- **Opción B1 (`1f29355` en `feat/pacientes-list-pagination`, sobre `main` en `cc88ce8`, sin Docker):**
+  - Alineado `PacienteService.listar(page = 1, size = 10)` en `frontend/src/app/core/services/paciente.service.ts` al contrato 1-based de `PacienteController`, `PacienteServiceImpl` y `docs/openapi.yaml` (antes enviaba `page = 0`).
+  - Añadidos controles de paginación en `frontend/src/app/pages/pacientes-list/pacientes-list.component.{ts,html,css}` (`Anterior`, `Página X`, `Siguiente`, selector `#tamanoPagina` `5/10/20`, estado vacío en `page > 1` y retroceso `cargarPagina(this.page - 1)` tras eliminar la última fila en `page > 1`).
+  - Ampliados specs TDD (`+7` casos nuevos/actualizados, incluyendo `3` probes de regresión) en `paciente.service.spec.ts` y `pacientes-list.component.spec.ts`.
+- **Cierre documental (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):** rama lista para **PR #21**.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Desfase `page = 0` vs contrato 1-based del backend (`PacienteServiceImpl`) y respuesta sin `totalPages`**
+   - **Problema:** El backend usa `page` 1-based (`if (page < 1) page = 1`), por lo que `page = 0` repetía la página `1` al pasar a `page = 1`; además `GET /api/v1/pacientes` devuelve `PacienteDTO[]` plano sin total de páginas.
+   - **Solución:** Se alineó el default del cliente a `page = 1` y `puedeIrSiguiente` habilita *Siguiente* cuando `pacientes.length === this.size` (y en `page > 1` vacía muestra `"No hay más pacientes en esta página."` con *Anterior* activo).
+   - **Por qué:** Resolver la paginación real sin tocar backend ni `docs/openapi.yaml`.
+2. **Sincronización de `<select [value]="size">` con `*ngFor` y estado de error en `page > 1` (hallazgos de `odd-verifier`)**
+   - **Problema:** `odd-verifier` detectó 2 bloqueantes: `<select [value]="size">` se evaluaba antes de crear las `<option>` del `*ngFor`, dejando `'5'` seleccionado en lugar de `'10'`; y un error HTTP en `page > 1` dejaba filas viejas de página `1` ocultando `.paginacion`.
+   - **Solución:** Se añadió `[selected]="tam === size"` en `<option>`, se limpió `this.pacientes = []` en `error:`, se protegió `<table>` con `!error` y se mantuvo `.paginacion` visible cuando `!cargando && ((!error && pacientes.length > 0) || page > 1)`.
+   - **Por qué:** Mantener coherencia visual tras recargas/errores y blindar regresiones con `3` probes dedicados.
+
+## Por qué se ha construido así
+- **Paginación incremental sobre contrato existente (`Small`, `Risk: item 3`):** Reutiliza `cargarPagina(pagina)` y mantiene `terminoBusqueda` sobre la página cargada sin alterar endpoints; al cambiar el default compartido de `PacienteService.listar()`, se ejecutó verificación independiente con `odd-verifier` (`PASS`).
+
+## Verificación
+- **TDD y suites finales:** `RED` (`11 FAILED, 4 SUCCESS`) -> fixes + `tsc --noEmit` (`app`/`spec`, `0` errores) -> Karma **`79/79 SUCCESS`** -> `npm run build` (`364.09 kB`) -> `mvn21.cmd test` (**`84/84`** `BUILD SUCCESS`) -> **`odd-verifier` `VERDICT: PASS`**.
+
+## Riesgo
+`Risk: item 3` (cambio de valor por defecto compartido `page = 1` en `PacienteService.listar()`, verificado con `odd-verifier` **`PASS`**, `79/79` Karma y `84/84` backend).
+
+---
+
 
 
 

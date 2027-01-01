@@ -40,19 +40,27 @@ describe('PacienteService (S1, S2, S3, S4, updatePatient)', () => {
     req.flush(creado, { status: 201, statusText: 'Created' });
   });
 
-  it('S2: listar() envía GET /pacientes?page=0&size=10 y recibe 200 con lista', () => {
+  it('S2: listar() usa page=1 y size=10 por defecto y soporta paginación explícita', () => {
     const lista: PacienteDTO[] = [
       { id: 'p-1', nombre: 'Ana', apellidos: 'García', email: 'ana@example.com' }
     ];
 
-    service.listar(0, 10).subscribe((res) => {
+    service.listar().subscribe((res) => {
       expect(res.length).toBe(1);
       expect(res[0].id).toBe('p-1');
     });
 
-    const req = httpMock.expectOne(`${baseUrl}?page=0&size=10`);
-    expect(req.request.method).toBe('GET');
-    req.flush(lista, { status: 200, statusText: 'OK' });
+    const reqDefault = httpMock.expectOne(`${baseUrl}?page=1&size=10`);
+    expect(reqDefault.request.method).toBe('GET');
+    reqDefault.flush(lista, { status: 200, statusText: 'OK' });
+
+    service.listar(2, 20).subscribe((res) => {
+      expect(res.length).toBe(0);
+    });
+
+    const reqCustom = httpMock.expectOne(`${baseUrl}?page=2&size=20`);
+    expect(reqCustom.request.method).toBe('GET');
+    reqCustom.flush([], { status: 200, statusText: 'OK' });
   });
 
   it('S3: obtenerPorId() recibe 200 cuando existe y 404 cuando no existe', () => {

@@ -15,8 +15,8 @@ export class PacienteService {
 
   constructor(private readonly http: HttpClient) {}
 
-  /** Lista solo pacientes activos con paginación page/size (GET /pacientes). */
-  listar(page = 0, size = 10): Observable<PacienteDTO[]> {
+  /** Lista solo pacientes activos con paginación 1-based page/size (GET /pacientes). */
+  listar(page = 1, size = 10): Observable<PacienteDTO[]> {
     return this.http.get<PacienteDTO[]>(`${this.base}?page=${page}&size=${size}`);
   }
 

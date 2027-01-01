@@ -22,6 +22,9 @@ import { normalizarTextoBusqueda } from '../../core/utils/texto.utils';
 export class PacientesListComponent implements OnInit {
   pacientes: PacienteDTO[] = [];
   terminoBusqueda = '';
+  page = 1;
+  size = 10;
+  readonly tamanosPagina = [5, 10, 20];
   cargando = false;
   error = '';
   eliminandoId: string | null = null;
@@ -39,16 +42,54 @@ export class PacientesListComponent implements OnInit {
   cargar(): void {
     this.cargando = true;
     this.error = '';
-    this.pacienteService.listar().subscribe({
+    this.pacienteService.listar(this.page, this.size).subscribe({
       next: (pacientes) => {
         this.pacientes = pacientes;
         this.cargando = false;
       },
       error: () => {
+        this.pacientes = [];
         this.error = 'No se pudieron cargar los pacientes.';
         this.cargando = false;
       }
     });
+  }
+
+  get puedeIrAnterior(): boolean {
+    return !this.cargando && this.page > 1;
+  }
+
+  get puedeIrSiguiente(): boolean {
+    return !this.cargando && this.pacientes.length === this.size;
+  }
+
+  paginaAnterior(): void {
+    if (!this.puedeIrAnterior) {
+      return;
+    }
+    this.cargarPagina(this.page - 1);
+  }
+
+  paginaSiguiente(): void {
+    if (!this.puedeIrSiguiente) {
+      return;
+    }
+    this.cargarPagina(this.page + 1);
+  }
+
+  cambiarTamano(nuevoTamano: number | string): void {
+    const parsed = Number(nuevoTamano);
+    if (!Number.isInteger(parsed) || parsed < 1) {
+      return;
+    }
+    this.size = parsed;
+    this.cargarPagina(1);
+  }
+
+  private cargarPagina(pagina: number): void {
+    this.page = pagina;
+    this.errorEliminar = null;
+    this.cargar();
   }
 
   get pacientesFiltrados(): PacienteDTO[] {
@@ -92,6 +133,9 @@ export class PacientesListComponent implements OnInit {
       next: () => {
         this.pacientes = this.pacientes.filter((p) => p.id !== paciente.id);
         this.eliminandoId = null;
+        if (this.pacientes.length === 0 && this.page > 1) {
+          this.cargarPagina(this.page - 1);
+        }
       },
       error: (err: HttpErrorResponse) => {
         this.errorEliminar =
