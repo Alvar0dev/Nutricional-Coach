@@ -24,3 +24,25 @@ button {
 .btn-eliminar {
   color: #b00;
 }
+
+.resumen-mediciones,
+.resumen-revisiones {
+  margin-top: 1.5rem;
+}
+
+.ultima-medicion {
+  font-weight: 500;
+  margin: 0.5rem 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 0.5rem;
+  text-align: left;
+}
