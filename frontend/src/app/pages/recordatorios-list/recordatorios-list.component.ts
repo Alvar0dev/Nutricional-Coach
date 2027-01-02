@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 
 import { FiltroEstadoRecordatorio, RecordatorioDTO } from '../../core/models/recordatorio.dto';
 import { RecordatorioService } from '../../core/services/recordatorio.service';
+import { normalizarTextoBusqueda } from '../../core/utils/texto.utils';
 
 /**
  * Página de listado de recordatorios (pendientes, completados o todos) y actualización de feedback (S10, S11).
@@ -30,6 +31,7 @@ export class RecordatoriosListComponent implements OnInit {
   };
 
   filtroEstado: FiltroEstadoRecordatorio = 'PENDIENTE';
+  terminoBusqueda = '';
   recordatorios: RecordatorioDTO[] = [];
   feedbackPorId: Record<string, string> = {};
   cargando = false;
@@ -37,6 +39,7 @@ export class RecordatoriosListComponent implements OnInit {
   guardandoId: string | null = null;
   errorFeedback = '';
   exitoFeedback = '';
+  private cargaSeq = 0;
 
   constructor(private readonly recordatorioService: RecordatorioService) {}
 
@@ -48,6 +51,27 @@ export class RecordatoriosListComponent implements OnInit {
     return this.mensajesVacios[this.filtroEstado];
   }
 
+  get recordatoriosFiltrados(): RecordatorioDTO[] {
+    const consulta = normalizarTextoBusqueda(this.terminoBusqueda);
+    if (!consulta) {
+      return this.recordatorios;
+    }
+    return this.recordatorios.filter((rec) => {
+      const texto = normalizarTextoBusqueda(
+        `${rec.pacienteId} ${rec.fechaProgramada ?? ''} ${rec.tipo ?? ''} ${rec.estado ?? ''} ${rec.feedbackPaciente ?? ''}`
+      );
+      return texto.includes(consulta);
+    });
+  }
+
+  get hayBusquedaActiva(): boolean {
+    return Boolean(this.terminoBusqueda.trim());
+  }
+
+  limpiarBusqueda(): void {
+    this.terminoBusqueda = '';
+  }
+
   cambiarFiltro(estado: FiltroEstadoRecordatorio): void {
     this.filtroEstado = estado;
     this.errorFeedback = '';
@@ -56,10 +80,14 @@ export class RecordatoriosListComponent implements OnInit {
   }
 
   cargar(): void {
+    const seq = ++this.cargaSeq;
     this.cargando = true;
     this.error = '';
     this.recordatorioService.listar(this.filtroEstado).subscribe({
       next: (recordatorios) => {
+        if (seq !== this.cargaSeq) {
+          return;
+        }
         this.recordatorios = recordatorios;
         this.feedbackPorId = {};
         for (const r of recordatorios) {
@@ -70,6 +98,11 @@ export class RecordatoriosListComponent implements OnInit {
         this.cargando = false;
       },
       error: () => {
+        if (seq !== this.cargaSeq) {
+          return;
+        }
+        this.recordatorios = [];
+        this.feedbackPorId = {};
         this.error = 'No se pudieron cargar los recordatorios.';
         this.cargando = false;
       }

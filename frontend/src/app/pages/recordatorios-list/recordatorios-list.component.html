@@ -1,16 +1,31 @@
 <h2>Recordatorios y seguimiento mensual</h2>
 
-<div class="filtros" role="tablist" aria-label="Filtrar recordatorios por estado">
-  <button
-    *ngFor="let opcion of opcionesFiltro"
-    type="button"
-    role="tab"
-    [attr.aria-selected]="filtroEstado === opcion.valor"
-    [class.activo]="filtroEstado === opcion.valor"
-    (click)="cambiarFiltro(opcion.valor)"
-  >
-    {{ opcion.etiqueta }}
-  </button>
+<div class="acciones-barra">
+  <div class="filtros" role="tablist" aria-label="Filtrar recordatorios por estado">
+    <button
+      *ngFor="let opcion of opcionesFiltro"
+      type="button"
+      role="tab"
+      [attr.aria-selected]="filtroEstado === opcion.valor"
+      [class.activo]="filtroEstado === opcion.valor"
+      (click)="cambiarFiltro(opcion.valor)"
+    >
+      {{ opcion.etiqueta }}
+    </button>
+  </div>
+  <div class="busqueda">
+    <label for="busquedaRecordatorios">Buscar recordatorio</label>
+    <input
+      id="busquedaRecordatorios"
+      name="busquedaRecordatorios"
+      type="search"
+      [(ngModel)]="terminoBusqueda"
+      placeholder="Buscar por paciente ID, fecha, tipo o feedback..."
+    />
+    <button *ngIf="hayBusquedaActiva" type="button" class="btn-limpiar" (click)="limpiarBusqueda()">
+      Limpiar
+    </button>
+  </div>
 </div>
 
 <div *ngIf="error" class="error">{{ error }}</div>
@@ -19,7 +34,7 @@
 
 <div *ngIf="cargando">Cargando recordatorios...</div>
 
-<table *ngIf="!cargando && recordatorios.length > 0">
+<table *ngIf="!cargando && !error && recordatoriosFiltrados.length > 0">
   <thead>
     <tr>
       <th>Fecha programada</th>
@@ -31,7 +46,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let rec of recordatorios">
+    <tr *ngFor="let rec of recordatoriosFiltrados">
       <td>{{ rec.fechaProgramada || '-' }}</td>
       <td>{{ rec.pacienteId }}</td>
       <td>{{ rec.tipo || '-' }}</td>
@@ -62,4 +77,7 @@
 
 <div *ngIf="!cargando && !error && recordatorios.length === 0">
   {{ mensajeVacio }}
+</div>
+<div *ngIf="!cargando && !error && recordatorios.length > 0 && recordatoriosFiltrados.length === 0">
+  No hay recordatorios que coincidan con la búsqueda.
 </div>
