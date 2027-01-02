@@ -27,4 +27,71 @@
     {{ eliminando ? 'Eliminando...' : 'Eliminar' }}
   </button>
   <button type="button" (click)="volver()">Volver al listado</button>
+
+  <section class="resumen-mediciones">
+    <h3>Mediciones recientes ({{ mediciones.length }})</h3>
+    <div *ngIf="cargandoMediciones">Cargando mediciones...</div>
+    <div *ngIf="errorMediciones" class="error">{{ errorMediciones }}</div>
+    <div *ngIf="!cargandoMediciones && !errorMediciones && mediciones.length === 0">
+      Sin mediciones registradas.
+    </div>
+    <p *ngIf="!cargandoMediciones && !errorMediciones && ultimaMedicion as ultima" class="ultima-medicion">
+      Última medición: {{ ultima.fecha }} — {{ ultima.pesoKg }} kg · {{ ultima.grasaPct }} % grasa
+    </p>
+    <table *ngIf="!cargandoMediciones && !errorMediciones && medicionesRecientes.length > 0">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Peso (kg)</th>
+          <th>Grasa (%)</th>
+          <th>Músculo (kg)</th>
+          <th>Cintura (cm)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let med of medicionesRecientes">
+          <td>{{ med.fecha }}</td>
+          <td>{{ med.pesoKg }}</td>
+          <td>{{ med.grasaPct }}</td>
+          <td>{{ med.masaMuscularKg ?? '-' }}</td>
+          <td>{{ med.cinturaCm ?? '-' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="resumen-revisiones">
+    <h3>Revisiones mensuales recientes ({{ revisiones.length }})</h3>
+    <div *ngIf="cargandoRevisiones">Cargando revisiones...</div>
+    <div *ngIf="errorRevisiones" class="error">{{ errorRevisiones }}</div>
+    <div *ngIf="!cargandoRevisiones && !errorRevisiones && revisiones.length === 0">
+      Sin revisiones registradas.
+    </div>
+    <table *ngIf="!cargandoRevisiones && !errorRevisiones && revisionesRecientes.length > 0">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Δ Peso</th>
+          <th>Δ Grasa</th>
+          <th>Δ Músculo</th>
+          <th>PDF</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let rev of revisionesRecientes">
+          <td>{{ rev.fechaRevision || '-' }}</td>
+          <td>{{ formatearDelta(rev.deltaPeso) }}</td>
+          <td>{{ formatearDelta(rev.deltaGrasa) }}</td>
+          <td>{{ formatearDelta(rev.deltaMusculo) }}</td>
+          <td>{{ rev.pdfUrl?.trim() ? 'Disponible' : 'Pendiente' }}</td>
+          <td>
+            <button *ngIf="rev.id" type="button" class="btn-ver-revision" (click)="verRevision(rev.id)">
+              Ver revisión
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
 </div>

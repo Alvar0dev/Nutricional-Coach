@@ -1726,6 +1726,36 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 52 — 2027-01-01 — PR #21 en `main` (`0566b19`) + Opción B2 (`feat/pacientes-detalle-resumen`): resumen de mediciones y revisiones
+
+## Cambios realizados
+- **PR #21 (`feat/pacientes-list-pagination` -> `main`) y limpieza de rama:** mergeado **PR #21** (`374` líneas, commit `0566b19`, `--merge --delete-branch`), sincronizada `main` (`84/84` + `79/79`) y podada la rama en local y `origin`.
+- **Opción B2 (`7b5ddaa` en `feat/pacientes-detalle-resumen`, sobre `main` en `0566b19`, sin Docker):**
+  - Ampliado `PacientesDetalleComponent` (`pacientes-detalle.component.{ts,html,css}`) para mostrar las `3` últimas mediciones (`MedicionService.listarPorPaciente`) y `3` últimas revisiones filtradas por `pacienteId` (`RevisionService.listar`), con conteo, última medición, `formatearDelta()`, estado PDF y navegación a `/revisiones/:id`.
+  - Adaptados specs previos de `pacientes-detalle.component.spec.ts` (`flushResumenVacio()` + aserción `404` sin requests extras) y añadidos `3` specs TDD (`8/8` en el componente, `82/82` total Karma).
+- **Cierre documental (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):** rama lista para **PR #22**.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Evitar llamadas ante `404`, respuestas desfasadas y fallo en cascada al cargar el resumen**
+   - **Problema:** `GET /pacientes/{id}` puede devolver `404`, dos cargas seguidas pueden resolver desordenadas y `forkJoin` habría cancelado el resumen entero ante un fallo parcial.
+   - **Solución:** Se disparan mediciones y revisiones en paralelo dentro de `next` de `obtenerPorId`, protegidas por `cargaSeq`, ordenadas en copia inmutable (`ordenarPorFechaDesc`) y con estados independientes (`cargandoMediciones`/`errorMediciones`, `cargandoRevisiones`/`errorRevisiones`).
+   - **Por qué:** Degradar con tolerancia a fallos manteniendo intactos backend y `docs/openapi.yaml`.
+2. **Adaptar `HttpTestingController.verify()` en specs previos sin ocultar requests inesperados**
+   - **Problema:** `afterEach(() => httpMock.verify())` fallaba en specs existentes (`7 FAILED, 1 SUCCESS` en `RED`) al emitirse `/mediciones` y `/revisiones` tras cargar el paciente.
+   - **Solución:** Se mantuvo `verify()` estricto con `flushResumenVacio()` en casos válidos y `expectNone()` en `404`.
+   - **Por qué:** Asegurar control exacto del tráfico HTTP esperado en cada test.
+
+## Por qué se ha construido así
+- **Composición autónoma (`Small`, `Risk: none`):** Solo modifica `pacientes-detalle/` reutilizando `MedicionService` y `RevisionService` sin tocar servicios compartidos ni backend.
+
+## Verificación
+- **TDD y suites:** `RED` (`7 FAILED, 1 SUCCESS`) -> `tsc --noEmit` (`app`/`spec`, `0` errores) -> Karma **`82/82 SUCCESS`** -> `npm run build` (`369.39 kB`) -> `mvn21.cmd test` (**`84/84`** `BUILD SUCCESS`).
+
+## Riesgo
+`Risk: none` (cambio aislado en `PacientesDetalleComponent` + specs; cero cambios en servicios compartidos, OpenAPI ni backend).
+
+---
+
 
 
 
