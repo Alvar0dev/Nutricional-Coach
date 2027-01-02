@@ -1756,6 +1756,36 @@ Ninguno: el MVP está fusionado en `main` con todas las suites en verde. La rama
 
 ---
 
+# Día 53 — 2027-01-02 — PR #22 en `main` (`0335029`) + Opción B3 (`feat/recordatorios-list-search`): buscador combinado y limpieza ante error de tab
+
+## Cambios realizados
+- **PR #22 (`feat/pacientes-detalle-resumen` -> `main`) y limpieza de rama:** mergeado **PR #22** (`395` líneas, commit `0335029`, `--merge --delete-branch`), sincronizada `main` (`84/84` + `82/82`) y podada la rama en local y `origin`.
+- **Opción B3 (`b7a25e6` en `feat/recordatorios-list-search`, sobre `main` en `0335029`, sin Docker):**
+  - Añadido buscador `#busquedaRecordatorios` en `RecordatoriosListComponent` (`recordatorios-list.component.{ts,html,css}`) reutilizando `normalizarTextoBusqueda` (`core/utils/texto.utils.ts`) sobre campos persistidos, combinado con las pestañas `PENDIENTE | COMPLETADO | TODOS`, botón `.btn-limpiar` y estado vacío diferenciado.
+  - Añadida secuencia `cargaSeq`, vaciado de `recordatorios`/`feedbackPorId` en `error:` y guarda `!error` en `<table>`, más `+4` specs TDD en `recordatorios-list.component.spec.ts` (`6/6` en el archivo, `86/86` total Karma).
+- **Cierre documental (`CHANGELOG.md`, `odd/task/estado-actual-proyecto.md`, `PROJECT_INDEX.md`, `DEV_RUNBOOK.md`, `TODO.md`, `plan.md`, `todo`):** rama lista para **PR #23**.
+
+## Dificultades encontradas y cómo se resolvieron
+1. **Evitar desaparición de filas al editar feedback sin guardar y mantener el filtro entre tabs**
+   - **Problema:** Si `recordatoriosFiltrados` consultara el borrador `feedbackPorId[id]` en lugar de los campos persistidos, una fila podría desaparecer mientras el usuario escribe su feedback; además, alternar tabs de estado con un filtro por paciente debe conservar `terminoBusqueda`.
+   - **Solución:** Se filtró sobre `pacienteId`, `fechaProgramada`, `tipo`, `estado` y `feedbackPaciente` persistidos, preservando `terminoBusqueda` al ejecutar `cambiarFiltro(estado)`.
+   - **Por qué:** Mantener UX predecible sin endpoints extra ni cambios en `docs/openapi.yaml`.
+2. **Filas obsoletas visibles al fallar un cambio de tab de estado y respuestas desordenadas**
+   - **Problema:** En el componente base (`RED`: `3 FAILED, 3 SUCCESS`), un HTTP `500` al cambiar a `COMPLETADO` dejaba renderizada la tabla de `PENDIENTE`, y respuestas lentas podían pisar el tab activo.
+   - **Solución:** Se añadió `cargaSeq`, limpieza de `recordatorios` y `feedbackPorId` en `error:` y render condicional `<table *ngIf="!cargando && !error && recordatoriosFiltrados.length > 0">`.
+   - **Por qué:** Garantizar consistencia visual ante fallos parciales de red.
+
+## Por qué se ha construido así
+- **Reuso DRY sin impacto en código compartido (`Small`, `Risk: none`):** Solo modifica `recordatorios-list/` reutilizando `normalizarTextoBusqueda` (`texto.utils.ts`) sin alterar otros listados ni contratos backend.
+
+## Verificación
+- **TDD y suites finales:** `RED` (`3 FAILED, 3 SUCCESS`) -> `tsc --noEmit` (`app`/`spec`, `0` errores) -> Karma **`86/86 SUCCESS`** -> `npm run build` (`371.17 kB`) -> `mvn21.cmd test` (**`84/84`** `BUILD SUCCESS`).
+
+## Riesgo
+`Risk: none` (cambio autocontenido en `RecordatoriosListComponent` y sus specs; cero modificaciones en utilidades compartidas, OpenAPI ni backend).
+
+---
+
 
 
 
